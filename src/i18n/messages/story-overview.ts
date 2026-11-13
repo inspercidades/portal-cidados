@@ -148,7 +148,7 @@ const pt: Record<StorySlug, StoryOverviewCopy> = {
   },
   "faixa-azul": {
     summary:
-      "A Faixa Azul, faixa exclusiva para motociclistas, foi implantada em vias de São Paulo a partir de 2022. A história avalia o impacto dessas faixas sobre os sinistros de trânsito, a partir da localização dos trechos com Faixa Azul e dos sinistros registrados entre 2022 e 2025.",
+      "A Faixa Azul, faixa preferencial para motociclistas, foi implantada em vias de São Paulo a partir de 2022. A história avalia o impacto dessas faixas sobre os sinistros de trânsito, a partir da localização dos trechos com Faixa Azul e dos sinistros registrados entre 2022 e 2025.",
     study: {
       title:
         "Avaliação do impacto da Faixa Azul nos sinistros de trânsito em São Paulo",
@@ -315,7 +315,7 @@ const en: Record<StorySlug, StoryOverviewCopy> = {
   },
   "faixa-azul": {
     summary:
-      "The Faixa Azul, a lane reserved for motorcyclists, has been rolled out on São Paulo streets since 2022. The story assesses its impact on road crashes, using the location of the Faixa Azul segments and the crashes recorded between 2022 and 2025.",
+      "The Faixa Azul, a preferential lane for motorcyclists, has been rolled out on São Paulo streets since 2022. The story assesses its impact on road crashes, using the location of the Faixa Azul segments and the crashes recorded between 2022 and 2025.",
     study: {
       title:
         "Avaliação do impacto da Faixa Azul nos sinistros de trânsito em São Paulo",
