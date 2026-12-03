@@ -67,8 +67,8 @@ export function StoryOverview({
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       <Header />
       <div className="px-4 pt-10 pb-24 font-inter md:px-8 md:pt-16 lg:px-12">
-        <div className="grid items-start min-[861px]:grid-cols-[minmax(0,1fr)_auto] min-[861px]:gap-x-12">
-          <div className="min-[861px]:col-start-1 min-[861px]:row-start-1">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start min-[861px]:grid-cols-[minmax(0,1fr)_auto] min-[861px]:gap-x-12">
+          <div className="min-w-0 min-[861px]:col-start-1 min-[861px]:row-start-1">
             <h1 className="font-gt-ultra-fine text-[2.5rem] font-medium leading-[1.05] tracking-tight md:text-[3.25rem] min-[861px]:w-[60vw] xl:w-[40vw]">
               <RisingText text={title} by="char" stepMs={titleStepMs(title)} />
             </h1>
@@ -99,7 +99,7 @@ export function StoryOverview({
             </Link>
           </div>
 
-          <div className="mt-8 min-[861px]:col-span-2 min-[861px]:row-start-3">
+          <div className="mt-8 min-w-0 min-[861px]:col-span-2 min-[861px]:row-start-3">
             <StoryGallery images={listing.images} alt={title} slug={slug} />
           </div>
 
