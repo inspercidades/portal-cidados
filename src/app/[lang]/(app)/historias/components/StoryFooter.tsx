@@ -337,12 +337,6 @@ export default function StoryFooter({
             accessHere={labels.accessHere}
             hrefFor={hrefFor}
           />
-          <Link
-            href={hrefFor("/historias")}
-            className="inline-flex mt-6 w-fit items-center justify-center rounded-full bg-white px-10 py-3.5 text-base font-medium text-[#0E171D] font-[family-name:var(--font-inter)] transition-colors hover:bg-neutral-200"
-          >
-            {labels.moreStories}
-          </Link>
         </div>
       </div>
     </footer>
