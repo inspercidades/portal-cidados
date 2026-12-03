@@ -8,17 +8,18 @@ Mapa interativo baseado em **Mapbox GL JS** que permite visualizar camadas de da
 
 | Funcionalidade | Descrição |
 |---|---|
-| **Escolha da cidade** | Modal na entrada (pulado por links com `?city=`) e dropdown no canto superior esquerdo do mapa |
-| **Camadas por tema** | Sidebar com as camadas agrupadas pelo tema do catálogo; opacidade, "Acessar dado" e "Acessar história" |
+| **Escolha da cidade** | Modal na entrada (pulado por links com `?city=`) e seletor no topo da sidebar |
+| **Camadas por tema** | Sidebar com "Camadas" e "Categorias"; opacidade, "Acessar dado" e "Acessar história" |
 | **Ordem das camadas** | Lista das camadas ligadas, reordenável por arrasto (mouse, toque e teclado, com `@dnd-kit`) |
-| **Busca de endereço** | Mapbox Geocoding v6, restrita ao município escolhido |
-| **Comparação** | Duas camadas, em barra deslizante ou lado a lado |
+| **Busca de endereço** | Mapbox Geocoding v6, restrita ao município, no card da barra |
+| **Comparação** | Duas camadas, em barra deslizante ou lado a lado; a troca fica na faixa da barra |
 | **Compartilhar** | Web Share API do navegador; sem ela, copia o link |
-| **Mapa base** | Claro (padrão), escuro e satélite |
+| **Mapa base** | Claro (padrão), escuro e satélite, com prévia no card da barra |
+| **Exportar imagem** | PNG ou JPEG em A4, com título, legenda opcional e atribuição do Mapbox sempre visível |
 | **Visão 3D** | Relevo (Mapbox Terrain-DEM) e inclinação |
-| **Controles** | Zoom, alinhar ao norte, redefinir visualização, escala, modo apresentação |
+| **Controles** | Barra inferior: zoom, norte, redefinir visualização, escala, apresentação |
 | **Estado na URL** | Toda a visualização é serializável e compartilhável |
-| **Hover popup e legenda** | Atributos do polígono de cima; legenda fixa gerada dos estilos |
+| **Hover popup e legenda** | Atributos do polígono de cima, em card; legenda no topo (no celular, no card da barra) |
 
 Custos: tudo roda dentro do map load do GL JS (tiles, estilos e relevo
 incluídos), exceto a busca de endereço, que usa o geocoding temporário
@@ -36,8 +37,9 @@ graph TD
     C --> D["hooks/use-geoportal-maps.ts\nmapas e comparação"]
     D --> E["engine/map-controller.ts\numa instância do Mapbox"]
     E --> F["engine/hover.ts\npopup + contorno"]
-    C --> G["components/sidebar/*\nbusca, camadas, comparação"]
-    C --> H["components/map-legend.tsx\nlegenda fixa"]
+    C --> G["components/sidebar/*\ncamadas e comparação"]
+    C --> K["components/map-dock.tsx\nbarra, busca, exportação"]
+    C --> H["components/map-legend.tsx\nlegenda"]
     E --> I["lib/layer-styles.ts (gerado)"]
     A --> J["lib/city-layers.ts (gerado)"]
 ```
@@ -56,8 +58,9 @@ graph TD
 - **Cidades:** `lib/cities.ts` guarda centro, zoom, bbox e Wikidata de cada
   cidade. Um teste garante que toda cidade de `city-layers.ts` esteja lá.
 - **Testes:** `tests/mapas-geoportal.test.mjs` cobre URL, reducer, ordem,
-  grupos, geocoding e escala. Os módulos de `lib/` não têm imports em runtime
-  para poderem ser carregados pelo teste.
+  grupos, geocoding, escala, a largura da barra e a geometria da exportação.
+  Os módulos de `lib/` não têm imports em runtime para poderem ser carregados
+  pelo teste.
 
 ---
 
@@ -218,6 +221,55 @@ O tooltip mostra `summary` e, na falta dele, `description`.
 
 ---
 
+## Barra do mapa
+
+Os controles ficam numa barra centrada no rodapé da área do mapa, não mais em
+colunas laterais. Um card por vez (mapa base, busca, exportação; no celular,
+também a legenda). A largura e a altura medidas animam com `motion`; com
+`prefers-reduced-motion` a animação some. No celular a barra ocupa a largura
+do mapa e rola na horizontal. A escala fica no canto inferior direito e sobe
+quando cruzaria a barra.
+
+A comparação liga uma faixa "Deslizar | Lado a lado" acima dos botões. Em
+apresentação a sidebar desliza para fora e a barra continua; o mesmo botão sai
+do modo.
+
+### Exportação
+
+O card pede título, subtítulo e fonte (preenchidos com as camadas, a cidade e
+o centro de estudos). Caixas opcionais: fonte, legenda, data e logo. A
+atribuição do estilo Mapbox entra sempre no rodapé da imagem — não há caixa
+para desligá-la. A folha é A4 deitada, ou em pé se o mapa na tela estiver mais
+alto que largo. Na comparação, a imagem compõe os dois lados como estão na
+tela (recorte da barra, ou lado a lado com a divisória).
+
+A captura lê o canvas dentro do evento `render`, depois do `idle`. O mapa não
+fica com `preserveDrawingBuffer` ligado. As fontes do desenho saem de
+`--font-gt-ultra` e `--font-inter`, porque o `next/font` não usa o nome
+"Inter" no canvas.
+
+### Prévias dos mapas base
+
+Os JPG em `public/basemaps/{light,dark,satellite}.jpg` (800×360, sem rótulos)
+são dos estilos Mapbox do projeto, não tiles de outro provedor. Para gerar de
+novo, com o token no `.env` e o Chrome instalado:
+
+```bash
+node scripts/render-basemap-previews.mjs
+```
+
+O script abre cada estilo com mapbox-gl, esconde as camadas `symbol` e grava
+o JPEG. Os caminhos dos estilos estão no script e têm de acompanhar
+`lib/base-maps.ts`.
+
+### Linha do tempo
+
+Ainda não entra na barra. Ela depende de camadas com série temporal, que o
+portal não tem. Quando os dados existirem, o botão pode voltar ao grupo "o
+que se vê", entre o mapa base e a legenda.
+
+---
+
 ## Variáveis de ambiente
 
 ```env
@@ -237,11 +289,13 @@ por URL no console da Mapbox. O mapa base claro (Mapbox Standard) exige
 | `page.tsx` | Rota `/mapas` (server): metadados e camadas enriquecidas |
 | `geoportal-map.tsx` | Fronteira cliente: carrega o geoportal só no navegador |
 | `components/geoportal.tsx` | Composição: estado, URL, ações e layout |
-| `components/city-picker.tsx` | Modal de escolha e dropdown de cidade |
-| `components/menus.tsx` | Menu do site e menu de mapa base |
+| `components/map-dock.tsx` | Barra inferior: um card por vez, foco e medida |
+| `components/basemap-panel.tsx` | Lista do mapa base e prévia |
+| `components/export-panel.tsx` | Formulário da imagem |
+| `components/city-picker.tsx` | Modal de escolha e seletor de cidade na sidebar |
 | `components/map-control.tsx` | Botão e tooltip dos controles do mapa |
-| `components/compare-view-toggle.tsx` | Deslizar / Lado a lado |
-| `components/map-legend.tsx` | Legenda fixa |
+| `components/compare-view-toggle.tsx` | Faixa Deslizar / Lado a lado |
+| `components/map-legend.tsx` | Legenda no topo, ou no card da barra no celular |
 | `components/map-scale.tsx` | Escala do mapa |
 | `components/sidebar/*` | Busca de endereço, painel de camadas, comparação, lista reordenável |
 | `components/city-layers-context.tsx` | Contexto com as camadas da página |
@@ -249,12 +303,15 @@ por URL no console da Mapbox. O mapa base claro (Mapbox Standard) exige
 | `hooks/use-address-search.ts` | Busca com debounce e cancelamento |
 | `engine/map-controller.ts` | Camadas, opacidade, ordem, relevo e mapa base numa instância |
 | `engine/hover.ts` | Popup e contorno do polígono sob o cursor |
+| `engine/export-map.ts` | Captura do canvas e montagem da folha |
 | `engine/sync-cameras.ts` | Sincronia das câmeras no lado a lado |
 | `lib/geoportal-state.ts` | Reducer do estado |
 | `lib/url-state.ts` | Leitura e escrita da URL |
 | `lib/cities.ts`, `lib/base-maps.ts` | Cidades e mapas base |
 | `lib/layer-groups.ts`, `lib/layer-order.ts` | Grupos por tema e ordem das camadas |
 | `lib/geocoding.ts`, `lib/scale.ts` | Busca de endereço e escala (partes puras) |
+| `lib/dock-layout.ts` | Largura da barra e folga da escala |
+| `lib/export-layout.ts` | Folha A4, recortes e texto da exportação |
 | `lib/geoportal-layers.ts` | Tema e história de cada camada (server-only) |
 | `lib/city-layers.ts` | **Gerado:** camadas por cidade + lookup catálogo |
 | `lib/layer-styles.ts` | **Gerado:** estilos visuais Mapbox (paint/layout) |

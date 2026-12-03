@@ -4,17 +4,23 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import {
   ArrowLeft,
   Box,
+  Columns2,
   Compass,
+  Download,
   Layers,
+  LayoutList,
   Maximize2,
   Menu,
+  Minimize2,
   Minus,
   Navigation,
   Plus,
+  Search,
   Share2,
   X,
 } from "lucide-react";
 import mapboxgl from "mapbox-gl";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import {
   type CSSProperties,
@@ -28,9 +34,16 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { useShare } from "@/hooks/useShare";
+import { htmlLang } from "@/i18n/config";
 import { chrome } from "@/i18n/messages/chrome";
 import { useLocale, useLocaleHref } from "@/i18n/use-locale";
 import { cn } from "@/lib/utils";
+import {
+  canvasToBlob,
+  captureMapBitmap,
+  readMapAttribution,
+  renderExport,
+} from "../engine/export-map";
 import type { DataLayer } from "../engine/map-controller";
 import { useGeoportalMaps } from "../hooks/use-geoportal-maps";
 import { useMediaQuery } from "../hooks/use-media-query";
@@ -43,6 +56,8 @@ import {
 } from "../lib/base-maps";
 import { cityView, findCity } from "../lib/cities";
 import { resolveLayerMapView } from "../lib/city-layers";
+import { scaleBottom } from "../lib/dock-layout";
+import { exportFilename, exportFooter } from "../lib/export-layout";
 import type { AddressResult } from "../lib/geocoding";
 import {
   DEFAULT_OPACITY,
@@ -57,13 +72,25 @@ import {
   parseGeoportalUrl,
   serializeGeoportalUrl,
 } from "../lib/url-state";
+import { BasemapPanel } from "./basemap-panel";
 import { useCityLayers } from "./city-layers-context";
 import { CityMenu, CityPickerDialog } from "./city-picker";
 import { CompareViewToggle } from "./compare-view-toggle";
-import { ControlTooltip, MAP_SURFACE, MapIconButton } from "./map-control";
-import { type LegendEntry, LegendPanel } from "./map-legend";
+import { type ExportFields, ExportPanel } from "./export-panel";
+import { MAP_SURFACE } from "./map-control";
+import {
+  DockButton,
+  DockCard,
+  type DockMeasure,
+  DockSeparator,
+  MapDock,
+} from "./map-dock";
+import {
+  type LegendEntry,
+  LegendPanel,
+  legendExportGroups,
+} from "./map-legend";
 import { MapScale } from "./map-scale";
-import { BaseMapMenu, SiteMenuControl } from "./menus";
 import { AddressSearch } from "./sidebar/address-search";
 import { ComparePanel, LayerPanel } from "./sidebar/layer-panels";
 
@@ -129,7 +156,15 @@ export default function Geoportal() {
   const [state, dispatch] = useReducer(geoportalReducer, initial.state);
   const [presenting, setPresenting] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [panel, setPanel] = useState<string | null>(null);
+  const [legendOpen, setLegendOpen] = useState(true);
+  const [dockBox, setDockBox] = useState({ width: 0, height: 0, edge: 16 });
+  const [mapWidth, setMapWidth] = useState(0);
   const [mapFailed, setMapFailed] = useState(!TOKEN);
+  const mapSectionRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<string | null>(null);
+  panelRef.current = panel;
+  const reduceMotion = useReducedMotion();
 
   const city = findCity(state.city);
   const cityLayers = config[state.city ?? ""] ?? [];
@@ -279,6 +314,7 @@ export default function Geoportal() {
       });
     }
     setDrawerOpen(false);
+    setPanel(null);
   };
 
   // Sair da comparação leva o segundo mapa e, com ele, o marcador de lá.
@@ -342,15 +378,59 @@ export default function Geoportal() {
   useEffect(() => {
     if (!presenting) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPresenting(false);
+      // Um card aberto consome o Esc (a barra fecha e devolve o foco).
+      if (event.key === "Escape" && !panelRef.current) setPresenting(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [presenting]);
 
   useEffect(() => {
-    if (!isMobile) setDrawerOpen(false);
-  }, [isMobile]);
+    if (!drawerOpen || !isMobile) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      setDrawerOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
+  }, [drawerOpen, isMobile]);
+
+  useEffect(() => {
+    if (!isMobile || presenting) setDrawerOpen(false);
+  }, [isMobile, presenting]);
+
+  useLayoutEffect(() => {
+    const node = mapSectionRef.current;
+    if (!node) return;
+    const update = () => setMapWidth(node.clientWidth);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const onDockMeasure = useCallback((box: DockMeasure) => {
+    setDockBox((current) =>
+      current.width === box.width &&
+      current.height === box.height &&
+      current.edge === box.edge
+        ? current
+        : box,
+    );
+  }, []);
+
+  const setLegend = useCallback(
+    (next: boolean) => {
+      setLegendOpen(next);
+      setPanel((current) => {
+        if (!next && current === "legend") return null;
+        if (next && isMobile) return "legend";
+        return current;
+      });
+    },
+    [isMobile],
+  );
 
   // --- Legenda --------------------------------------------------------------
 
@@ -377,6 +457,101 @@ export default function Geoportal() {
     () => [...leftLegend, ...rightLegend],
     [leftLegend, rightLegend],
   );
+  const legendGroups = useMemo(
+    () =>
+      !compare.enabled
+        ? [{ entries: normalLegend, className: "top-4 left-4" }]
+        : stacked
+          ? [{ entries: stackedLegend, className: "top-4 left-4" }]
+          : [
+              { entries: leftLegend, className: "top-4 left-4" },
+              {
+                entries: rightLegend,
+                className: "top-4 right-4 items-end",
+              },
+            ],
+    [
+      compare.enabled,
+      stacked,
+      normalLegend,
+      stackedLegend,
+      leftLegend,
+      rightLegend,
+    ],
+  );
+  const hasLegend = legendGroups.some((group) => group.entries.length > 0);
+  useEffect(() => {
+    if (hasLegend) return;
+    setLegendOpen(false);
+    setPanel((current) => (current === "legend" ? null : current));
+  }, [hasLegend]);
+  const exportDefaults = useMemo(() => {
+    const names = legendGroups.flatMap((group) =>
+      group.entries.map((entry) => entry.layer.name),
+    );
+    return {
+      title: names.join(" · ") || copy.exportTitleFallback,
+      subtitle: state.city ?? "",
+      source: copy.exportSourceDefault,
+    };
+  }, [
+    legendGroups,
+    state.city,
+    copy.exportTitleFallback,
+    copy.exportSourceDefault,
+  ]);
+
+  const downloadMap = async (format: "png" | "jpeg", fields: ExportFields) => {
+    const stage = stageRef.current;
+    const primaryMap = primary?.map;
+    if (!stage || !primaryMap) throw new Error("map");
+    const bitmap = await captureMapBitmap({
+      primary: primaryMap,
+      secondary: secondary?.map ?? null,
+      stage,
+      mode: !compare.enabled
+        ? "single"
+        : compare.view === "split"
+          ? "split"
+          : "swipe",
+      orientation: stacked ? "horizontal" : "vertical",
+    });
+    const canvas = await renderExport({
+      bitmap,
+      cssWidth: stage.clientWidth,
+      cssHeight: stage.clientHeight,
+      themeRoot: mapSectionRef.current ?? document.body,
+      title: fields.title,
+      subtitle: fields.subtitle,
+      footer: exportFooter({
+        source: fields.source,
+        sourcePrefix: copy.sourcePrefix,
+        showSource: fields.showSource,
+        date: new Date().toLocaleDateString(htmlLang[lang], {
+          dateStyle: "long",
+        }),
+        showDate: fields.showDate,
+        attribution: readMapAttribution([primaryMap, secondary?.map]),
+      }),
+      showLogo: fields.showLogo,
+      legends: fields.showLegend
+        ? legendExportGroups(
+            legendGroups.flatMap((group) => group.entries),
+            copy,
+          )
+        : [],
+    });
+    const blob = await canvasToBlob(canvas, format);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = exportFilename(
+      new Date(),
+      format === "png" ? "png" : "jpg",
+    );
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   // --- Layout ---------------------------------------------------------------
 
@@ -396,14 +571,22 @@ export default function Geoportal() {
     "pointer-events-none absolute",
     split
       ? stacked
-        ? "inset-x-0 bottom-0 h-1/2 border-t-2 border-background"
-        : "inset-y-0 right-0 w-1/2 border-l-2 border-background"
+        ? "inset-x-0 bottom-0 h-1/2 border-t-4 border-background"
+        : "inset-y-0 right-0 w-1/2 border-l-4 border-background"
       : "inset-0",
   );
-  const sidebarHidden = isMobile && !drawerOpen;
+  const sidebarHidden = presenting || (isMobile && !drawerOpen);
+  const scaleClearance = scaleBottom({
+    mapWidth,
+    dockWidth: dockBox.width,
+    dockHeight: dockBox.height,
+    scaleWidth: 100,
+    edge: dockBox.edge,
+  });
 
   return (
     <div
+      data-geoportal
       data-lenis-prevent
       className={cn(
         MAP_SURFACE,
@@ -413,28 +596,34 @@ export default function Geoportal() {
       <aside
         id="geoportal-sidebar"
         aria-label={copy.layers}
-        hidden={presenting}
+        aria-hidden={sidebarHidden || undefined}
         inert={sidebarHidden}
         className={cn(
           "z-30 flex w-90 shrink-0 flex-col border-r border-border bg-background",
-          "max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:w-[min(85vw,340px)] max-md:pt-16 max-md:shadow-xl max-md:transition-transform max-md:duration-300 motion-reduce:transition-none",
-          drawerOpen ? "max-md:translate-x-0" : "max-md:-translate-x-full",
+          "transition-[transform,margin] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          "max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:w-full max-md:shadow-xl",
+          presenting ? "md:-ml-90 md:-translate-x-full" : "md:ml-0",
+          !presenting && drawerOpen
+            ? "max-md:translate-x-0"
+            : "max-md:-translate-x-full",
         )}
       >
-        <div className="relative z-10 flex shrink-0 items-center gap-2 border-b border-border px-4 py-3">
+        <div className="relative z-10 flex shrink-0 items-center gap-2 px-4 pt-5 pb-4 max-md:pt-4 max-md:pl-16">
           <button
             type="button"
             onClick={goBack}
             aria-label={copy.back}
-            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-border outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-border outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring max-md:rounded-[4px]"
           >
             <ArrowLeft className="size-4" aria-hidden />
           </button>
-          <AddressSearch
-            key={state.city ?? ""}
-            city={city}
-            onSelect={showAddress}
-          />
+          {state.city ? (
+            <CityMenu
+              className="min-w-0 flex-1"
+              city={state.city}
+              onChange={selectCity}
+            />
+          ) : null}
         </div>
         <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto">
           {/* Sem cidade, o seletor cobre a tela: não há camadas para listar. */}
@@ -466,6 +655,7 @@ export default function Geoportal() {
       </aside>
 
       <section
+        ref={mapSectionRef}
         aria-label={copy.mapLabel}
         className="relative h-full min-w-0 flex-1"
       >
@@ -490,156 +680,181 @@ export default function Geoportal() {
         ) : null}
 
         {!presenting ? (
-          <>
-            <MapIconButton
-              onClick={() => setDrawerOpen((open) => !open)}
-              aria-label={drawerOpen ? copy.closeMenu : copy.openMenu}
-              aria-expanded={drawerOpen}
-              aria-controls="geoportal-sidebar"
-              className="absolute top-4 left-4 z-40 size-11 md:hidden"
-            >
-              {drawerOpen ? <X aria-hidden /> : <Menu aria-hidden />}
-            </MapIconButton>
-
-            {state.city ? (
-              <div className="absolute top-4 left-18 z-20 md:left-4">
-                <CityMenu city={state.city} onChange={selectCity} />
-              </div>
-            ) : null}
-
-            {compare.enabled ? (
-              <div className="absolute top-18 left-1/2 z-20 -translate-x-1/2 md:top-4">
-                <CompareViewToggle
-                  value={compare.view}
-                  onChange={(view) =>
-                    dispatch({ type: "setCompareView", view })
-                  }
-                />
-              </div>
-            ) : null}
-
-            {!compare.enabled ? (
-              <LegendPanel entries={normalLegend} className="bottom-4 left-4" />
-            ) : stacked ? (
-              <LegendPanel
-                entries={stackedLegend}
-                className="bottom-4 left-4"
-              />
-            ) : (
-              <>
-                <LegendPanel entries={leftLegend} className="bottom-4 left-4" />
-                <LegendPanel
-                  entries={rightLegend}
-                  align="right"
-                  className="right-16 bottom-10 items-end"
-                />
-              </>
-            )}
-
-            <div className="absolute top-4 right-4 z-[9] flex flex-col gap-2">
-              <SiteMenuControl />
-              <ControlTooltip
-                label={compare.enabled ? copy.exitCompare : copy.compare}
-              >
-                <MapIconButton
-                  active={compare.enabled}
-                  aria-pressed={compare.enabled}
-                  aria-label={copy.compare}
-                  onClick={() =>
-                    dispatch({ type: "setCompare", enabled: !compare.enabled })
-                  }
-                >
-                  <Layers aria-hidden />
-                </MapIconButton>
-              </ControlTooltip>
-              <ControlTooltip label={copy.share}>
-                <MapIconButton aria-label={copy.share} onClick={shareView}>
-                  <Share2 aria-hidden />
-                </MapIconButton>
-              </ControlTooltip>
-              <ControlTooltip label={copy.presentation}>
-                <MapIconButton
-                  aria-label={copy.presentation}
-                  onClick={() => setPresenting(true)}
-                >
-                  <Maximize2 aria-hidden />
-                </MapIconButton>
-              </ControlTooltip>
-            </div>
-
-            <div className="absolute right-4 bottom-4 z-[5] flex flex-col gap-2">
-              <ControlTooltip label={copy.zoomIn}>
-                <MapIconButton
-                  aria-label={copy.zoomIn}
-                  onClick={() => map?.zoomIn()}
-                >
-                  <Plus aria-hidden />
-                </MapIconButton>
-              </ControlTooltip>
-              <ControlTooltip label={copy.zoomOut}>
-                <MapIconButton
-                  aria-label={copy.zoomOut}
-                  onClick={() => map?.zoomOut()}
-                >
-                  <Minus aria-hidden />
-                </MapIconButton>
-              </ControlTooltip>
-              <BaseMapMenu
-                value={state.baseMap}
-                onChange={(baseMap: BaseMapId) =>
-                  dispatch({ type: "setBaseMap", baseMap })
-                }
-              />
-              <ControlTooltip label={copy.view3d}>
-                <MapIconButton
-                  active={state.terrain}
-                  aria-pressed={state.terrain}
-                  aria-label={copy.view3d}
-                  onClick={toggle3D}
-                >
-                  <Box aria-hidden />
-                </MapIconButton>
-              </ControlTooltip>
-              <ControlTooltip label={copy.north}>
-                <MapIconButton
-                  aria-label={copy.north}
-                  onClick={() => map?.easeTo({ bearing: 0, duration: 500 })}
-                >
-                  <Navigation aria-hidden />
-                </MapIconButton>
-              </ControlTooltip>
-              <ControlTooltip label={copy.reset}>
-                <MapIconButton aria-label={copy.reset} onClick={resetView}>
-                  <Compass aria-hidden />
-                </MapIconButton>
-              </ControlTooltip>
-            </div>
-
-            {drawerOpen && isMobile ? (
-              <button
-                type="button"
-                aria-label={copy.closeMenu}
-                onClick={() => setDrawerOpen(false)}
-                className="absolute inset-0 z-[25] cursor-pointer bg-black/50"
-              />
-            ) : null}
-          </>
-        ) : (
           <button
             type="button"
-            onClick={() => setPresenting(false)}
-            className="absolute top-4 right-4 z-20 flex h-9 cursor-pointer items-center rounded-[4px] border border-border bg-background px-3 text-sm shadow-md outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => setDrawerOpen((open) => !open)}
+            aria-label={drawerOpen ? copy.closeMenu : copy.openMenu}
+            aria-expanded={drawerOpen}
+            aria-controls="geoportal-sidebar"
+            className={cn(
+              "absolute top-4 left-4 z-40 flex size-10 items-center justify-center overflow-hidden rounded-[4px] border border-border bg-background outline-none transition-[box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring md:hidden",
+              drawerOpen ? "shadow-none" : "shadow-md",
+            )}
           >
-            {copy.exitPresentation}
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.span
+                key={drawerOpen ? "close" : "open"}
+                initial={
+                  reduceMotion
+                    ? false
+                    : { opacity: 0, rotate: drawerOpen ? -90 : 90, scale: 0.6 }
+                }
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={
+                  reduceMotion
+                    ? undefined
+                    : { opacity: 0, rotate: drawerOpen ? 90 : -90, scale: 0.6 }
+                }
+                transition={{
+                  duration: reduceMotion ? 0 : 0.35,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="flex"
+              >
+                {drawerOpen ? (
+                  <X className="size-4" aria-hidden />
+                ) : (
+                  <Menu className="size-4" aria-hidden />
+                )}
+              </motion.span>
+            </AnimatePresence>
           </button>
-        )}
+        ) : null}
+
+        {!isMobile ? (
+          <LegendPanel
+            groups={legendGroups}
+            open={legendOpen}
+            onOpenChange={setLegend}
+          />
+        ) : null}
+
+        <MapDock
+          label={copy.controls}
+          open={panel}
+          onOpenChange={setPanel}
+          onMeasure={onDockMeasure}
+          strip={
+            compare.enabled ? (
+              <CompareViewToggle
+                value={compare.view}
+                onChange={(view) => dispatch({ type: "setCompareView", view })}
+              />
+            ) : undefined
+          }
+        >
+          <DockButton panel="basemap" label={copy.baseMap}>
+            <Layers aria-hidden />
+          </DockButton>
+          <DockButton
+            label={hasLegend ? copy.legend : copy.legendUnavailable}
+            unavailable={hasLegend ? undefined : copy.legendUnavailable}
+            panel={isMobile ? "legend" : undefined}
+            pressed={isMobile ? undefined : legendOpen}
+            onClick={
+              isMobile ? undefined : () => setLegendOpen((current) => !current)
+            }
+          >
+            <LayoutList aria-hidden />
+          </DockButton>
+          <DockButton
+            label={compare.enabled ? copy.exitCompare : copy.compare}
+            pressed={compare.enabled}
+            emphasis="primary"
+            onClick={() =>
+              dispatch({ type: "setCompare", enabled: !compare.enabled })
+            }
+          >
+            <Columns2 aria-hidden />
+          </DockButton>
+          <DockSeparator />
+          <DockButton panel="search" label={copy.searchAddress}>
+            <Search aria-hidden />
+          </DockButton>
+          <DockButton
+            label={copy.view3d}
+            pressed={state.terrain}
+            onClick={toggle3D}
+          >
+            <Box aria-hidden />
+          </DockButton>
+          <DockButton
+            label={copy.north}
+            onClick={() => map?.easeTo({ bearing: 0, duration: 500 })}
+          >
+            <Navigation aria-hidden />
+          </DockButton>
+          <DockButton label={copy.reset} onClick={resetView}>
+            <Compass aria-hidden />
+          </DockButton>
+          <DockButton label={copy.zoomIn} onClick={() => map?.zoomIn()}>
+            <Plus aria-hidden />
+          </DockButton>
+          <DockButton label={copy.zoomOut} onClick={() => map?.zoomOut()}>
+            <Minus aria-hidden />
+          </DockButton>
+          <DockSeparator />
+          <DockButton label={copy.share} onClick={shareView}>
+            <Share2 aria-hidden />
+          </DockButton>
+          <DockButton panel="export" label={copy.exportImage}>
+            <Download aria-hidden />
+          </DockButton>
+          <DockButton
+            label={presenting ? copy.exitPresentation : copy.presentation}
+            pressed={presenting}
+            onClick={() => setPresenting((current) => !current)}
+          >
+            {presenting ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
+          </DockButton>
+          <DockCard id="basemap">
+            <BasemapPanel
+              value={
+                isBaseMapId(state.baseMap) ? state.baseMap : DEFAULT_BASE_MAP
+              }
+              active={panel === "basemap"}
+              onChange={(baseMap: BaseMapId) =>
+                dispatch({ type: "setBaseMap", baseMap })
+              }
+              onClose={() => setPanel(null)}
+            />
+          </DockCard>
+          <DockCard id="search" fill>
+            <div className="w-full min-w-[280px] p-3 pb-1">
+              <AddressSearch
+                key={state.city ?? ""}
+                variant="inline"
+                city={city}
+                onSelect={showAddress}
+              />
+            </div>
+          </DockCard>
+          <DockCard id="export">
+            <ExportPanel
+              open={panel === "export"}
+              defaults={exportDefaults}
+              onDownload={downloadMap}
+              onClose={() => setPanel(null)}
+            />
+          </DockCard>
+          {isMobile ? (
+            <DockCard id="legend">
+              <div className="max-h-[50vh] w-full overflow-y-auto p-3">
+                <LegendPanel
+                  bare
+                  groups={legendGroups}
+                  open={panel === "legend"}
+                  onOpenChange={setLegend}
+                />
+              </div>
+            </DockCard>
+          ) : null}
+        </MapDock>
 
         <MapScale
           map={map}
-          className={cn(
-            "absolute bottom-4 z-[4]",
-            presenting ? "right-4" : "right-16",
-          )}
+          className="absolute right-4 z-[4]"
+          style={{ bottom: scaleClearance }}
         />
       </section>
 

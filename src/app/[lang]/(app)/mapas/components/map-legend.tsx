@@ -1,13 +1,12 @@
 "use client";
 
-import { ChevronDown, LayoutList } from "lucide-react";
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { type Chrome, chrome } from "@/i18n/messages/chrome";
 import { useLocale } from "@/i18n/use-locale";
 import { cn } from "@/lib/utils";
 import { getLayerLegend, type LegendItem } from "../lib/layer-styles";
 import type { GeoportalLayer } from "../lib/types";
-import { ControlTooltip, MapIconButton } from "./map-control";
 
 const FALLBACK_COLOR = "#007cbf";
 
@@ -82,7 +81,7 @@ function LegendCard({
           aria-label={`${copy.closeLegend}: ${layer.name}`}
           className="-mt-0.5 -mr-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ChevronDown className="size-4" aria-hidden />
+          <X className="size-4" aria-hidden />
         </button>
       </div>
       {layer.description ? (
@@ -113,73 +112,120 @@ function LegendCard({
   );
 }
 
+export interface ExportLegendGroup {
+  name: string;
+  entries: { color: string; text: string }[];
+}
+
+/** Grupos de legenda já com o texto traduzido, para desenhar na imagem. */
+export function legendExportGroups(
+  entries: LegendEntry[],
+  copy: MapsCopy,
+): ExportLegendGroup[] {
+  return entries.map((entry) => ({
+    name: entry.caption
+      ? `${entry.caption} — ${entry.layer.name}`
+      : entry.layer.name,
+    entries: legendItems(entry.layer).map((item) => ({
+      color: item.color,
+      text:
+        item.value !== undefined && item.value !== ""
+          ? translateValue(String(item.value), copy)
+          : item.label,
+    })),
+  }));
+}
+
+export interface LegendGroup {
+  entries: LegendEntry[];
+  className?: string;
+}
+
 /**
- * Legenda fixa no mapa: um card por camada ligada. Cada card fecha sozinho;
- * fechando todos, sobra o botão que reabre. Uma camada nova reabre o card dela.
+ * Cards de legenda. O botão da barra mostra e esconde o conjunto; o X fecha
+ * só aquele card, e o último X recolhe tudo. Uma camada nova reabre o conjunto.
+ * `bare` é o card da barra no celular, sem posição absoluta.
  */
 export function LegendPanel({
-  entries,
-  align = "left",
-  className,
+  groups,
+  open,
+  onOpenChange,
+  bare = false,
 }: {
-  entries: LegendEntry[];
-  align?: "left" | "right";
-  className?: string;
+  groups: LegendGroup[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  bare?: boolean;
 }) {
   const copy = chrome[useLocale()].maps;
   const [hidden, setHidden] = useState<string[]>([]);
-  const known = useRef<string[]>([]);
+  const known = useRef<string[] | null>(null);
+  const wasOpen = useRef(open);
+  const entries = groups.flatMap((group) => group.entries);
+
+  useEffect(() => {
+    if (open && !wasOpen.current) setHidden([]);
+    wasOpen.current = open;
+  }, [open]);
 
   useEffect(() => {
     const ids = entries.map((entry) => entry.layer.id);
-    const added = ids.filter((id) => !known.current.includes(id));
-    known.current = ids;
-    if (added.length > 0) {
-      setHidden((current) => current.filter((id) => !added.includes(id)));
+    if (known.current === null) {
+      known.current = ids;
+      return;
     }
-  }, [entries]);
+    const added = ids.filter((id) => !known.current?.includes(id));
+    known.current = ids;
+    if (added.length === 0) return;
+    setHidden((current) => current.filter((id) => !added.includes(id)));
+    onOpenChange(true);
+  }, [entries, onOpenChange]);
 
-  const visible = entries.filter((entry) => !hidden.includes(entry.layer.id));
-  const tooltipSide = align === "right" ? "left" : "right";
+  if (!open) return null;
 
-  if (visible.length === 0) {
-    const hasLayers = entries.length > 0;
-    const label = hasLayers ? copy.legend : copy.selectLayer;
-    return (
-      <div className={cn("absolute z-10", className)}>
-        <ControlTooltip label={label} side={tooltipSide}>
-          <MapIconButton
-            aria-label={label}
-            // `aria-disabled` em vez de `disabled`: o tooltip continua acessível.
-            aria-disabled={!hasLayers}
-            onClick={hasLayers ? () => setHidden([]) : undefined}
-            className={cn(
-              !hasLayers && "cursor-not-allowed text-muted-foreground",
-            )}
-          >
-            <LayoutList aria-hidden />
-          </MapIconButton>
-        </ControlTooltip>
-      </div>
-    );
-  }
+  const closeCard = (id: string) => {
+    const next = hidden.includes(id) ? hidden : [...hidden, id];
+    setHidden(next);
+    if (entries.every((entry) => next.includes(entry.layer.id))) {
+      onOpenChange(false);
+    }
+  };
+
+  const stacks = groups
+    .map((group) => ({
+      ...group,
+      visible: group.entries.filter(
+        (entry) => !hidden.includes(entry.layer.id),
+      ),
+    }))
+    .filter((group) => group.visible.length > 0);
+
+  if (stacks.length === 0) return null;
 
   return (
-    <div
-      data-lenis-prevent
-      className={cn(
-        "absolute z-10 flex max-h-[calc(100%-8.5rem)] w-80 max-w-[calc(100vw-5.5rem)] flex-col gap-3 overflow-y-auto",
-        className,
-      )}
-    >
-      {visible.map((entry) => (
-        <LegendCard
-          key={entry.layer.id}
-          entry={entry}
-          copy={copy}
-          onClose={() => setHidden((current) => [...current, entry.layer.id])}
-        />
+    <>
+      {stacks.map((group) => (
+        <div
+          key={group.visible.map((entry) => entry.layer.id).join("-")}
+          data-lenis-prevent
+          className={cn(
+            "flex flex-col gap-3",
+            bare
+              ? "w-full"
+              : "absolute z-10 max-h-[calc(100%-7rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto",
+            group.className,
+          )}
+        >
+          {group.visible.map((entry) => (
+            <LegendCard
+              key={entry.layer.id}
+              entry={entry}
+              copy={copy}
+              onClose={() => closeCard(entry.layer.id)}
+            />
+          ))}
+        </div>
       ))}
-    </div>
+    </>
   );
 }

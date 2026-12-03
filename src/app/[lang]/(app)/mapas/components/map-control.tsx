@@ -44,6 +44,13 @@ export function MapIconButton({
 interface ControlTooltipProps {
   label: string;
   side?: "left" | "right" | "top" | "bottom";
+  /**
+   * `control`: caixa clara de 36px, sem seta, acima do botão da barra.
+   * O componente global de tooltip não muda; só estas classes locais.
+   */
+  variant?: "default" | "control";
+  /** Fechado de propósito, sem desmontar o botão (o foco do Esc depende disso). */
+  closed?: boolean;
   children: React.ReactNode;
 }
 
@@ -51,12 +58,26 @@ interface ControlTooltipProps {
 export function ControlTooltip({
   label,
   side = "left",
+  variant = "default",
+  closed = false,
   children,
 }: ControlTooltipProps) {
+  const control = variant === "control";
   return (
-    <Tooltip>
+    <Tooltip open={closed ? false : undefined}>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side={side} sideOffset={6} className={MAP_SURFACE}>
+      <TooltipContent
+        side={side}
+        sideOffset={control ? 16 : 6}
+        // O Radix soma a altura da seta à distância. `hidden` não zera isso
+        // (`display: block` inline), então a seta some e não ocupa espaço.
+        arrowClassName={control ? "invisible size-0" : undefined}
+        className={cn(
+          MAP_SURFACE,
+          control &&
+            "flex h-9 items-center whitespace-nowrap rounded-[6px] border border-border bg-background px-3 py-0 text-sm font-normal text-foreground shadow-md",
+        )}
+      >
         {label}
       </TooltipContent>
     </Tooltip>

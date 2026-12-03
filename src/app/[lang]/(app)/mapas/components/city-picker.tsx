@@ -43,9 +43,13 @@ export function CityPickerDialog({
         onEscapeKeyDown={keepOpen}
         onPointerDownOutside={keepOpen}
         onInteractOutside={keepOpen}
-        className={cn(MAP_SURFACE, "gap-0 p-6 shadow-xl sm:max-w-lg md:p-8")}
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        className={cn(
+          MAP_SURFACE,
+          "gap-0 p-6 text-foreground shadow-xl sm:max-w-lg md:p-8",
+        )}
       >
-        <DialogTitle className="font-gt-ultra text-2xl font-normal">
+        <DialogTitle className="font-gt-ultra text-2xl font-normal text-foreground">
           {copy.chooseCity}
         </DialogTitle>
         <DialogDescription className="mt-2 text-sm text-muted-foreground">
@@ -57,7 +61,7 @@ export function CityPickerDialog({
               key={city.name}
               type="button"
               onClick={() => onPick(city.name)}
-              className="flex h-28 cursor-pointer items-center justify-center border border-border bg-background p-4 text-base font-semibold outline-none transition-colors hover:border-foreground hover:bg-accent focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-28 cursor-pointer items-center justify-center border border-border bg-background p-4 text-base font-semibold text-foreground outline-none transition-colors hover:border-foreground hover:bg-accent focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               {city.name}
             </button>
@@ -68,13 +72,15 @@ export function CityPickerDialog({
   );
 }
 
-/** Cidade atual, sobre o mapa; abre a lista para trocar. */
+/** Cidade atual, no topo da sidebar; abre a lista para trocar. */
 export function CityMenu({
   city,
   onChange,
+  className,
 }: {
   city: string;
   onChange: (city: string) => void;
+  className?: string;
 }) {
   const copy = chrome[useLocale()].maps;
 
@@ -82,7 +88,10 @@ export function CityMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`${copy.city}: ${city}`}
-        className="flex h-10 cursor-pointer items-center gap-2 rounded-[8px] border border-border bg-background px-3 text-sm font-medium shadow-md outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent"
+        className={cn(
+          "flex h-10 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[8px] border border-border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent",
+          className,
+        )}
       >
         {city}
         <ChevronDown className="size-4 text-muted-foreground" aria-hidden />

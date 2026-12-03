@@ -67,19 +67,15 @@ export function LayerPanel({
         onReorder={onReorder}
         onRemove={(id) => onToggle(id, false)}
       />
-      <Accordion
-        type="multiple"
-        value={open}
-        onValueChange={setOpen}
-        className="mt-3"
-      >
+      <h2 className="px-4 pt-3 pb-2 text-sm font-bold">{copy.categories}</h2>
+      <Accordion type="multiple" value={open} onValueChange={setOpen}>
         {groups.map((group) => (
           <AccordionItem
             key={group.key}
             value={group.key}
             className="border-b border-border last:border-b"
           >
-            <AccordionTrigger className="cursor-pointer px-4 py-3 text-left text-sm font-semibold hover:no-underline">
+            <AccordionTrigger className="cursor-pointer px-4 py-3 text-left text-[13px] font-medium hover:no-underline">
               {group.label}
             </AccordionTrigger>
             <AccordionContent className="pb-0">

@@ -16,9 +16,12 @@ import type { AddressResult } from "../../lib/geocoding";
 export function AddressSearch({
   city,
   onSelect,
+  variant = "overlay",
 }: {
   city: GeoportalCity | null;
   onSelect: (result: AddressResult) => void;
+  /** `inline`: as sugestões entram no fluxo do card da barra, em vez de flutuar. */
+  variant?: "inline" | "overlay";
 }) {
   const lang = useLocale();
   const copy = chrome[lang].maps;
@@ -33,6 +36,7 @@ export function AddressSearch({
   );
 
   const showList = open && status !== "idle";
+  const inline = variant === "inline";
 
   const clear = () => {
     setTerm("");
@@ -43,12 +47,17 @@ export function AddressSearch({
     <Command
       shouldFilter={false}
       label={copy.searchAddress}
-      className="relative min-w-0 flex-1"
+      className={inline ? "relative w-full min-w-0" : "relative min-w-0 flex-1"}
       onKeyDown={(event) => {
-        if (event.key === "Escape") setOpen(false);
+        // Com a lista aberta, o Esc só fecha as sugestões. O card da barra fecha no próximo.
+        if (event.key === "Escape" && showList) {
+          event.stopPropagation();
+          event.preventDefault();
+          setOpen(false);
+        }
       }}
     >
-      <div className="flex h-10 items-center gap-2 rounded-[8px] border border-border bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
+      <div className="flex h-10 items-center gap-2 rounded-[8px] border border-border bg-background px-3">
         <Command.Input
           value={term}
           onValueChange={(next) => {
@@ -82,7 +91,11 @@ export function AddressSearch({
         <Command.List
           // Clicar num resultado não pode tirar o foco do campo antes do clique valer.
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-[8px] border border-border bg-background shadow-md"
+          className={
+            inline
+              ? "mt-1 max-h-48 overflow-y-auto"
+              : "absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-[8px] border border-border bg-background shadow-md"
+          }
         >
           {status === "loading" ? (
             <Command.Loading>

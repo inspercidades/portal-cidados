@@ -52,47 +52,63 @@ export function LayerRow({
   const summaryId = `${id}-summary`;
   const summary = layer.summary ?? layer.description;
   const [head, last] = splitLastWord(layer.name);
+  const info = summary ? (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Info
+          className={cn(
+            "size-3.5 shrink-0 text-muted-foreground",
+            badge ? "" : "ml-1 inline align-[-2px]",
+          )}
+          aria-hidden
+        />
+      </TooltipTrigger>
+      <TooltipContent
+        side="right"
+        sideOffset={6}
+        className={cn(MAP_SURFACE, "max-w-60")}
+      >
+        {summary}
+      </TooltipContent>
+    </Tooltip>
+  ) : null;
 
   return (
     <div
       className={cn(
         "flex flex-col px-4 py-3 transition-colors",
-        // Selecionada continua branca: o card e os botões se destacam pela borda.
-        !checked && !disabled && "hover:bg-accent/60",
+        checked ? "bg-gray-100" : !disabled && "hover:bg-accent/60",
       )}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div
+        className={cn(
+          "flex justify-between gap-2",
+          badge ? "items-center" : "items-start",
+        )}
+      >
         <label
           htmlFor={switchId}
           className={cn(
             "min-w-0 flex-1 cursor-pointer text-sm leading-relaxed",
+            badge && "flex items-center gap-2",
             checked ? "font-medium" : "font-normal",
             disabled && "cursor-not-allowed text-muted-foreground",
           )}
         >
-          <span className="break-words">{head}</span>
-          <span className="whitespace-nowrap">
-            {last}
-            {summary ? (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Info
-                    className="ml-1 inline size-3.5 align-[-2px] text-muted-foreground"
-                    aria-hidden
-                  />
-                </TooltipTrigger>
-                <TooltipContent
-                  side="right"
-                  sideOffset={6}
-                  className={cn(MAP_SURFACE, "max-w-60")}
-                >
-                  {summary}
-                </TooltipContent>
-              </Tooltip>
-            ) : null}
-          </span>
           {badge ? (
-            <span className="ml-2 inline-flex rounded-[4px] bg-primary px-1.5 py-px align-middle text-[10px] font-medium uppercase tracking-wide text-primary-foreground">
+            <span className="min-w-0 truncate">{layer.name}</span>
+          ) : (
+            <>
+              <span className="break-words">{head}</span>
+              <span className="whitespace-nowrap">
+                {last}
+                {info}
+              </span>
+            </>
+          )}
+          {badge ? info : null}
+          {badge ? (
+            <span className="shrink-0 rounded-[4px] border border-border bg-background px-1.5 py-px text-[11px] font-medium leading-4 text-gray-700">
               {badge}
             </span>
           ) : null}
@@ -104,7 +120,7 @@ export function LayerRow({
         ) : null}
         <SwitchLight
           id={switchId}
-          className="mt-0.5 ml-2 shrink-0 cursor-pointer"
+          className={cn("ml-2 shrink-0 cursor-pointer", badge ? "" : "mt-0.5")}
           checked={checked}
           disabled={disabled}
           onCheckedChange={onCheckedChange}

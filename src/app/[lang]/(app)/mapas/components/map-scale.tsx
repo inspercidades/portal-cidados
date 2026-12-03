@@ -1,7 +1,7 @@
 "use client";
 
 import type mapboxgl from "mapbox-gl";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { htmlLang } from "@/i18n/config";
 import { chrome } from "@/i18n/messages/chrome";
 import { useLocale } from "@/i18n/use-locale";
@@ -21,9 +21,11 @@ function measure(map: mapboxgl.Map): ScaleBar | null {
 export function MapScale({
   map,
   className,
+  style,
 }: {
   map: mapboxgl.Map | null;
   className?: string;
+  style?: CSSProperties;
 }) {
   const lang = useLocale();
   const [bar, setBar] = useState<ScaleBar | null>(null);
@@ -51,7 +53,7 @@ export function MapScale({
         "pointer-events-none rounded-b-[4px] border border-t-0 border-foreground bg-background/80 px-1.5 text-[10px] leading-[14px]",
         className,
       )}
-      style={{ width: bar.width }}
+      style={{ width: bar.width, ...style }}
     >
       {value} {bar.unit}
     </div>

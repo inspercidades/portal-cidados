@@ -39,6 +39,19 @@ const { groupLayersByTheme, OTHER_GROUP } = await loadTypescript(
 const { buildGeocodeUrl, parseGeocodeResponse, MAX_RESULTS } =
   await loadTypescript(`${lib}/geocoding.ts`);
 const { computeScaleBar } = await loadTypescript(`${lib}/scale.ts`);
+const { dockWidth, scaleBottom } = await loadTypescript(
+  `${lib}/dock-layout.ts`,
+);
+const {
+  coverCrop,
+  exportFilename,
+  exportFooter,
+  exportFrame,
+  isPortraitFrame,
+  splitComposite,
+  swipeComposite,
+  wrapLines,
+} = await loadTypescript(`${lib}/export-layout.ts`);
 
 const cityLayers = Object.fromEntries(
   Object.entries(cityLayersConfig).map(([city, layers]) => [
@@ -416,4 +429,146 @@ test("the scale bar uses a round distance that fits", () => {
     unit: "km",
   });
   assert.equal(computeScaleBar(0, 100), null);
+});
+
+// --- barra e exportação ----------------------------------------------------
+
+test("the dock width follows the row, the open card, and the compare strip", () => {
+  assert.equal(
+    dockWidth({ mapWidth: 1080, row: 500, panel: 0, strip: false }),
+    502,
+  );
+  assert.equal(
+    dockWidth({ mapWidth: 1080, row: 500, panel: 600, strip: false }),
+    602,
+  );
+  assert.equal(
+    dockWidth({ mapWidth: 1080, row: 200, panel: 0, strip: true }),
+    342,
+  );
+  assert.equal(
+    dockWidth({ mapWidth: 1080, row: 500, panel: 0, strip: true }),
+    502,
+  );
+  // Não passa da área útil do mapa.
+  assert.equal(
+    dockWidth({ mapWidth: 900, row: 500, panel: 900, strip: false }),
+    868,
+  );
+  // Abaixo de 768px a barra ocupa a faixa, menos o respiro lateral.
+  assert.equal(
+    dockWidth({ mapWidth: 390, row: 700, panel: 400, strip: true }),
+    358,
+  );
+  assert.equal(
+    dockWidth({ mapWidth: 767, row: 100, panel: 0, strip: false }),
+    735,
+  );
+});
+
+test("the scale sits on the corner until it would cross the dock", () => {
+  assert.equal(
+    scaleBottom({
+      mapWidth: 1080,
+      dockWidth: 502,
+      dockHeight: 48,
+      scaleWidth: 100,
+    }),
+    16,
+  );
+  assert.equal(
+    scaleBottom({
+      mapWidth: 640,
+      dockWidth: 502,
+      dockHeight: 48,
+      scaleWidth: 100,
+    }),
+    72,
+  );
+  // No celular a barra cobre a largura: a escala sempre sobe.
+  assert.equal(
+    scaleBottom({
+      mapWidth: 390,
+      dockWidth: 358,
+      dockHeight: 52,
+      scaleWidth: 100,
+      edge: 34,
+    }),
+    94,
+  );
+  assert.equal(
+    scaleBottom({ mapWidth: 0, dockWidth: 0, dockHeight: 0, scaleWidth: 100 }),
+    16,
+  );
+});
+
+test("the export frame is A4, portrait only when the map is taller than wide", () => {
+  assert.equal(isPortraitFrame(800, 360), false);
+  assert.equal(isPortraitFrame(360, 800), true);
+  assert.equal(isPortraitFrame(500, 500), false);
+  assert.deepEqual(exportFrame(1000, false), { width: 1000, height: 707 });
+  assert.deepEqual(exportFrame(1000, true), { width: 1000, height: 1414 });
+});
+
+test("cover crop keeps the center of the map", () => {
+  const crop = coverCrop(800, 360, 800, 400);
+  assert.ok(Math.abs(crop.y) < 0.01);
+  assert.ok(Math.abs(crop.height - 360) < 0.01);
+  assert.ok(crop.x > 0);
+  assert.ok(Math.abs(crop.x * 2 + crop.width - 800) < 0.01);
+});
+
+test("swipe and split composites cut the frame where the divider is", () => {
+  const swipe = swipeComposite(100, 40, 0.5, "vertical");
+  assert.equal(swipe.before.dest.width, 50);
+  assert.equal(swipe.after.dest.x, 50);
+  assert.equal(swipe.after.dest.width, 50);
+  assert.equal(swipe.divider.width, 4);
+  assert.equal(swipe.divider.x, 48);
+
+  const stacked = swipeComposite(80, 100, 0.25, "horizontal");
+  assert.equal(stacked.before.dest.height, 25);
+  assert.equal(stacked.after.dest.y, 25);
+
+  const split = splitComposite(104, 40, "vertical");
+  assert.equal(split.before.width, 50);
+  assert.equal(split.divider.x, 50);
+  assert.equal(split.divider.width, 4);
+  assert.equal(split.after.x, 54);
+  assert.equal(split.after.width, 50);
+});
+
+test("export text wraps, names the file with the local date, and always credits the map", () => {
+  assert.deepEqual(
+    wrapLines("aa bb cc", 25, (line) => line.length * 10),
+    ["aa", "bb", "cc"],
+  );
+  assert.deepEqual(
+    wrapLines("   ", 40, () => 0),
+    [],
+  );
+  const evening = new Date(2026, 11, 3, 23, 30);
+  assert.equal(exportFilename(evening, "png"), "mapa-2026-12-03.png");
+  assert.equal(
+    exportFooter({
+      source: "Centro",
+      sourcePrefix: "Fonte: ",
+      showSource: true,
+      date: "3 de dezembro de 2026",
+      showDate: true,
+      attribution: "© Mapbox © OpenStreetMap",
+    }),
+    "Fonte: Centro  ·  3 de dezembro de 2026  ·  © Mapbox © OpenStreetMap",
+  );
+  assert.equal(
+    exportFooter({
+      source: "",
+      sourcePrefix: "Fonte: ",
+      showSource: false,
+      date: "",
+      showDate: false,
+      attribution: "",
+    }),
+    "© Mapbox © OpenStreetMap",
+  );
 });
