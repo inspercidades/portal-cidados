@@ -609,6 +609,82 @@ html.hero-arrived [data-story-rest] {
   }
 }
 
+/* Troca de tema: o tema novo sobe num corte reto, de baixo para cima. */
+html.theme-wipe::view-transition-old(root) {
+  animation: none;
+}
+
+html.theme-wipe::view-transition-new(root) {
+  animation: theme-wipe 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes theme-wipe {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* O botão sai do corte. O giro é o mesmo de antes: 500ms, ease-in-out, rotate e scale. */
+html.theme-wipe .theme-toggle,
+html.theme-wipe .theme-toggle * {
+  transition: none !important;
+}
+
+html.theme-wipe::view-transition-group(theme-toggle) {
+  animation: none;
+  z-index: 100;
+}
+
+html.theme-wipe::view-transition-old(theme-toggle),
+html.theme-wipe::view-transition-new(theme-toggle) {
+  mix-blend-mode: normal;
+  height: 100%;
+  width: 100%;
+}
+
+html.theme-wipe.dark::view-transition-old(theme-toggle) {
+  animation: theme-icon-exit-dark 500ms ease-in-out both;
+}
+
+html.theme-wipe.dark::view-transition-new(theme-toggle) {
+  animation: theme-icon-enter-dark 500ms ease-in-out both;
+}
+
+html.theme-wipe:not(.dark)::view-transition-old(theme-toggle) {
+  animation: theme-icon-exit-light 500ms ease-in-out both;
+}
+
+html.theme-wipe:not(.dark)::view-transition-new(theme-toggle) {
+  animation: theme-icon-enter-light 500ms ease-in-out both;
+}
+
+@keyframes theme-icon-exit-dark {
+  to {
+    transform: rotate(-90deg) scale(0);
+  }
+}
+
+@keyframes theme-icon-enter-dark {
+  from {
+    transform: rotate(90deg) scale(0);
+  }
+}
+
+@keyframes theme-icon-exit-light {
+  to {
+    transform: rotate(90deg) scale(0);
+  }
+}
+
+@keyframes theme-icon-enter-light {
+  from {
+    transform: rotate(-90deg) scale(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise-item,
   .fade-up,
