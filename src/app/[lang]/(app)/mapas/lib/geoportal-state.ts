@@ -30,6 +30,7 @@ export interface GeoportalState {
 
 export type GeoportalAction =
   | { type: "selectCity"; city: string }
+  | { type: "hydrate"; state: GeoportalState }
   | { type: "toggleLayer"; id: string; on: boolean }
   | { type: "setLayerOrder"; layers: string[] }
   | { type: "setOpacity"; id: string; value: number }
@@ -66,6 +67,29 @@ function clampOpacity(value: number) {
   return Math.min(100, Math.max(0, Math.round(value)));
 }
 
+function sameOpacity(a: Record<string, number>, b: Record<string, number>) {
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length && keys.every((id) => a[id] === b[id])
+  );
+}
+
+/** Cidade, camadas, opacidade, mapa base, relevo e comparação. */
+export function sameGeoportalState(a: GeoportalState, b: GeoportalState) {
+  return (
+    a.city === b.city &&
+    a.layers.length === b.layers.length &&
+    a.layers.every((id, index) => id === b.layers[index]) &&
+    sameOpacity(a.opacity, b.opacity) &&
+    a.baseMap === b.baseMap &&
+    a.terrain === b.terrain &&
+    a.compare.enabled === b.compare.enabled &&
+    a.compare.view === b.compare.view &&
+    a.compare.left === b.compare.left &&
+    a.compare.right === b.compare.right
+  );
+}
+
 export function geoportalReducer(
   state: GeoportalState,
   action: GeoportalAction,
@@ -82,6 +106,11 @@ export function geoportalReducer(
         compare: { ...state.compare, left: null, right: null },
       };
     }
+
+    case "hydrate":
+      // Deep link e voltar/avançar: cidade e camadas entram juntas.
+      // O eco do replaceState cai aqui e não pode disparar outro ciclo.
+      return sameGeoportalState(state, action.state) ? state : action.state;
 
     case "toggleLayer": {
       const isActive = state.layers.includes(action.id);

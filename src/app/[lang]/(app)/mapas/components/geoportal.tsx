@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import mapboxgl from "mapbox-gl";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   type CSSProperties,
   useCallback,
@@ -64,6 +64,7 @@ import {
   type GeoportalState,
   geoportalReducer,
   opacityOf,
+  sameGeoportalState,
   visibleLayers,
 } from "../lib/geoportal-state";
 import type { GeoportalLayer, GeoportalLayersConfig } from "../lib/types";
@@ -123,17 +124,21 @@ function legendEntries(
   });
 }
 
-function readInitialUrl(config: GeoportalLayersConfig) {
+function readInitialUrl(
+  config: GeoportalLayersConfig,
+  params: URLSearchParams,
+) {
   const cityLayers = Object.fromEntries(
     Object.entries(config).map(([city, layers]) => [
       city,
       layers.map((layer) => layer.id),
     ]),
   );
-  const { state, camera } = parseGeoportalUrl(
-    new URLSearchParams(window.location.search),
-    { cityLayers, baseMaps: BASE_MAP_IDS, defaultBaseMap: DEFAULT_BASE_MAP },
-  );
+  const { state, camera } = parseGeoportalUrl(params, {
+    cityLayers,
+    baseMaps: BASE_MAP_IDS,
+    defaultBaseMap: DEFAULT_BASE_MAP,
+  });
   const view = cityView(state.city);
   const initialCamera: MapCamera = {
     center: camera?.center ?? view.center,
@@ -149,10 +154,15 @@ export default function Geoportal() {
   const copy = chrome[lang].maps;
   const hrefFor = useLocaleHref();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const config = useCityLayers();
   const isMobile = useMediaQuery("(max-width: 767px)");
 
-  const [initial] = useState(() => readInitialUrl(config));
+  // A query do router já é a do destino neste render. `window.location` só
+  // muda no useInsertionEffect, depois — e aí a página anterior apagaria o link.
+  const [initial] = useState(() =>
+    readInitialUrl(config, new URLSearchParams(searchParams.toString())),
+  );
   const [state, dispatch] = useReducer(geoportalReducer, initial.state);
   const [presenting, setPresenting] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -204,6 +214,18 @@ export default function Geoportal() {
   });
   const cameraRef = useRef<() => MapCamera | null>(() => null);
   const urlTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const routerQueryRef = useRef(searchParams);
+  routerQueryRef.current = searchParams;
+  // Câmera de um deep link aplicado com o mapa já criado (voltar/avançar).
+  const pendingCameraRef = useRef<MapCamera | null>(null);
+
+  const searchKey = searchParams.toString();
+  useLayoutEffect(() => {
+    const parsed = readInitialUrl(config, new URLSearchParams(searchKey));
+    if (sameGeoportalState(parsed.state, stateRef.current)) return;
+    pendingCameraRef.current = parsed.initialCamera;
+    dispatch({ type: "hydrate", state: parsed.state });
+  }, [config, searchKey]);
 
   const buildSearch = useCallback((current: GeoportalState) => {
     // Sem cidade, o mapa mostra o Brasil atrás do seletor: nada a guardar.
@@ -216,6 +238,8 @@ export default function Geoportal() {
       clearTimeout(urlTimer.current);
       // Com debounce: o navegador limita replaceState e o slider de opacidade dispara muito.
       urlTimer.current = setTimeout(() => {
+        // Um render antigo, ainda sem cidade, não pode apagar o deep link.
+        if (routerQueryRef.current.get("city") && !current.city) return;
         const search = buildSearch(current);
         const url = `${window.location.pathname}${search ? `?${search}` : ""}`;
         if (url !== `${window.location.pathname}${window.location.search}`) {
@@ -261,6 +285,14 @@ export default function Geoportal() {
   });
 
   const map = primary?.map ?? null;
+
+  useLayoutEffect(() => {
+    const next = pendingCameraRef.current;
+    if (!next || !map) return;
+    pendingCameraRef.current = null;
+    // Sem animação: o deep link já nasce no enquadramento da cidade (ou da URL).
+    map.jumpTo(next);
+  }, [map]);
 
   const flyToCity = useCallback(
     (name: string | null) => {

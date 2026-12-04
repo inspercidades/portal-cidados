@@ -246,6 +246,30 @@ test("changing city clears layers but keeps the comparison mode", () => {
   });
 });
 
+test("hydrate applies a deep link city and layers together", () => {
+  const start = emptyState({ city: null });
+  const linked = emptyState({
+    city: SP,
+    layers: [spA, spB],
+    opacity: { [spA]: 40 },
+  });
+  const state = geoportalReducer(start, { type: "hydrate", state: linked });
+  assert.equal(state, linked);
+  assert.equal(state.city, SP);
+  assert.deepEqual(state.layers, [spA, spB]);
+  assert.equal(state.opacity[spA], 40);
+
+  const echo = emptyState({
+    city: SP,
+    layers: [spA, spB],
+    opacity: { [spA]: 40 },
+  });
+  assert.equal(
+    geoportalReducer(state, { type: "hydrate", state: echo }),
+    state,
+  );
+});
+
 test("reordering cannot add or drop layers", () => {
   const start = emptyState({ layers: [spA, spB] });
   assert.deepEqual(
