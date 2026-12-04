@@ -88,6 +88,7 @@ const pt = {
       "Conheça o Portal Cidados, plataforma de divulgação científica do Centro de Estudos das Cidades – Laboratório Arq.Futuro do Insper, e seus colaboradores.",
     headline:
       "O Portal Cidados é uma plataforma de divulgação científica que transforma pesquisas acadêmicas em narrativas visuais acessíveis ao público",
+    steps: ["Dados", "Informação", "Conhecimento"] as const,
     imageAlt: "Sobre",
     breadcrumb: "Sobre",
     team: "Quem faz o projeto acontecer",
@@ -370,6 +371,7 @@ const en = {
       "Meet Portal Cidados, the science communication platform of the Center for Cities Studies – Arq.Futuro Lab at Insper, and the people who build it.",
     headline:
       "Portal Cidados is a science communication platform that turns academic research into visual narratives the public can follow",
+    steps: ["Data", "Information", "Knowledge"] as const,
     imageAlt: "About",
     breadcrumb: "About",
     team: "Who makes the project happen",

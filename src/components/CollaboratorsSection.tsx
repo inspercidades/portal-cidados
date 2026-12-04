@@ -3,7 +3,6 @@
 import { Linkedin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import { FreeMode } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { ExternalLink } from "@/components/external-link";
@@ -12,7 +11,6 @@ import { localeHref } from "@/i18n/routing";
 import { useLocale } from "@/i18n/use-locale";
 import { getCollaborators } from "@/lib/data/collaborators";
 
-// Import Swiper styles
 import "swiper/css";
 import "swiper/css/free-mode";
 
@@ -24,183 +22,74 @@ export function CollaboratorsSection() {
     function:
       copy.roles[person.function as keyof typeof copy.roles] ?? person.function,
   }));
-  const [isHovering, setIsHovering] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
-  const sectionRef = useRef<HTMLElement>(null);
-  const animationFrameRef = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
-    const updateCursorPosition = (clientX: number, clientY: number) => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-
-      animationFrameRef.current = requestAnimationFrame(() => {
-        setCursorPos({ x: clientX, y: clientY });
-      });
-    };
-
-    const handlePointerMove = (e: PointerEvent) => {
-      updateCursorPosition(e.clientX, e.clientY);
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      updateCursorPosition(e.clientX, e.clientY);
-    };
-
-    const handlePointerDown = (e: PointerEvent) => {
-      if (sectionRef.current?.contains(e.target as Node)) {
-        setIsDragging(true);
-      }
-    };
-
-    const handlePointerUp = () => {
-      setIsDragging(false);
-    };
-
-    // Usar tanto pointer quanto mouse events para máxima compatibilidade
-    document.addEventListener("pointermove", handlePointerMove, true);
-    document.addEventListener("mousemove", handleMouseMove, true);
-    document.addEventListener("pointerdown", handlePointerDown, true);
-    document.addEventListener("pointerup", handlePointerUp, true);
-
-    return () => {
-      document.removeEventListener("pointermove", handlePointerMove, true);
-      document.removeEventListener("mousemove", handleMouseMove, true);
-      document.removeEventListener("pointerdown", handlePointerDown, true);
-      document.removeEventListener("pointerup", handlePointerUp, true);
-
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
-  }, []);
 
   return (
     <>
-      {/* Custom cursor */}
-      <div
-        className={`fixed pointer-events-none transition-opacity duration-200 ${
-          isHovering ? "opacity-100" : "opacity-0"
-        }`}
-        style={{
-          left: `${cursorPos.x}px`,
-          top: `${cursorPos.y}px`,
-          transform: "translate(-50%, -50%)",
-          zIndex: 9999,
-          willChange: "transform",
-        }}
-      >
-        <div
-          className={`bg-black text-white rounded-full w-16 h-16 flex items-center justify-center transition-transform duration-100 ${
-            isDragging ? "scale-90" : "scale-100"
-          }`}
-        >
-          <span className="text-xs font-medium select-none">{copy.drag}</span>
-        </div>
-      </div>
-
-      <section className="py-0 pb-16 mx-auto bg-background">
+      <section className="mx-auto bg-background py-0 pb-16">
         <div className="mx-auto">
-          {/* Section Title */}
-          <div className="flex items-center px-4 md:px-8 lg:px-12 justify-between mb-4">
-            <h2 className="text-sm font-medium text-foreground">
-              {copy.team}
-            </h2>
-          </div>
-
-          {/* Collaborators Horizontal Scroll */}
           <section
-            ref={sectionRef}
-            className="pb-4 overflow-x-hidden px-4 md:px-8 lg:px-12 select-none"
-            style={{
-              cursor: "none",
-              touchAction: "pan-x",
-            }}
-            onMouseEnter={() => setIsHovering(true)}
-            onMouseLeave={() => {
-              setIsHovering(false);
-              setIsDragging(false);
-            }}
-            onPointerEnter={() => setIsHovering(true)}
-            onPointerLeave={() => {
-              setIsHovering(false);
-              setIsDragging(false);
-            }}
+            className="cursor-grab touch-pan-x select-none overflow-x-hidden px-4 pb-4 md:px-8 lg:px-12"
             aria-label={copy.carousel}
           >
-            <div style={{ cursor: "none" }}>
-              <Swiper
-                slidesPerView="auto"
-                spaceBetween={8}
-                freeMode={true}
-                grabCursor={false}
-                modules={[FreeMode]}
-                className="!overflow-visible"
-                style={{ cursor: "none" }}
-              >
-                {collaborators.map((collaborator) => (
-                  <SwiperSlide
-                    key={collaborator.id}
-                    className="!w-[250px] group relative"
-                    style={{ cursor: "none" }}
-                  >
-                    {/* Collaborator Card */}
-                    <div
-                      className="relative overflow-hidden h-[350px] w-[250px] mb-4 bg-border"
-                      style={{ cursor: "none" }}
-                    >
-                      <Image
-                        src={collaborator.image}
-                        alt={collaborator.name}
-                        fill
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
-                        style={{
-                          cursor: "none",
-                          pointerEvents: "none",
-                          userSelect: "none",
-                        }}
-                        draggable={false}
-                      />
-                    </div>
+            <Swiper
+              slidesPerView="auto"
+              spaceBetween={8}
+              freeMode={true}
+              grabCursor={false}
+              modules={[FreeMode]}
+              className="!overflow-visible"
+            >
+              {collaborators.map((collaborator) => (
+                <SwiperSlide
+                  key={collaborator.id}
+                  className="group relative !w-[250px]"
+                >
+                  <div className="relative mb-4 h-[350px] w-[250px] overflow-hidden bg-border">
+                    <Image
+                      src={collaborator.image}
+                      alt={collaborator.name}
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      style={{ pointerEvents: "none", userSelect: "none" }}
+                      draggable={false}
+                    />
+                  </div>
 
-                    {/* Collaborator Info */}
-                    <div className="text-left" style={{ cursor: "none" }}>
-                      <h3 className="text-md font-bold text-foreground mb-1 leading-tight">
+                  <div className="text-left">
+                    <div className="mb-1 flex items-center gap-2">
+                      <h3 className="font-inter text-md font-bold leading-tight text-foreground">
                         {collaborator.name}
                       </h3>
-                      <p className="text-sm text-foreground/50">
-                        {collaborator.function}
-                      </p>
                       <ExternalLink
                         href={collaborator.linkedin}
                         aria-label={`${copy.linkedin} ${collaborator.name}`}
-                        className="swiper-no-swiping mt-2 mb-5 inline-flex text-foreground/70 transition-colors hover:text-foreground"
-                        style={{ cursor: "pointer" }}
+                        className="swiper-no-swiping text-foreground/50 transition-colors duration-300 hover:text-foreground"
                         onPointerDown={(event) => event.stopPropagation()}
                       >
                         <Linkedin
-                          className="size-5"
+                          className="size-4"
                           strokeWidth={1.5}
                           aria-hidden="true"
                         />
                       </ExternalLink>
-                      <p className="text-sm text-foreground/50">
-                        {collaborator.email}
-                      </p>
                     </div>
-                  </SwiperSlide>
-                ))}
-              </Swiper>
-            </div>
+                    <p className="mb-5 font-inter text-sm font-normal text-foreground/50">
+                      {collaborator.function}
+                    </p>
+                    <p className="font-inter text-sm font-normal text-foreground/50">
+                      {collaborator.email}
+                    </p>
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
           </section>
 
           {/* What We Do Section */}
           <section className="mt-24 font-gt-ultra-fine px-4 md:px-8 lg:px-12">
             <div className="flex flex-col lg:flex-row lg:items-start lg:gap-16">
               <div className="lg:w-1/2">
-                <h2 className="text-3xl font-bold text-foreground mb-8">
+                <h2 className="mb-8 text-2xl font-bold text-foreground md:text-3xl">
                   {copy.whatWeDo}
                 </h2>
               </div>
@@ -257,7 +146,7 @@ export function CollaboratorsSection() {
         <div className="flex flex-col lg:flex-row lg:items-start lg:gap-16 px-4 md:px-8 lg:px-12">
           {/* Section Title */}
           <div className="lg:w-1/2">
-            <h2 className="text-3xl font-bold text-foreground font-gt-ultra-fine">
+            <h2 className="font-gt-ultra-fine text-2xl font-bold text-foreground md:text-3xl">
               {copy.featured}
             </h2>
             <p className="text-sm text-foreground/50 font-gt-ultra-fine mb-10">
@@ -339,7 +228,7 @@ export function CollaboratorsSection() {
         <div className="flex flex-col lg:flex-row lg:items-start lg:gap-16">
           {/* Section Title */}
           <div className="lg:w-1/2">
-            <h2 className="text-3xl font-bold text-foreground font-gt-ultra-fine">
+            <h2 className="font-gt-ultra-fine text-2xl font-bold text-foreground md:text-3xl">
               {copy.supporters}
             </h2>
           </div>
