@@ -89,7 +89,7 @@ export function CollaboratorsSection() {
           <section className="mt-24 font-gt-ultra-fine px-4 md:px-8 lg:px-12">
             <div className="flex flex-col lg:flex-row lg:items-start lg:gap-16">
               <div className="lg:w-1/2">
-                <h2 className="mb-8 text-2xl font-bold text-foreground md:text-3xl">
+                <h2 className="mb-8 font-gt-ultra-fine text-[1.75rem] font-bold leading-[2rem] text-foreground md:text-[2.25rem] md:leading-[2.25rem]">
                   {copy.whatWeDo}
                 </h2>
               </div>
@@ -146,7 +146,7 @@ export function CollaboratorsSection() {
         <div className="flex flex-col lg:flex-row lg:items-start lg:gap-16 px-4 md:px-8 lg:px-12">
           {/* Section Title */}
           <div className="lg:w-1/2">
-            <h2 className="font-gt-ultra-fine text-2xl font-bold text-foreground md:text-3xl">
+            <h2 className="font-gt-ultra-fine text-[1.75rem] font-bold leading-[2rem] text-foreground md:text-[2.25rem] md:leading-[2.25rem]">
               {copy.featured}
             </h2>
             <p className="text-sm text-foreground/50 font-gt-ultra-fine mb-10">
@@ -228,7 +228,7 @@ export function CollaboratorsSection() {
         <div className="flex flex-col lg:flex-row lg:items-start lg:gap-16">
           {/* Section Title */}
           <div className="lg:w-1/2">
-            <h2 className="font-gt-ultra-fine text-2xl font-bold text-foreground md:text-3xl">
+            <h2 className="font-gt-ultra-fine text-[1.75rem] font-bold leading-[2rem] text-foreground md:text-[2.25rem] md:leading-[2.25rem]">
               {copy.supporters}
             </h2>
           </div>

@@ -69,7 +69,9 @@ export function Footer() {
         )}
       >
         <div>
-          <p className="font-inter text-2xl tracking-wide">Portal Cidados</p>
+          <p className="font-gt-ultra text-[1.75rem] leading-[2rem] tracking-wide">
+            Portal Cidados
+          </p>
           <p className="mt-2 text-sm text-foreground/50">
             <span className="block">{copy.footer.centerLine1}</span>
             <span className="block">{copy.footer.centerLine2}</span>
