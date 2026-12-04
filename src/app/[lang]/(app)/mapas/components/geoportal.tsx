@@ -400,6 +400,22 @@ export default function Geoportal() {
     if (!isMobile || presenting) setDrawerOpen(false);
   }, [isMobile, presenting]);
 
+  // A página inteira cabe na área visível. Sem isso, no celular o `100vh`
+  // inclui a barra do navegador: a barra do mapa fica escondida embaixo e,
+  // ao abrir o menu, o topo (fechar/voltar) sai da tela sem scroll para voltar.
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const previousHtml = html.style.overflow;
+    const previousBody = body.style.overflow;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = previousHtml;
+      body.style.overflow = previousBody;
+    };
+  }, []);
+
   useLayoutEffect(() => {
     const node = mapSectionRef.current;
     if (!node) return;
@@ -590,7 +606,7 @@ export default function Geoportal() {
       data-lenis-prevent
       className={cn(
         MAP_SURFACE,
-        "relative flex h-screen min-h-lvh w-full overflow-hidden bg-background text-foreground",
+        "fixed inset-0 flex h-dvh max-h-dvh w-full overflow-hidden overscroll-none bg-background text-foreground",
       )}
     >
       <aside
@@ -601,14 +617,14 @@ export default function Geoportal() {
         className={cn(
           "z-30 flex w-90 shrink-0 flex-col border-r border-border bg-background",
           "transition-[transform,margin] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-          "max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:w-full max-md:shadow-xl",
+          "max-md:fixed max-md:top-0 max-md:left-0 max-md:h-dvh max-md:max-h-dvh max-md:w-full max-md:overflow-hidden max-md:shadow-xl",
           presenting ? "md:-ml-90 md:-translate-x-full" : "md:ml-0",
           !presenting && drawerOpen
             ? "max-md:translate-x-0"
             : "max-md:-translate-x-full",
         )}
       >
-        <div className="relative z-10 flex shrink-0 items-center gap-2 px-4 pt-5 pb-4 max-md:pt-4 max-md:pl-16">
+        <div className="relative z-10 flex shrink-0 items-center gap-2 bg-background px-4 pt-5 pb-4 max-md:pt-[max(1rem,env(safe-area-inset-top))] max-md:pl-16">
           <button
             type="button"
             onClick={goBack}
@@ -625,7 +641,10 @@ export default function Geoportal() {
             />
           ) : null}
         </div>
-        <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto">
+        <div
+          data-lenis-prevent
+          className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain max-md:pb-[max(1rem,env(safe-area-inset-bottom))]"
+        >
           {/* Sem cidade, o seletor cobre a tela: não há camadas para listar. */}
           {!state.city ? null : compare.enabled ? (
             <ComparePanel
@@ -687,7 +706,7 @@ export default function Geoportal() {
             aria-expanded={drawerOpen}
             aria-controls="geoportal-sidebar"
             className={cn(
-              "absolute top-4 left-4 z-40 flex size-10 items-center justify-center overflow-hidden rounded-[4px] border border-border bg-background outline-none transition-[box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring md:hidden",
+              "fixed top-[max(1rem,env(safe-area-inset-top))] left-4 z-50 flex size-10 items-center justify-center overflow-hidden rounded-[4px] border border-border bg-background outline-none transition-[box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring md:hidden",
               drawerOpen ? "shadow-none" : "shadow-md",
             )}
           >

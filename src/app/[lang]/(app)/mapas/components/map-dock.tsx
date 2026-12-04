@@ -224,7 +224,15 @@ export function MapDock({
     const frame = requestAnimationFrame(() => {
       const root = document.getElementById(`dock-card-${open}`);
       if (!root) return;
-      // O foco num card mais alto que a área rolava o recorte e cortava o topo.
+      const target =
+        root.querySelector<HTMLElement>("[data-dock-autofocus]") ??
+        root.querySelector<HTMLElement>("input:not([disabled])") ??
+        root.querySelector<HTMLElement>(
+          '[role="radio"][data-state="checked"]',
+        ) ??
+        root;
+      // Sem preventScroll o foco rola o recorte e corta o topo (a opção "Claro").
+      target.focus({ preventScroll: true });
       for (
         let node: HTMLElement | null = root;
         node;
@@ -237,14 +245,11 @@ export function MapDock({
           node.scrollTop = 0;
         }
       }
-      const target =
-        root.querySelector<HTMLElement>("[data-dock-autofocus]") ??
-        root.querySelector<HTMLElement>("input:not([disabled])") ??
-        root.querySelector<HTMLElement>(
-          '[role="radio"][data-state="checked"]',
-        ) ??
-        root;
-      target.focus();
+      for (const node of root.querySelectorAll<HTMLElement>(
+        "[data-dock-card-content]",
+      )) {
+        node.scrollTop = 0;
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [open]);
@@ -298,7 +303,7 @@ export function MapDock({
             initial={false}
             animate={{ height: regionHeight }}
             transition={ready ? grow : { duration: 0 }}
-            className="relative overflow-clip"
+            className="relative max-h-[calc(100dvh-8.5rem)] overflow-clip"
           >
             {strip ? (
               <div
@@ -473,7 +478,10 @@ export function DockCard({
       >
         <div
           data-dock-card-content
-          className={fill ? "w-full" : "w-full md:w-max"}
+          className={cn(
+            fill ? "w-full" : "w-full md:w-max",
+            "max-h-[calc(100dvh-8.5rem)] overflow-y-auto overscroll-contain",
+          )}
         >
           {children}
         </div>

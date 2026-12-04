@@ -9,7 +9,7 @@ const Geoportal = dynamic(() => import("./components/geoportal"), {
   ssr: false,
   loading: () => (
     <div
-      className="force-light-theme h-screen w-full bg-background"
+      className="force-light-theme fixed inset-0 h-dvh w-full bg-background"
       aria-hidden
     />
   ),
