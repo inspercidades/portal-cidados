@@ -32,13 +32,14 @@ import {
 const CARD_GAP_PX = 12;
 /** A história ativa para na segunda posição, contando da esquerda. */
 const FOCUS_SLOT = 1;
-const LOOPS = 5;
-const MIDDLE_LOOP = 2;
+/** Uma volta só: a fileira tem começo e fim, na mesma ordem da home. */
+const LOOPS = 1;
+const MIDDLE_LOOP = 0;
 const SETTLE_MS = 180;
 const SWIPE_MIN_PX = 40;
 
 const wrapIndex = (index: number, count: number) =>
-  ((index % count) + count) % count;
+  Math.min(count - 1, Math.max(0, index));
 
 type IndexStory = StoryListing & {
   title: string;
@@ -97,8 +98,10 @@ export function StoriesIndex() {
     const step = stepRef.current;
     if (!scroller || !track || !step || !count) return;
 
-    const loopProgress =
-      (((scroller.scrollTop / step) % count) + count) % count;
+    const loopProgress = Math.min(
+      count - 1,
+      Math.max(0, scroller.scrollTop / step),
+    );
     track.style.transform = `translate3d(${(FOCUS_SLOT - MIDDLE_LOOP * count - loopProgress) * step}px, 0, 0)`;
 
     const nearest = Math.round(loopProgress) % count;
@@ -214,15 +217,11 @@ export function StoriesIndex() {
       const scroller = scrollerRef.current;
       const step = stepRef.current;
       if (!scroller || !step || !count) return;
-      const base = Math.round(scroller.scrollTop / step);
-      const current = ((base % count) + count) % count;
-      let delta = (((index - current) % count) + count) % count;
-      if (delta > count / 2) delta -= count;
       const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
       scroller.scrollTo({
-        top: (base + delta) * step,
+        top: wrapIndex(index, count) * step,
         behavior: reduceMotion ? "auto" : "smooth",
       });
     },
@@ -273,6 +272,78 @@ export function StoriesIndex() {
     goTo(wrapIndex(activeIndexRef.current + (dx < 0 ? 1 : -1), count));
   };
 
+  const dragRef = useRef<{
+    x: number;
+    top: number;
+    lastX: number;
+    lastTime: number;
+    velocity: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
+  const handlePointerDown = (event: React.PointerEvent) => {
+    suppressClickRef.current = false;
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    dragRef.current = {
+      x: event.clientX,
+      top: scroller.scrollTop,
+      lastX: event.clientX,
+      lastTime: event.timeStamp,
+      velocity: 0,
+      moved: false,
+    };
+  };
+  const handlePointerMove = (event: React.PointerEvent) => {
+    const drag = dragRef.current;
+    const scroller = scrollerRef.current;
+    if (!drag || !scroller) return;
+    const dx = event.clientX - drag.x;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 4) return;
+      drag.moved = true;
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // O ponteiro já foi solto.
+      }
+      scroller.style.scrollSnapType = "none";
+      document.body.style.cursor = "grabbing";
+    }
+    const elapsed = event.timeStamp - drag.lastTime;
+    if (elapsed > 0) drag.velocity = (event.clientX - drag.lastX) / elapsed;
+    drag.lastX = event.clientX;
+    drag.lastTime = event.timeStamp;
+    scroller.scrollTop = drag.top - dx;
+  };
+  const handlePointerUp = () => {
+    const drag = dragRef.current;
+    const scroller = scrollerRef.current;
+    const step = stepRef.current;
+    dragRef.current = null;
+    if (!drag?.moved || !scroller || !step) return;
+    suppressClickRef.current = true;
+    document.body.style.cursor = "";
+    const fling =
+      Math.abs(drag.velocity) > 0.5 ? -Math.sign(drag.velocity) * step * 0.6 : 0;
+    const target =
+      wrapIndex(Math.round((scroller.scrollTop + fling) / step), count) * step;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const from = scroller.scrollTop;
+    const duration = reduceMotion ? 0 : 350;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = duration ? Math.min(1, (now - start) / duration) : 1;
+      scroller.scrollTop = from + (target - from) * (1 - (1 - t) ** 3);
+      if (t < 1) requestAnimationFrame(tick);
+      else scroller.style.scrollSnapType = "";
+    };
+    requestAnimationFrame(tick);
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent) => {
     const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
     const backward = event.key === "ArrowLeft" || event.key === "ArrowUp";
@@ -286,7 +357,7 @@ export function StoriesIndex() {
   if (!count || !story) return null;
 
   const scrollLength = layout.scrollStep
-    ? layout.panelHeight + LOOPS * count * layout.scrollStep
+    ? layout.panelHeight + (count - 1) * layout.scrollStep
     : undefined;
   const placeLabel = [story.location, story.period].filter(Boolean).join(" · ");
 
@@ -315,16 +386,27 @@ export function StoriesIndex() {
             ))}
 
           <div
-            className="sticky top-0 flex flex-col justify-center overflow-hidden px-4 pb-64 md:px-8 lg:px-12 [--card-w:77vw] [--card-gap:8px] md:[--card-w:min(calc((100vw-4rem)/3.6),calc(100dvh-26rem))] md:[--card-gap:12px] lg:[--card-w:min(calc((100vw-6rem)/3.6),calc(100dvh-26rem))]"
+            onKeyDown={handleKeyDown}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            onDragStart={(event) => event.preventDefault()}
+            onClickCapture={(event) => {
+              if (!suppressClickRef.current) return;
+              suppressClickRef.current = false;
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+            className="sticky top-0 flex cursor-grab select-none flex-col justify-center overflow-hidden px-4 pb-64 md:px-8 lg:px-12 [--card-gap:8px] [--card-w:calc((100vw-1rem)*0.8)] md:[--card-gap:12px] md:[--card-w:calc((100vw-4rem-2.25rem)/3.25)]"
             style={{ height: layout.panelHeight || "calc(100dvh - 6rem)" }}
           >
-            <div className="relative -ml-[calc(var(--card-w)+var(--card-gap)-1.25rem)] md:-ml-[calc(var(--card-w)*0.5)]">
+            <div className="relative -ml-[calc(var(--card-w)+var(--card-gap))] md:-ml-[calc(var(--card-w)*0.5)]">
               <ul
                 ref={trackRef}
                 aria-label={copy.listLabel}
-                onKeyDown={handleKeyDown}
-                onTouchStart={handleTouchStart}
-                onTouchEnd={handleTouchEnd}
                 className="flex list-none gap-(--card-gap) will-change-transform"
               >
                 {slides.map(({ story: item, index, isCopy }, position) => {
@@ -373,12 +455,13 @@ export function StoriesIndex() {
               </ul>
 
               <div className="absolute inset-x-0 top-full pt-5 pl-[calc(var(--card-w)+var(--card-gap))]">
-                <div className="absolute top-5 left-[calc(var(--card-w)+var(--card-gap))] flex w-[calc(100vw-3.25rem)] items-center justify-end text-foreground md:left-[calc(3*(var(--card-w)+var(--card-gap)))] md:w-(--card-w)">
+                <div className="absolute top-5 left-[calc(var(--card-w)+var(--card-gap))] flex w-[calc(100vw-2rem)] items-center justify-end text-foreground max-md:hidden md:left-[calc(3*(var(--card-w)+var(--card-gap)))] md:w-(--card-w)">
                   <button
                     type="button"
                     onClick={() => goTo(wrapIndex(activeIndex - 1, count))}
                     aria-label={copy.previousStory}
-                    className="cursor-pointer p-1 transition-opacity hover:opacity-60"
+                    disabled={activeIndex === 0}
+                    className="cursor-pointer p-1 transition-opacity hover:opacity-60 disabled:cursor-default disabled:opacity-30"
                   >
                     <ArrowLeft className="h-5 w-5" />
                   </button>
@@ -386,7 +469,8 @@ export function StoriesIndex() {
                     type="button"
                     onClick={() => goTo(wrapIndex(activeIndex + 1, count))}
                     aria-label={copy.nextStory}
-                    className="-mr-1 cursor-pointer p-1 transition-opacity hover:opacity-60"
+                    disabled={activeIndex === count - 1}
+                    className="-mr-1 cursor-pointer p-1 transition-opacity hover:opacity-60 disabled:cursor-default disabled:opacity-30"
                   >
                     <ArrowRight className="h-5 w-5" />
                   </button>
@@ -404,7 +488,7 @@ export function StoriesIndex() {
                         ?.firstElementChild as HTMLElement | null,
                     );
                   }}
-                  className="group block w-[calc(100vw-3.25rem-5rem)] md:w-(--card-w)"
+                  className="group block w-[calc(100vw-2rem)] md:w-(--card-w)"
                 >
                   <p className="font-gt-ultra-fine text-[1.375rem] leading-tight tracking-tight text-foreground lg:text-[1.75rem]">
                     <RisingText text={story.title} />
@@ -445,13 +529,13 @@ function CardImage({ src, slug }: { src: string; slug?: string }) {
   return (
     <div
       {...(slug ? { [STORY_CARD_ATTR]: slug } : {})}
-      className="pointer-events-none relative aspect-square w-full overflow-hidden bg-muted md:aspect-[5/4]"
+      className="pointer-events-none relative aspect-square w-full overflow-hidden bg-muted"
     >
       <Image
         src={src}
         alt=""
         fill
-        sizes="(max-width: 768px) 77vw, 30vw"
+        sizes="(max-width: 768px) 40vw, 30vw"
         draggable={false}
         className="object-cover"
       />
