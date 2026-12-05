@@ -3,15 +3,24 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
+  type RefObject,
   useCallback,
   useLayoutEffect,
   useRef,
   useState,
-  type RefObject,
 } from "react";
+
+import { activeIndexAt } from "./map/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * Active card = the last card whose top has crossed the middle of the
+ * viewport. It is recomputed from the scroll position on every update, so a
+ * long jump (scroll-to-top, a fling, a reload mid-page) always lands on the
+ * right card in both directions. Toggling on enter/leave callbacks instead
+ * depended on the order ScrollTrigger fired them after a jump.
+ */
 export function useScrollSteps(count: number) {
   const refs = useRef<Array<HTMLDivElement | null>>([]);
   const [active, setActive] = useState(0);
@@ -24,46 +33,48 @@ export function useScrollSteps(count: number) {
   );
 
   useLayoutEffect(() => {
-    let triggers: ScrollTrigger[] = [];
+    const first = refs.current[0];
+    const last = refs.current[count - 1];
+    if (!first || !last) return;
 
-    const create = () => {
-      for (const trigger of triggers) trigger.kill();
-      triggers = [];
-      for (let index = 0; index < count; index++) {
-        const node = refs.current[index];
-        if (!node) continue;
-        triggers.push(
-          ScrollTrigger.create({
-            trigger: node,
-            start: "top center",
-            end: "bottom center",
-            onEnter: () => setActive(index),
-            onEnterBack: () => setActive(index),
-          }),
+    let tops: number[] = [];
+    const measure = () => {
+      const scrollY = window.scrollY;
+      tops = refs.current
+        .slice(0, count)
+        .map((node) =>
+          node ? node.getBoundingClientRect().top + scrollY : Infinity,
         );
-      }
-      requestAnimationFrame(() => {
-        ScrollTrigger.refresh();
-        const current = [...triggers].reverse().find((trigger) => trigger.isActive);
-        if (current) {
-          const index = triggers.indexOf(current);
-          if (index >= 0) setActive(index);
-        }
-      });
+    };
+    const update = () => {
+      setActive(activeIndexAt(tops, window.scrollY + window.innerHeight / 2));
     };
 
-    const frame = requestAnimationFrame(create);
-    window.addEventListener("resize", create);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", create);
-      for (const trigger of triggers) trigger.kill();
-    };
+    const trigger = ScrollTrigger.create({
+      trigger: first,
+      start: "top bottom",
+      endTrigger: last,
+      end: "bottom top",
+      onRefresh: () => {
+        measure();
+        update();
+      },
+      onUpdate: update,
+      onToggle: update,
+    });
+    measure();
+    update();
+
+    return () => trigger.kill();
   }, [count]);
 
   return { refs, setRef, active };
 }
 
+/**
+ * Progress 0..1 from the centre of card `fromIndex` reaching the middle of
+ * the viewport to the centre of card `toIndex` reaching it.
+ */
 export function useScrubBetween(
   refs: RefObject<Array<HTMLDivElement | null>>,
   fromIndex: number,
@@ -74,29 +85,17 @@ export function useScrubBetween(
   onProgressRef.current = onProgress;
 
   useLayoutEffect(() => {
-    let trigger: ScrollTrigger | null = null;
-
-    const create = () => {
-      trigger?.kill();
-      const from = refs.current[fromIndex];
-      const to = refs.current[toIndex];
-      if (!from || !to) return;
-      trigger = ScrollTrigger.create({
-        trigger: from,
-        start: "center center",
-        endTrigger: to,
-        end: "center center",
-        scrub: true,
-        onUpdate: (self) => onProgressRef.current(self.progress),
-      });
-    };
-
-    const frame = requestAnimationFrame(create);
-    window.addEventListener("resize", create);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", create);
-      trigger?.kill();
-    };
+    const from = refs.current[fromIndex];
+    const to = refs.current[toIndex];
+    if (!from || !to) return;
+    const trigger = ScrollTrigger.create({
+      trigger: from,
+      start: "center center",
+      endTrigger: to,
+      end: "center center",
+      onUpdate: (self) => onProgressRef.current(self.progress),
+      onRefresh: (self) => onProgressRef.current(self.progress),
+    });
+    return () => trigger.kill();
   }, [fromIndex, refs, toIndex]);
 }

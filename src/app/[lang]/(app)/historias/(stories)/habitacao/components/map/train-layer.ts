@@ -1,29 +1,39 @@
-import mapboxgl, { type CustomLayerInterface, type Map as MapboxMap } from "mapbox-gl";
+import mapboxgl, {
+  type CustomLayerInterface,
+  type Map as MapboxMap,
+} from "mapbox-gl";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import {
-  LINHA6_ROUTE,
   TRAIN_ALTITUDE,
+  TRAIN_FADE_MS,
   TRAIN_LAYER_ID,
   TRAIN_LENGTH_M,
   TRAIN_MODEL_URL,
 } from "./map-config";
+import type { Route } from "./rail-path";
 
 export type TrainLayer = CustomLayerInterface & {
   setVisible: (visible: boolean) => void;
   setProgress: (progress: number) => void;
+  /**
+   * Altitude of the middle of the model, in metres. The camera aims there
+   * so the train, flying above the zones, sits in the middle of the frame.
+   */
+  focusAltitude: () => number;
 };
 
-export function createTrainLayer(map: MapboxMap): TrainLayer {
+export function createTrainLayer(map: MapboxMap, route: Route): TrainLayer {
   const camera = new THREE.Camera();
   const scene = new THREE.Scene();
   let renderer: THREE.WebGLRenderer | null = null;
-  let visible = false;
   let progress = 0;
+  let modelHeight = 0;
+  const materials: THREE.Material[] = [];
 
   const anchor = mapboxgl.MercatorCoordinate.fromLngLat(
-    LINHA6_ROUTE[0],
+    route.pointAt(0),
     TRAIN_ALTITUDE,
   );
   const meters = anchor.meterInMercatorCoordinateUnits();
@@ -32,47 +42,49 @@ export function createTrainLayer(map: MapboxMap): TrainLayer {
     .scale(new THREE.Vector3(meters, -meters, meters))
     .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
 
-  const points = LINHA6_ROUTE.map(([lng, lat]) => {
-    const coord = mapboxgl.MercatorCoordinate.fromLngLat(
-      [lng, lat],
-      TRAIN_ALTITUDE,
-    );
-    return { x: (coord.x - anchor.x) / meters, z: (coord.y - anchor.y) / meters };
-  });
-  const cumulative: number[] = [0];
-  for (let i = 1; i < points.length; i++) {
-    const dx = points[i].x - points[i - 1].x;
-    const dz = points[i].z - points[i - 1].z;
-    cumulative.push(cumulative[i - 1] + Math.hypot(dx, dz));
-  }
-  const total = cumulative[cumulative.length - 1] || 1;
-
-  const pointAt = (p: number) => {
-    const distance = Math.max(0, Math.min(1, p)) * total;
-    let i = 1;
-    while (i < cumulative.length - 1 && cumulative[i] < distance) i++;
-    const span = cumulative[i] - cumulative[i - 1] || 1;
-    const t = (distance - cumulative[i - 1]) / span;
-    const a = points[i - 1];
-    const b = points[i];
-    const dx = b.x - a.x;
-    const dz = b.z - a.z;
-    const len = Math.hypot(dx, dz) || 1;
-    return {
-      x: a.x + dx * t,
-      z: a.z + dz * t,
-      dx: dx / len,
-      dz: dz / len,
-    };
-  };
-
   const pivot = new THREE.Group();
   scene.add(pivot);
 
   const applyProgress = () => {
-    const point = pointAt(progress);
-    pivot.position.set(point.x, 0, point.z);
-    pivot.rotation.y = Math.atan2(-point.dz, point.dx);
+    const coord = mapboxgl.MercatorCoordinate.fromLngLat(
+      route.pointAt(progress),
+      TRAIN_ALTITUDE,
+    );
+    pivot.position.set(
+      (coord.x - anchor.x) / meters,
+      0,
+      (coord.y - anchor.y) / meters,
+    );
+    // directionAt is [east, north]; the local frame has +x east and +z south.
+    const [east, north] = route.directionAt(progress);
+    pivot.rotation.y = Math.atan2(north, east);
+  };
+  applyProgress();
+
+  // Fade in and out instead of popping.
+  let opacity = 0;
+  let target = 0;
+  let fadeRaf = 0;
+  let last = 0;
+  const applyOpacity = () => {
+    for (const material of materials) material.opacity = opacity;
+  };
+  const fade = (now: number) => {
+    const dt = last ? Math.min(100, now - last) : 16;
+    last = now;
+    const step = dt / TRAIN_FADE_MS;
+    opacity =
+      target > opacity
+        ? Math.min(target, opacity + step)
+        : Math.max(target, opacity - step);
+    applyOpacity();
+    map.triggerRepaint();
+    if (opacity !== target) {
+      fadeRaf = requestAnimationFrame(fade);
+    } else {
+      fadeRaf = 0;
+      last = 0;
+    }
   };
 
   return {
@@ -80,14 +92,19 @@ export function createTrainLayer(map: MapboxMap): TrainLayer {
     type: "custom",
     renderingMode: "3d",
     setVisible(next: boolean) {
-      visible = next;
-      map.triggerRepaint();
+      const value = next ? 1 : 0;
+      if (value === target) return;
+      target = value;
+      if (!fadeRaf) fadeRaf = requestAnimationFrame(fade);
     },
     setProgress(next: number) {
       if (next === progress) return;
       progress = next;
       applyProgress();
-      if (visible) map.triggerRepaint();
+      if (opacity > 0) map.triggerRepaint();
+    },
+    focusAltitude() {
+      return TRAIN_ALTITUDE + (modelHeight ? modelHeight / 2 : 250);
     },
     onAdd(_map, gl) {
       scene.add(new THREE.AmbientLight(0xffffff, 1.8));
@@ -106,8 +123,20 @@ export function createTrainLayer(map: MapboxMap): TrainLayer {
         model.position.x -= (fitted.min.x + fitted.max.x) / 2;
         model.position.z -= (fitted.min.z + fitted.max.z) / 2;
         model.position.y -= fitted.min.y;
+        modelHeight = fitted.max.y - fitted.min.y;
+        model.traverse((node) => {
+          const mesh = node as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          const list = Array.isArray(mesh.material)
+            ? mesh.material
+            : [mesh.material];
+          for (const material of list) {
+            material.transparent = true;
+            materials.push(material);
+          }
+        });
+        applyOpacity();
         pivot.add(model);
-        applyProgress();
         map.triggerRepaint();
       });
 
@@ -118,8 +147,11 @@ export function createTrainLayer(map: MapboxMap): TrainLayer {
       });
       renderer.autoClear = false;
     },
+    onRemove() {
+      cancelAnimationFrame(fadeRaf);
+    },
     render(_gl, matrix) {
-      if (!renderer || !visible) return;
+      if (!renderer || opacity <= 0) return;
       const projection = new THREE.Matrix4().fromArray(matrix);
       camera.projectionMatrix = projection.multiply(local);
       renderer.resetState();

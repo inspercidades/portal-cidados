@@ -1,17 +1,38 @@
 "use client";
 
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 
 import type { HabitacaoCopy } from "@/i18n/messages/stories/habitacao";
 import { useStoryCopy } from "@/i18n/story-copy";
 
 import { CountUp } from "./count-up";
-import { legendForView, viewForScenarioStep } from "./map/map-config";
+import {
+  legendForView,
+  TRAIN_SCRUB_VH,
+  viewForScenarioStep,
+} from "./map/map-config";
 import { OdMap, type OdMapHandle } from "./map/od-map";
 import { RichText, ScrollCard } from "./story-bits";
 import { useScrollSteps, useScrubBetween } from "./use-scroll-steps";
 
 type ScenarioCardCopy = HabitacaoCopy["scenarios"]["cards"][number];
+
+/** Card the train leaves from; it arrives at the next card. */
+const TRAIN_FROM_CARD = 1;
+/** Card the new buildings start rising at; they finish at the next card. */
+const BUILDINGS_FROM_CARD = 6;
+
+/**
+ * Empty scroll after a card, in vh. Cards are one screen tall, so centre to
+ * centre of adjacent cards is 100vh; the train runway adds the rest of
+ * TRAIN_SCRUB_VH. The 60vh gaps separate the intro, the metro and the
+ * densification blocks.
+ */
+const GAP_AFTER_VH: Record<number, number> = {
+  0: 60,
+  [TRAIN_FROM_CARD]: Math.max(0, TRAIN_SCRUB_VH - 100),
+  5: 60,
+};
 
 function leadOf(card: ScenarioCardCopy) {
   return "lead" in card ? card.lead : undefined;
@@ -50,19 +71,17 @@ export default function ScenariosMapSection() {
   const view = viewForScenarioStep(active);
   const legendKey = legendForView(view);
 
-  useScrubBetween(refs, 1, 2, (progress) => {
+  useScrubBetween(refs, TRAIN_FROM_CARD, TRAIN_FROM_CARD + 1, (progress) => {
     mapRef.current?.setTrainProgress(progress);
   });
-  useScrubBetween(refs, 6, 7, (progress) => {
-    mapRef.current?.setBuildingsProgress(progress);
-  });
-
-  const groups = [
-    copy.scenarios.cards.slice(0, 1),
-    copy.scenarios.cards.slice(1, 6),
-    copy.scenarios.cards.slice(6),
-  ];
-  let cursor = 0;
+  useScrubBetween(
+    refs,
+    BUILDINGS_FROM_CARD,
+    BUILDINGS_FROM_CARD + 1,
+    (progress) => {
+      mapRef.current?.setBuildingsProgress(progress);
+    },
+  );
 
   return (
     <section className="relative">
@@ -86,29 +105,16 @@ export default function ScenariosMapSection() {
       </div>
       <div className="relative z-10 -mt-[100vh]">
         <div aria-hidden className="h-[70vh]" />
-        {groups.map((group, groupIndex) => {
-          const block = (
-            <div key={group[0]?.rest.slice(0, 24) ?? groupIndex}>
-              {group.map((card) => {
-                const index = cursor;
-                cursor += 1;
-                return (
-                  <ScrollCard
-                    key={leadOf(card) ?? card.rest.slice(0, 32)}
-                    cardRef={setRef(index)}
-                    active={active === index}
-                  >
-                    <ScenarioCard card={card} active={active === index} />
-                  </ScrollCard>
-                );
-              })}
-              {groupIndex < groups.length - 1 && (
-                <div aria-hidden className="h-[60vh]" />
-              )}
-            </div>
-          );
-          return block;
-        })}
+        {copy.scenarios.cards.map((card, index) => (
+          <Fragment key={leadOf(card) ?? card.rest.slice(0, 32)}>
+            <ScrollCard cardRef={setRef(index)} active={active === index}>
+              <ScenarioCard card={card} active={active === index} />
+            </ScrollCard>
+            {GAP_AFTER_VH[index] ? (
+              <div aria-hidden style={{ height: `${GAP_AFTER_VH[index]}vh` }} />
+            ) : null}
+          </Fragment>
+        ))}
       </div>
     </section>
   );

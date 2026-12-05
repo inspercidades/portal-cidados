@@ -3,6 +3,7 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -10,8 +11,16 @@ import {
 import "mapbox-gl/dist/mapbox-gl.css";
 import MapboxMap, { type MapRef } from "react-map-gl/mapbox";
 
+import { DebugHud, useDebugFlag } from "./debug-hud";
 import { DECILE_COLORS, MAPBOX_STYLE, type MapView } from "./map-config";
 import { attachOdStage, type OdStage } from "./od-stage";
+
+/**
+ * The train GLB (16 MB) and the procedural buildings are only needed in the
+ * scenarios section. Start building them when the map is this close to the
+ * viewport, instead of during the opening of the page.
+ */
+const EXTRAS_ROOT_MARGIN = "250% 0px";
 
 export type OdMapHandle = {
   setTrainProgress: (progress: number) => void;
@@ -34,12 +43,33 @@ export const OdMap = forwardRef<OdMapHandle, OdMapProps>(function OdMap(
   ref,
 ) {
   const mapRef = useRef<MapRef>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<OdStage | null>(null);
+  const extrasWantedRef = useRef(false);
   const viewRef = useRef(view);
   const onReadyRef = useRef(onReady);
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  const debug = useDebugFlag();
   viewRef.current = view;
   onReadyRef.current = onReady;
+
+  const readStats = useCallback(() => stageRef.current?.stats() ?? null, []);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!withExtras || !node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        extrasWantedRef.current = true;
+        stageRef.current?.loadExtras();
+        observer.disconnect();
+      },
+      { rootMargin: EXTRAS_ROOT_MARGIN },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [withExtras]);
 
   useImperativeHandle(ref, () => ({
     setTrainProgress(progress) {
@@ -74,6 +104,7 @@ export const OdMap = forwardRef<OdMapHandle, OdMapProps>(function OdMap(
       withExtras,
       initialView: viewRef.current,
     });
+    if (extrasWantedRef.current) stageRef.current.loadExtras();
     map.once("idle", () => {
       onReadyRef.current?.();
       requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -89,7 +120,13 @@ export const OdMap = forwardRef<OdMapHandle, OdMapProps>(function OdMap(
   }
 
   return (
-    <div className="pointer-events-none relative h-full w-full">
+    <div
+      ref={containerRef}
+      className="pointer-events-none relative h-full w-full"
+    >
+      {debug && (
+        <DebugHud name={withExtras ? "cenarios" : "cidade"} stats={readStats} />
+      )}
       <MapboxMap
         ref={mapRef}
         mapboxAccessToken={token}

@@ -1,4 +1,5 @@
 import { trainModelUrl, zonesUrl } from "../../constants";
+import { createRoute } from "./rail-path";
 
 export const ZONES_URL = zonesUrl;
 export const TRAIN_MODEL_URL = trainModelUrl;
@@ -105,30 +106,45 @@ export const LINHA6_ROUTE: [number, number][] = [
   [-46.7065, -23.468],
 ];
 
-const LINHA6_CUM: number[] = [0];
-for (let i = 1; i < LINHA6_ROUTE.length; i++) {
-  const [ax, ay] = LINHA6_ROUTE[i - 1];
-  const [bx, by] = LINHA6_ROUTE[i];
-  const dx = (bx - ax) * 111 * Math.cos((-23.55 * Math.PI) / 180);
-  const dy = (by - ay) * 111;
-  LINHA6_CUM.push(LINHA6_CUM[i - 1] + Math.hypot(dx, dy));
-}
-
-export function linha6PointAt(p: number): [number, number] {
-  const total = LINHA6_CUM[LINHA6_CUM.length - 1];
-  const d = Math.max(0, Math.min(1, p)) * total;
-  let i = 1;
-  while (i < LINHA6_CUM.length - 1 && LINHA6_CUM[i] < d) i++;
-  const span = LINHA6_CUM[i] - LINHA6_CUM[i - 1] || 1;
-  const t = (d - LINHA6_CUM[i - 1]) / span;
-  const [ax, ay] = LINHA6_ROUTE[i - 1];
-  const [bx, by] = LINHA6_ROUTE[i];
-  return [ax + (bx - ax) * t, ay + (by - ay) * t];
-}
+/**
+ * Single source of truth for "where is progress p": the train, the camera
+ * that follows it and the moment each zone lights up all read from it.
+ */
+export const LINHA6 = createRoute(LINHA6_ROUTE);
 
 export const TRAIN_ALTITUDE = 540;
 export const TRAIN_LENGTH_M = 3600;
 export const LINHA6_CORRIDOR_KM = 4.5;
+/**
+ * Lighting ramp, in route progress. A zone starts lighting when the nose
+ * reaches it and is fully lit once the centre of the train passes it.
+ */
+export const TRAIN_LIT_RAMP = TRAIN_LENGTH_M / 2 / 1000 / LINHA6.lengthKm;
+
+// ── Choreography. Tune these with the designer; nothing else needs to change.
+
+/**
+ * Total scroll distance for the train run, in vh, measured from the centre
+ * of the "primeira aposta" card to the centre of the next card. The prototype
+ * used 100vh, which made the train cross 12 km in a single screen of scroll.
+ */
+export const TRAIN_SCRUB_VH = 250;
+/** Camera flight between views. */
+export const CAMERA_DURATION_MS = 2600;
+/** Crossfade between zone palettes. */
+export const COLOR_FADE_MS = 700;
+/** Zone height morph, picked by whether the columns rise or collapse. */
+export const HEIGHT_TIMING = {
+  grow: { delay: 350, duration: 2000 },
+  shrink: { delay: 0, duration: 1300 },
+  same: { delay: 0, duration: 2200 },
+};
+export const ZONES_OPACITY_FADE_MS = 800;
+export const TRAIN_FADE_MS = 450;
+export const BUILDINGS_APPEAR_MS = 1800;
+export const BUILDINGS_HIDE_MS = 700;
+/** Smoothing of the scroll-driven second growth stage of the buildings. */
+export const BUILDINGS_SCROLL_TAU_MS = 130;
 
 export const DECILE_COLORS = [
   "#a9d6e5",
@@ -143,7 +159,13 @@ export const DECILE_COLORS = [
   "#012a4a",
 ];
 
-export const ZONE_SHADES = ["#d7dde6", "#e8ecf1", "#dfe4eb", "#eef1f5", "#d2d9e3"];
+export const ZONE_SHADES = [
+  "#d7dde6",
+  "#e8ecf1",
+  "#dfe4eb",
+  "#eef1f5",
+  "#d2d9e3",
+];
 export const ZONE_HEIGHTS = [340, 380, 420, 460, 500];
 
 export const LINHA6_GRAY = "#e0e4e9";
@@ -183,9 +205,18 @@ export const HEIGHT_PROP: Record<MapView, string> = {
   adensacolunas: "h_ad",
 };
 
-export const NEUTRAL_VIEWS: MapView[] = ["reset"];
-
 export const HIDDEN_ZONE_VIEWS: MapView[] = ["reset"];
+
+/**
+ * The train only shows while the camera rides with it. In "linha6centro" it
+ * would sit parked in Brasilândia, outside the frame.
+ */
+export const TRAIN_VIEWS: MapView[] = ["linha6"];
+
+export const BUILDING_VIEWS: MapView[] = ["adensa", "adensagiro"];
+
+/** Views whose zone colours follow the train. */
+export const LINHA6_PROGRESS_VIEWS: MapView[] = ["linha6", "linha6centro"];
 
 export const LAMINA_VIEWS: MapView[] = [
   "linha6",
@@ -218,8 +249,4 @@ export function legendForView(view: MapView): "mora" | "trab" | null {
   if (view === "flat" || view === "mora") return "mora";
   if (view === "trab" || view === "centro" || view === "topo") return "trab";
   return null;
-}
-
-export function easeInOutCubic(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 }

@@ -1,7 +1,16 @@
-import mapboxgl, { type CustomLayerInterface, type Map as MapboxMap } from "mapbox-gl";
+import mapboxgl, {
+  type CustomLayerInterface,
+  type Map as MapboxMap,
+} from "mapbox-gl";
 import * as THREE from "three";
 
-import { BUILDINGS_LAYER_ID } from "./map-config";
+import {
+  BUILDINGS_APPEAR_MS,
+  BUILDINGS_HIDE_MS,
+  BUILDINGS_LAYER_ID,
+  BUILDINGS_SCROLL_TAU_MS,
+} from "./map-config";
+import { damp } from "./motion";
 
 /**
  * Procedural center buildings for the housing scenario. Blocks sit inside
@@ -329,7 +338,6 @@ export function createBuildingsLayer(
   const camera = new THREE.Camera();
   const scene = new THREE.Scene();
   let renderer: THREE.WebGLRenderer | null = null;
-  let visible = false;
 
   const anchor = mapboxgl.MercatorCoordinate.fromLngLat(
     CENTRO_CLUSTERS[0].center,
@@ -438,11 +446,12 @@ export function createBuildingsLayer(
           : prand(k, 12) < 0.38
             ? "old"
             : "resid";
-    const isNew =
-      (type === "tower" || type === "resid") && prand(k, 13) < 0.55;
+    const isNew = (type === "tower" || type === "resid") && prand(k, 13) < 0.55;
     const meta: GrowMeta = {
       stage: isNew ? 1 : 0,
-      delay: isNew ? Math.min(1, edge * 0.6 + prand(k, 14) * 0.4) : prand(k, 14),
+      delay: isNew
+        ? Math.min(1, edge * 0.6 + prand(k, 14) * 0.4)
+        : prand(k, 14),
       tint: 0.9 + prand(k, 15) * 0.14,
     };
     const uOff = prand(k, 16) * TILE_U_M;
@@ -479,7 +488,19 @@ export function createBuildingsLayer(
       const glass = wallBuilders[pick(GLASS_FACADES, k, 24)];
       if (prand(k, 25) < 0.35) {
         const crown = top - 4 * FLOOR_M;
-        pushPrism(glass, roofBuilder, px, pz, towerWidth, towerDepth, rot, podium, crown, uOff, meta);
+        pushPrism(
+          glass,
+          roofBuilder,
+          px,
+          pz,
+          towerWidth,
+          towerDepth,
+          rot,
+          podium,
+          crown,
+          uOff,
+          meta,
+        );
         pushPrism(
           glass,
           roofBuilder,
@@ -493,9 +514,30 @@ export function createBuildingsLayer(
           uOff,
           meta,
         );
-        addRoofGear(px, pz, towerWidth * 0.78, towerDepth * 0.78, rot, top, meta, k);
+        addRoofGear(
+          px,
+          pz,
+          towerWidth * 0.78,
+          towerDepth * 0.78,
+          rot,
+          top,
+          meta,
+          k,
+        );
       } else {
-        pushPrism(glass, roofBuilder, px, pz, towerWidth, towerDepth, rot, podium, top, uOff, meta);
+        pushPrism(
+          glass,
+          roofBuilder,
+          px,
+          pz,
+          towerWidth,
+          towerDepth,
+          rot,
+          podium,
+          top,
+          uOff,
+          meta,
+        );
         addRoofGear(px, pz, towerWidth, towerDepth, rot, top, meta, k);
       }
       return;
@@ -532,7 +574,10 @@ export function createBuildingsLayer(
 
   const toLocal = (lngLat: [number, number]) => {
     const coord = mapboxgl.MercatorCoordinate.fromLngLat(lngLat, 0);
-    return [(coord.x - anchor.x) / meters, (coord.y - anchor.y) / meters] as const;
+    return [
+      (coord.x - anchor.x) / meters,
+      (coord.y - anchor.y) / meters,
+    ] as const;
   };
   const rings = zoneRings.map((ring) =>
     ring.map(([lng, lat]) => toLocal([lng, lat])),
@@ -588,7 +633,11 @@ export function createBuildingsLayer(
         if (nearestCluster(bx, bz) !== clusterIndex || !insideZones(bx, bz)) {
           continue;
         }
-        if (blocks.some((block) => Math.hypot(block.x - bx, block.z - bz) < pitch * 0.92)) {
+        if (
+          blocks.some(
+            (block) => Math.hypot(block.x - bx, block.z - bz) < pitch * 0.92,
+          )
+        ) {
           continue;
         }
         blocks.push({ x: bx, z: bz });
@@ -633,12 +682,30 @@ export function createBuildingsLayer(
 
   const toGeometry = (builder: GeoBuilder) => {
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(builder.pos, 3));
-    geometry.setAttribute("normal", new THREE.Float32BufferAttribute(builder.nor, 3));
-    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(builder.uv, 2));
-    geometry.setAttribute("aStage", new THREE.Float32BufferAttribute(builder.stage, 1));
-    geometry.setAttribute("aDelay", new THREE.Float32BufferAttribute(builder.delay, 1));
-    geometry.setAttribute("aTint", new THREE.Float32BufferAttribute(builder.tint, 1));
+    geometry.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(builder.pos, 3),
+    );
+    geometry.setAttribute(
+      "normal",
+      new THREE.Float32BufferAttribute(builder.nor, 3),
+    );
+    geometry.setAttribute(
+      "uv",
+      new THREE.Float32BufferAttribute(builder.uv, 2),
+    );
+    geometry.setAttribute(
+      "aStage",
+      new THREE.Float32BufferAttribute(builder.stage, 1),
+    );
+    geometry.setAttribute(
+      "aDelay",
+      new THREE.Float32BufferAttribute(builder.delay, 1),
+    );
+    geometry.setAttribute(
+      "aTint",
+      new THREE.Float32BufferAttribute(builder.tint, 1),
+    );
     return geometry;
   };
   const addMesh = (builder: GeoBuilder, material: THREE.Material) => {
@@ -658,29 +725,40 @@ export function createBuildingsLayer(
   addMesh(tileRoofBuilder, growMaterial({ color: 0xb07a5e }));
   addMesh(detailBuilder, growMaterial({ color: 0xd8d8d4 }));
 
-  let appearRaf = 0;
-  const animateAppear = () => {
-    cancelAnimationFrame(appearRaf);
-    const start = performance.now();
-    const tick = (now: number) => {
-      uAppear.value = Math.min(1, (now - start) / 1800);
-      map.triggerRepaint();
-      if (uAppear.value < 1) appearRaf = requestAnimationFrame(tick);
-    };
-    appearRaf = requestAnimationFrame(tick);
-  };
-
+  // One loop drives both uniforms. uAppear walks towards 0 or 1 (rise on
+  // entry, sink on exit), so leaving and coming back mid-way continues from
+  // where it was instead of replaying from the ground. uScroll eases towards
+  // the scroll position at a frame-rate independent pace.
+  let appearTarget = 0;
   let scrollTarget = 0;
-  let scrollRaf = 0;
-  const followScroll = () => {
-    if (scrollRaf) return;
-    const tick = () => {
-      const next = uScroll.value + (scrollTarget - uScroll.value) * 0.12;
-      uScroll.value = Math.abs(scrollTarget - next) < 0.001 ? scrollTarget : next;
-      if (visible) map.triggerRepaint();
-      scrollRaf = uScroll.value === scrollTarget ? 0 : requestAnimationFrame(tick);
-    };
-    scrollRaf = requestAnimationFrame(tick);
+  let raf = 0;
+  let last = 0;
+  const tick = (now: number) => {
+    const dt = last ? Math.min(100, now - last) : 16;
+    last = now;
+    if (uAppear.value !== appearTarget) {
+      uAppear.value =
+        appearTarget > uAppear.value
+          ? Math.min(appearTarget, uAppear.value + dt / BUILDINGS_APPEAR_MS)
+          : Math.max(appearTarget, uAppear.value - dt / BUILDINGS_HIDE_MS);
+    }
+    if (uScroll.value !== scrollTarget) {
+      const next =
+        uScroll.value +
+        (scrollTarget - uScroll.value) * damp(dt, BUILDINGS_SCROLL_TAU_MS);
+      uScroll.value =
+        Math.abs(scrollTarget - next) < 0.001 ? scrollTarget : next;
+    }
+    map.triggerRepaint();
+    if (uAppear.value !== appearTarget || uScroll.value !== scrollTarget) {
+      raf = requestAnimationFrame(tick);
+    } else {
+      raf = 0;
+      last = 0;
+    }
+  };
+  const wake = () => {
+    if (!raf) raf = requestAnimationFrame(tick);
   };
 
   return {
@@ -688,17 +766,15 @@ export function createBuildingsLayer(
     type: "custom",
     renderingMode: "3d",
     setVisible(next: boolean) {
-      if (next && !visible) animateAppear();
-      if (!next) {
-        cancelAnimationFrame(appearRaf);
-        uAppear.value = 0;
-      }
-      visible = next;
-      map.triggerRepaint();
+      appearTarget = next ? 1 : 0;
+      wake();
     },
     setProgress(progress: number) {
       scrollTarget = progress;
-      followScroll();
+      wake();
+    },
+    onRemove() {
+      cancelAnimationFrame(raf);
     },
     onAdd(_map, gl) {
       scene.add(new THREE.HemisphereLight(0xf4f7fb, 0x9aa0a8, 1.7));
@@ -716,7 +792,7 @@ export function createBuildingsLayer(
       renderer.autoClear = false;
     },
     render(_gl, matrix) {
-      if (!renderer || !visible) return;
+      if (!renderer || uAppear.value <= 0) return;
       const projection = new THREE.Matrix4().fromArray(matrix);
       camera.projectionMatrix = projection.multiply(local);
       renderer.resetState();
