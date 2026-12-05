@@ -40,7 +40,8 @@ const storyMeta = {
     habitacao: {
       title:
         "Levar transporte até a periferia, ou deixar mais gente morar no centro?",
-      description: "Em desenvolvimento",
+      description:
+        "Análise custo-benefício de levar transporte até a periferia ou construir moradia no centro de São Paulo",
       keywords: ["habitação", "transporte", "periferia", "São Paulo"],
     },
   },
@@ -77,7 +78,8 @@ const storyMeta = {
     habitacao: {
       title:
         "Bring transit out to the periphery, or let more people live in the center?",
-      description: "In development",
+      description:
+        "A cost-benefit look at extending transit to the periphery or building housing in the center of São Paulo",
       keywords: ["housing", "transit", "periphery", "São Paulo"],
     },
   },

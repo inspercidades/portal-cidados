@@ -1,12 +1,26 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+
 import { StoryJsonLd } from "@/components/story-json-ld";
 import { hasLocale } from "@/i18n/config";
 import { chrome } from "@/i18n/messages/chrome";
+import { habitacaoCopy } from "@/i18n/messages/stories/habitacao";
 import { getStoryMeta } from "@/i18n/messages/story-meta";
 import { metadataFor } from "@/i18n/metadata";
-import { localeHref } from "@/i18n/routing";
+import { StoryCopyProvider } from "@/i18n/story-copy";
 import { isHabitacaoStoryEnabled } from "@/lib/features";
+
+import { ContinueScrollingHint } from "../../desigualdades-em-saude-sp/components/continue-scrolling-hint";
+import { ScrollProgressBar } from "../../ilhas-de-calor/components/scroll-progress-bar";
+import { ScrollToTopIcon } from "../../ilhas-de-calor/components/scroll-to-top-icon";
+import CityMapSection from "../components/city-map-section";
+import Closing from "../components/closing";
+import Conclusion from "../components/conclusion";
+import Footer from "../components/footer";
+import Intro from "../components/intro";
+import Method from "../components/method";
+import { PreloadWrapper } from "../components/preload-wrapper";
+import ScenariosMapSection from "../components/scenarios-map-section";
+import { imagesToPreload, videosToPreload } from "../constants";
 
 const path = "/historias/habitacao/narrativa";
 const image = "/assets/viz5/habitacao.png";
@@ -44,20 +58,25 @@ export default async function HabitacaoPage({ params }: PageProps) {
         path={path}
         image={image}
       />
-      <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-24">
-        <h1 className="font-inter text-3xl leading-tight font-medium md:text-5xl">
-          {meta.title}
-        </h1>
-        <p className="mt-4 font-inter text-lg text-foreground/70">
-          {meta.description}
-        </p>
-        <Link
-          href={localeHref(locale, "/historias")}
-          className="mt-10 font-inter text-sm underline underline-offset-4"
+      <StoryCopyProvider copy={habitacaoCopy[locale]}>
+        <PreloadWrapper
+          imageSources={imagesToPreload}
+          videoSources={videosToPreload}
         >
-          {labels.common.allStories}
-        </Link>
-      </main>
+          <div className="bg-white!">
+            <ScrollProgressBar barColor="#012a4a" />
+            <Intro />
+            <CityMapSection />
+            <Method />
+            <ScenariosMapSection />
+            <Conclusion />
+            <Closing />
+            <Footer />
+            <ScrollToTopIcon />
+            <ContinueScrollingHint />
+          </div>
+        </PreloadWrapper>
+      </StoryCopyProvider>
     </>
   );
 }

@@ -73,7 +73,7 @@ function applySecurityHeaders(
   const cspHeader = `
     default-src 'self' https://*.mapbox.com;
     script-src ${scriptSrcDirectives.join(" ")};
-    connect-src 'self' https://*.mapbox.com https://api.mapbox.com https://events.mapbox.com https://www.google-analytics.com https://analytics.google.com https://*.clarity.ms;
+    connect-src 'self' blob: https://*.mapbox.com https://api.mapbox.com https://events.mapbox.com https://www.google-analytics.com https://analytics.google.com https://*.clarity.ms;
     style-src 'self' 'unsafe-inline';
     img-src 'self' blob: data: https://*.mapbox.com https://www.google-analytics.com https://*.clarity.ms;
     font-src 'self' data: https://fonts.gstatic.com;
@@ -188,7 +188,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|mp4|webm|ogg|mov|avi|mkv)).*)",
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|mp4|webm|ogg|mov|avi|mkv|geojson|glb|gltf)).*)",
     "/(api|trpc)(.*)",
   ],
 };
