@@ -1,4 +1,5 @@
 import { trainModelUrl, zonesUrl } from "../../constants";
+import linha6 from "../../data/estudo/linha6.json";
 import { createRoute } from "./rail-path";
 
 export const ZONES_URL = zonesUrl;
@@ -94,23 +95,22 @@ export const LINHA6_CENTRO_CAMERA: Camera = {
   bearing: -10,
 };
 
-export const LINHA6_ROUTE: [number, number][] = [
-  [-46.6421, -23.5569],
-  [-46.6518, -23.5487],
-  [-46.6646, -23.5384],
-  [-46.669, -23.533],
-  [-46.6817, -23.5205],
-  [-46.687, -23.5115],
-  [-46.696, -23.499],
-  [-46.7, -23.483],
-  [-46.7065, -23.468],
-];
+/**
+ * Line 6-Orange as used in the study (GeoSampa projected line, cut at the
+ * São Joaquim and Brasilândia stations), from data/estudo/linha6.json.
+ */
+export const LINHA6_ROUTE = linha6.tracado as [number, number][];
+
+export const LINHA6_STATIONS = linha6.estacoes.map(
+  (station) => [station.lng, station.lat] as [number, number],
+);
 
 /**
  * Single source of truth for "where is progress p": the train, the camera
  * that follows it and the moment each zone lights up all read from it.
+ * The GeoSampa line is already dense, so one smoothing pass is enough.
  */
-export const LINHA6 = createRoute(LINHA6_ROUTE);
+export const LINHA6 = createRoute(LINHA6_ROUTE, 1);
 
 export const TRAIN_ALTITUDE = 540;
 export const TRAIN_LENGTH_M = 3600;
@@ -159,18 +159,46 @@ export const DECILE_COLORS = [
   "#012a4a",
 ];
 
-export const ZONE_SHADES = [
-  "#d7dde6",
-  "#e8ecf1",
-  "#dfe4eb",
-  "#eef1f5",
-  "#d2d9e3",
+/**
+ * Five welfare-gain classes from the author's QGIS project
+ * (data/estudo/resumo.json → legendas). Picked from the decile ramp so both
+ * maps share one palette.
+ */
+export const WELFARE_COLORS = [
+  DECILE_COLORS[0],
+  DECILE_COLORS[2],
+  DECILE_COLORS[4],
+  DECILE_COLORS[7],
+  DECILE_COLORS[9],
 ];
-export const ZONE_HEIGHTS = [340, 380, 420, 460, 500];
+
+/** Zones outside the study sample (18 of 343). */
+export const NO_DATA_COLOR = "#c4c9d0";
+export const NO_DATA_HEIGHT_M = 30;
+/** Height of every zone in the opening "board" view. */
+export const FLAT_HEIGHT_M = 300;
+/** Thin slab under the train and the buildings. */
+export const LAMINA_HEIGHT_M = 30;
+
+/**
+ * Column height for a welfare gain, in metres. Linear and shared by both
+ * scenarios, so the two column views can be compared by eye: the metro's
+ * 5.5% peak stands ~3.7 km tall, the densification floor of 0.44% ~400 m.
+ */
+export const WELFARE_HEIGHT_BASE_M = 120;
+export const WELFARE_HEIGHT_PER_PCT_M = 650;
+export function welfareHeight(gainPct: number) {
+  return WELFARE_HEIGHT_BASE_M + WELFARE_HEIGHT_PER_PCT_M * gainPct;
+}
 
 export const LINHA6_GRAY = "#e0e4e9";
-export const LINHA6_CITY_BASE = "#cfe2ee";
-export const LAMINA_OPACITY = 0.55;
+export const LAMINA_OPACITY = 0.6;
+
+/** Line and stations drawn on the ground while the metro scenario plays. */
+export const LINHA6_SOURCE_ID = "linha6-tracado";
+export const LINHA6_LINE_LAYER_ID = "linha6-linha";
+export const LINHA6_STATIONS_LAYER_ID = "linha6-estacoes";
+export const LINHA6_COLOR = "#f47b20";
 
 export type MapView =
   | "flat"
@@ -218,6 +246,23 @@ export const BUILDING_VIEWS: MapView[] = ["adensa", "adensagiro"];
 /** Views whose zone colours follow the train. */
 export const LINHA6_PROGRESS_VIEWS: MapView[] = ["linha6", "linha6centro"];
 
+/**
+ * Views that draw the line and its 15 stations on the ground. Not in the
+ * column view, where the columns would stand on top of it.
+ */
+export const LINHA6_LINE_VIEWS: MapView[] = [
+  "linha6",
+  "linha6centro",
+  "linha6cidade",
+];
+
+export const ADENSA_VIEWS: MapView[] = [
+  "adensa",
+  "adensagiro",
+  "adensacidade",
+  "adensacolunas",
+];
+
 export const LAMINA_VIEWS: MapView[] = [
   "linha6",
   "linha6centro",
@@ -245,8 +290,20 @@ export function viewForScenarioStep(step: number): MapView {
   return "adensacolunas";
 }
 
-export function legendForView(view: MapView): "mora" | "trab" | null {
+export type LegendKey = "mora" | "trab" | "transporte" | "adensamento";
+
+export function legendForView(view: MapView): LegendKey | null {
   if (view === "flat" || view === "mora") return "mora";
   if (view === "trab" || view === "centro" || view === "topo") return "trab";
+  if (view.startsWith("linha6")) return "transporte";
+  if (ADENSA_VIEWS.includes(view)) return "adensamento";
   return null;
 }
+
+/** Swatch colours for each legend, in the order of its labels. */
+export const LEGEND_COLORS: Record<LegendKey, readonly string[]> = {
+  mora: DECILE_COLORS,
+  trab: DECILE_COLORS,
+  transporte: WELFARE_COLORS,
+  adensamento: WELFARE_COLORS,
+};

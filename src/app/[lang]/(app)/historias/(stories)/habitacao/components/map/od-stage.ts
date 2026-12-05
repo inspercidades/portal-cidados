@@ -4,15 +4,12 @@ import type {
   MapSourceDataEvent,
 } from "mapbox-gl";
 
-import {
-  ADENSA_ZONE_NAMES,
-  type BuildingsLayer,
-  createBuildingsLayer,
-} from "./buildings-layer";
+import { type BuildingsLayer, createBuildingsLayer } from "./buildings-layer";
 import {
   ADENSA_CAMERA,
   ADENSA_COLUNAS_CAMERA,
   ADENSA_GIRO_CAMERA,
+  ADENSA_VIEWS,
   BASE_CAMERA,
   BUILDING_VIEWS,
   CAMERA_DURATION_MS,
@@ -20,7 +17,6 @@ import {
   CENTRO_CAMERA,
   COLOR_FADE_MS,
   DATA_CAMERA,
-  DECILE_COLORS,
   HEIGHT_PROP,
   HEIGHT_TIMING,
   HIDDEN_ZONE_VIEWS,
@@ -29,10 +25,16 @@ import {
   LINHA6,
   LINHA6_CAMERA,
   LINHA6_CENTRO_CAMERA,
-  LINHA6_CITY_BASE,
+  LINHA6_COLOR,
   LINHA6_COLUNAS_CAMERA,
   LINHA6_GRAY,
+  LINHA6_LINE_LAYER_ID,
+  LINHA6_LINE_VIEWS,
   LINHA6_PROGRESS_VIEWS,
+  LINHA6_ROUTE,
+  LINHA6_SOURCE_ID,
+  LINHA6_STATIONS,
+  LINHA6_STATIONS_LAYER_ID,
   type MapView,
   TOPO_CAMERA,
   TRAB_CAMERA,
@@ -43,7 +45,6 @@ import {
   ZONES_OPACITY_FADE_MS,
   ZONES_SOURCE_ID,
 } from "./map-config";
-import { loadMockZones, type ZoneFeature, type ZoneProps } from "./mock-zones";
 import {
   angleDelta,
   clamp01,
@@ -53,6 +54,12 @@ import {
   litAmount,
   type Timing,
 } from "./motion";
+import {
+  loadZones,
+  outerRing,
+  type ZoneFeature,
+  type ZoneProps,
+} from "./study-zones";
 import { createTrainLayer, type TrainLayer } from "./train-layer";
 
 type Expr = ExpressionSpecification;
@@ -120,12 +127,6 @@ function hideLabels(map: MapboxMap) {
       map.setLayoutProperty(layer.id, "visibility", "none");
     }
   }
-}
-
-function outerRing(feature: ZoneFeature) {
-  return feature.geometry.type === "Polygon"
-    ? feature.geometry.coordinates[0]
-    : feature.geometry.coordinates[0][0];
 }
 
 function palette(zones: ZoneFeature[], pick: (props: ZoneProps) => string) {
@@ -207,7 +208,6 @@ export function attachOdStage(
   let colors: Record<"mora" | "trab" | "adensa" | "l6", Uint8Array> | null =
     null;
   const gray = hexToRgb(LINHA6_GRAY);
-  const cityBase = hexToRgb(LINHA6_CITY_BASE);
   const target = new Float32Array(3);
 
   let heightTween: Tween | null = null;
@@ -226,22 +226,13 @@ export function attachOdStage(
   const targetColor = (index: number) => {
     const o = index * 3;
     if (!colors) return;
-    let source: Uint8Array | readonly number[];
-    let offset = o;
-    if (
-      view === "adensa" ||
-      view === "adensagiro" ||
-      view === "adensacidade" ||
-      view === "adensacolunas"
-    ) {
+    let source: Uint8Array;
+    if (ADENSA_VIEWS.includes(view)) {
       source = colors.adensa;
     } else if (view === "linha6cidade" || view === "linha6colunas") {
-      if (along[index] <= 1) {
-        source = colors.l6;
-      } else {
-        source = cityBase;
-        offset = 0;
-      }
+      source = colors.l6;
+    } else if (LINHA6_PROGRESS_VIEWS.includes(view) && !props[index].inSample) {
+      source = colors.l6;
     } else if (LINHA6_PROGRESS_VIEWS.includes(view)) {
       const lit = litAmount(along[index], trainProgress, TRAIN_LIT_RAMP);
       for (let k = 0; k < 3; k++) {
@@ -259,9 +250,9 @@ export function attachOdStage(
     } else {
       source = colors.trab;
     }
-    target[0] = source[offset];
-    target[1] = source[offset + 1];
-    target[2] = source[offset + 2];
+    target[0] = source[o];
+    target[1] = source[o + 1];
+    target[2] = source[o + 2];
   };
 
   const readCamera = (): Camera => {
@@ -421,8 +412,81 @@ export function attachOdStage(
 
     train?.setVisible(TRAIN_VIEWS.includes(next));
     buildings?.setVisible(BUILDING_VIEWS.includes(next));
+    showLine(LINHA6_LINE_VIEWS.includes(next));
 
     if (step(now, true)) schedule();
+  };
+
+  const showLine = (visible: boolean) => {
+    if (!map.getLayer(LINHA6_LINE_LAYER_ID)) return;
+    const value = visible ? 1 : 0;
+    map.setPaintProperty(LINHA6_LINE_LAYER_ID, "line-opacity", value);
+    map.setPaintProperty(LINHA6_STATIONS_LAYER_ID, "circle-opacity", value);
+    map.setPaintProperty(
+      LINHA6_STATIONS_LAYER_ID,
+      "circle-stroke-opacity",
+      value,
+    );
+  };
+
+  /** Line 6 and its 15 stations, flat on the ground under the train. */
+  const addLine = () => {
+    const fade = { duration: ZONES_OPACITY_FADE_MS };
+    map.addSource(LINHA6_SOURCE_ID, {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {},
+            geometry: { type: "LineString", coordinates: LINHA6_ROUTE },
+          },
+          ...LINHA6_STATIONS.map((coordinates) => ({
+            type: "Feature" as const,
+            properties: {},
+            geometry: { type: "Point" as const, coordinates },
+          })),
+        ],
+      },
+    });
+    map.addLayer({
+      id: LINHA6_LINE_LAYER_ID,
+      type: "line",
+      source: LINHA6_SOURCE_ID,
+      filter: ["==", ["geometry-type"], "LineString"],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": LINHA6_COLOR,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 9, 2, 13, 4],
+        "line-opacity": 0,
+        "line-opacity-transition": fade,
+      },
+    });
+    map.addLayer({
+      id: LINHA6_STATIONS_LAYER_ID,
+      type: "circle",
+      source: LINHA6_SOURCE_ID,
+      filter: ["==", ["geometry-type"], "Point"],
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 2.5, 13, 5],
+        "circle-color": "#ffffff",
+        "circle-stroke-color": LINHA6_COLOR,
+        "circle-stroke-width": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          9,
+          1.5,
+          13,
+          2.5,
+        ],
+        "circle-opacity": 0,
+        "circle-stroke-opacity": 0,
+        "circle-opacity-transition": fade,
+        "circle-stroke-opacity-transition": fade,
+      },
+    });
   };
 
   const buildExtras = () => {
@@ -441,7 +505,7 @@ export function attachOdStage(
     });
   };
 
-  void loadMockZones()
+  void loadZones()
     .then((zones) => {
       if (cancelled || map.getSource(ZONES_SOURCE_ID)) return;
       const features = zones.features;
@@ -456,15 +520,13 @@ export function attachOdStage(
       sentC = new Int16Array(count * 3).fill(-1);
       along = Float32Array.from(props, (p) => p.l6_s);
       colors = {
-        mora: palette(features, (p) => DECILE_COLORS[p.d_mora] ?? "#888888"),
-        trab: palette(features, (p) => DECILE_COLORS[p.d_trab] ?? "#888888"),
-        adensa: palette(features, (p) => p.adensa_c),
-        l6: palette(features, (p) => p.l6_c),
+        mora: palette(features, (p) => p.c_mora),
+        trab: palette(features, (p) => p.c_trab),
+        adensa: palette(features, (p) => p.c_ad),
+        l6: palette(features, (p) => p.c_l6),
       };
       rings = features
-        .filter((feature) =>
-          ADENSA_ZONE_NAMES.includes(feature.properties.nome ?? ""),
-        )
+        .filter((feature) => feature.properties.densified)
         .map(outerRing);
 
       map.addSource(ZONES_SOURCE_ID, { type: "geojson", data: zones });
@@ -481,6 +543,7 @@ export function attachOdStage(
           },
         },
       });
+      if (options.withExtras) addLine();
 
       ready = true;
       applyView(view, true);
@@ -540,6 +603,10 @@ export function attachOdStage(
       if (buildings && map.getLayer(buildings.id)) {
         map.removeLayer(buildings.id);
       }
+      for (const id of [LINHA6_STATIONS_LAYER_ID, LINHA6_LINE_LAYER_ID]) {
+        if (map.getLayer(id)) map.removeLayer(id);
+      }
+      if (map.getSource(LINHA6_SOURCE_ID)) map.removeSource(LINHA6_SOURCE_ID);
       if (map.getLayer(ZONES_LAYER_ID)) map.removeLayer(ZONES_LAYER_ID);
       if (map.getSource(ZONES_SOURCE_ID)) map.removeSource(ZONES_SOURCE_ID);
     },

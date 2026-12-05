@@ -3,7 +3,7 @@ import mapboxgl, {
   type Map as MapboxMap,
 } from "mapbox-gl";
 import * as THREE from "three";
-
+import studySummary from "../../data/estudo/resumo.json";
 import {
   BUILDINGS_APPEAR_MS,
   BUILDINGS_HIDE_MS,
@@ -14,20 +14,16 @@ import { damp } from "./motion";
 
 /**
  * Procedural center buildings for the housing scenario. Blocks sit inside
- * the eight OD zones that receive the shock. Growth is done in the shader
- * so the mesh can appear, then rise again as the next card scrolls in.
+ * the eight OD zones that receive the shock in the study. Growth is done in
+ * the shader so the mesh can appear, then rise again as the next card
+ * scrolls in.
+ *
+ * The buildings are an illustration, not the study's building stock. Only
+ * one number is taken from the study: the floor area of the buildings that
+ * rise on scroll is the scenario's increase over the existing stock (+27.9%,
+ * the shock applied to the eight zones).
  */
-
-export const ADENSA_ZONE_NAMES = [
-  "Sé",
-  "Parque Dom Pedro",
-  "Praça João Mendes",
-  "Ladeira da Memória",
-  "República",
-  "Santa Ifigênia",
-  "Vila Buarque",
-  "Santa Cecília",
-];
+export const NEW_FLOOR_AREA_RATIO = studySummary.adensamento.taxaAdensamento;
 
 const CENTRO_CLUSTERS: { center: [number, number]; rot: number }[] = [
   { center: [-46.634, -23.55], rot: -0.45 },
@@ -208,7 +204,12 @@ type GeoBuilder = {
   delay: number[];
   tint: number[];
 };
-type GrowMeta = { stage: number; delay: number; tint: number };
+type GrowMeta = {
+  stage: number;
+  delay: number;
+  tint: number;
+  heightScale: number;
+};
 type V3 = [number, number, number];
 
 const newBuilder = (): GeoBuilder => ({
@@ -245,7 +246,11 @@ function pushQuad(
       ? [0, 1, 2, 0, 2, 3]
       : [0, 2, 1, 0, 3, 2];
   for (const index of order) {
-    builder.pos.push(points[index][0], points[index][1], points[index][2]);
+    builder.pos.push(
+      points[index][0],
+      points[index][1] * meta.heightScale,
+      points[index][2],
+    );
     builder.nor.push(normal[0], normal[1], normal[2]);
     builder.uv.push(uv[index][0], uv[index][1]);
     builder.stage.push(meta.stage);
@@ -324,6 +329,36 @@ function pushPrism(
     [0, 1, 0],
     meta,
   );
+}
+
+/**
+ * Floor area of a lot, in floors × footprint. Mirrors the dimensions drawn by
+ * addBuilding (same prand salts), without the roof gear.
+ */
+function floorArea(
+  type: "tower" | "low" | "old" | "resid",
+  width: number,
+  depth: number,
+  edge: number,
+  k: number,
+) {
+  if (type === "tower") {
+    const towerWidth = width * (0.6 + prand(k, 21) * 0.15);
+    const towerDepth = depth * (0.6 + prand(k, 22) * 0.15);
+    const floors = Math.round((20 + prand(k, 23) * 18) * (1 - 0.3 * edge));
+    const crownReduction = prand(k, 25) < 0.35 ? 4 * (1 - 0.78 ** 2) : 0;
+    return (
+      width * depth * 3 +
+      towerWidth * towerDepth * (floors - 3 - crownReduction)
+    );
+  }
+  const floors =
+    type === "resid"
+      ? Math.round((9 + prand(k, 23) * 15) * (1 - 0.35 * edge))
+      : type === "old"
+        ? Math.round(5 + prand(k, 23) * 8)
+        : Math.round(3 + prand(k, 23) * 1.5);
+  return width * depth * floors;
 }
 
 export type BuildingsLayer = CustomLayerInterface & {
@@ -425,6 +460,11 @@ export function createBuildingsLayer(
     }
   };
 
+  let planning = true;
+  const plans: { k: number; canBeNew: boolean; area: number }[] = [];
+  const newLots = new Set<number>();
+  let newHeightScale = 1;
+
   const addBuilding = (
     cx: number,
     cz: number,
@@ -446,13 +486,14 @@ export function createBuildingsLayer(
           : prand(k, 12) < 0.38
             ? "old"
             : "resid";
-    const isNew = (type === "tower" || type === "resid") && prand(k, 13) < 0.55;
+    const isNew = newLots.has(k);
     const meta: GrowMeta = {
       stage: isNew ? 1 : 0,
       delay: isNew
         ? Math.min(1, edge * 0.6 + prand(k, 14) * 0.4)
         : prand(k, 14),
       tint: 0.9 + prand(k, 15) * 0.14,
+      heightScale: isNew ? newHeightScale : 1,
     };
     const uOff = prand(k, 16) * TILE_U_M;
     const fill =
@@ -465,6 +506,15 @@ export function createBuildingsLayer(
     const sz = (lotDepth - depth) * (prand(k, 19) - 0.5);
     const px = cx + sx * Math.cos(rot) - sz * Math.sin(rot);
     const pz = cz + sx * Math.sin(rot) + sz * Math.cos(rot);
+
+    if (planning) {
+      plans.push({
+        k,
+        canBeNew: type === "tower" || type === "resid",
+        area: floorArea(type, width, depth, edge, k),
+      });
+      return;
+    }
 
     if (type === "tower") {
       const podium = 3 * FLOOR_M;
@@ -618,67 +668,91 @@ export function createBuildingsLayer(
   };
 
   const pitch = BLOCK_M + STREET_M;
-  const blocks: { x: number; z: number }[] = [];
-  let lot = 0;
-  clusters.forEach((cluster, clusterIndex) => {
-    const { cos, sin } = cluster;
-    const n = Math.ceil(2600 / pitch);
-    for (let gi = -n; gi <= n; gi++) {
-      for (let gj = -n; gj <= n; gj++) {
-        const seed = clusterIndex * 10000 + (gi + n) * 100 + (gj + n);
-        const lu = gi * pitch;
-        const lv = gj * pitch;
-        const bx = cluster.x + lu * cos - lv * sin;
-        const bz = cluster.z + lu * sin + lv * cos;
-        if (nearestCluster(bx, bz) !== clusterIndex || !insideZones(bx, bz)) {
-          continue;
-        }
-        if (
-          blocks.some(
-            (block) => Math.hypot(block.x - bx, block.z - bz) < pitch * 0.92,
-          )
-        ) {
-          continue;
-        }
-        blocks.push({ x: bx, z: bz });
-        if (prand(seed, 2) < 0.07) continue;
-        const edge = Math.min(1, Math.hypot(lu, lv) / CENTRO_CORE_M);
-        const split = prand(seed, 3);
-        const lots: [number, number, number, number][] =
-          split < 0.22
-            ? [[0, 0, BLOCK_M, BLOCK_M]]
-            : split < 0.6
-              ? prand(seed, 4) < 0.5
-                ? [
-                    [-BLOCK_M / 4, 0, BLOCK_M / 2, BLOCK_M],
-                    [BLOCK_M / 4, 0, BLOCK_M / 2, BLOCK_M],
-                  ]
+  const layOut = () => {
+    const blocks: { x: number; z: number }[] = [];
+    let lot = 0;
+    clusters.forEach((cluster, clusterIndex) => {
+      const { cos, sin } = cluster;
+      const n = Math.ceil(2600 / pitch);
+      for (let gi = -n; gi <= n; gi++) {
+        for (let gj = -n; gj <= n; gj++) {
+          const seed = clusterIndex * 10000 + (gi + n) * 100 + (gj + n);
+          const lu = gi * pitch;
+          const lv = gj * pitch;
+          const bx = cluster.x + lu * cos - lv * sin;
+          const bz = cluster.z + lu * sin + lv * cos;
+          if (nearestCluster(bx, bz) !== clusterIndex || !insideZones(bx, bz)) {
+            continue;
+          }
+          if (
+            blocks.some(
+              (block) => Math.hypot(block.x - bx, block.z - bz) < pitch * 0.92,
+            )
+          ) {
+            continue;
+          }
+          blocks.push({ x: bx, z: bz });
+          if (prand(seed, 2) < 0.07) continue;
+          const edge = Math.min(1, Math.hypot(lu, lv) / CENTRO_CORE_M);
+          const split = prand(seed, 3);
+          const lots: [number, number, number, number][] =
+            split < 0.22
+              ? [[0, 0, BLOCK_M, BLOCK_M]]
+              : split < 0.6
+                ? prand(seed, 4) < 0.5
+                  ? [
+                      [-BLOCK_M / 4, 0, BLOCK_M / 2, BLOCK_M],
+                      [BLOCK_M / 4, 0, BLOCK_M / 2, BLOCK_M],
+                    ]
+                  : [
+                      [0, -BLOCK_M / 4, BLOCK_M, BLOCK_M / 2],
+                      [0, BLOCK_M / 4, BLOCK_M, BLOCK_M / 2],
+                    ]
                 : [
-                    [0, -BLOCK_M / 4, BLOCK_M, BLOCK_M / 2],
-                    [0, BLOCK_M / 4, BLOCK_M, BLOCK_M / 2],
-                  ]
-              : [
-                  [-BLOCK_M / 4, -BLOCK_M / 4, BLOCK_M / 2, BLOCK_M / 2],
-                  [BLOCK_M / 4, -BLOCK_M / 4, BLOCK_M / 2, BLOCK_M / 2],
-                  [-BLOCK_M / 4, BLOCK_M / 4, BLOCK_M / 2, BLOCK_M / 2],
-                  [BLOCK_M / 4, BLOCK_M / 4, BLOCK_M / 2, BLOCK_M / 2],
-                ];
-        for (const [lx, lz, lw, ld] of lots) {
-          lot++;
-          addBuilding(
-            bx + lx * cos - lz * sin,
-            bz + lx * sin + lz * cos,
-            lw - LOT_GAP_M,
-            ld - LOT_GAP_M,
-            cluster.rot,
-            edge,
-            lw * ld >= (BLOCK_M * BLOCK_M) / 2,
-            lot,
-          );
+                    [-BLOCK_M / 4, -BLOCK_M / 4, BLOCK_M / 2, BLOCK_M / 2],
+                    [BLOCK_M / 4, -BLOCK_M / 4, BLOCK_M / 2, BLOCK_M / 2],
+                    [-BLOCK_M / 4, BLOCK_M / 4, BLOCK_M / 2, BLOCK_M / 2],
+                    [BLOCK_M / 4, BLOCK_M / 4, BLOCK_M / 2, BLOCK_M / 2],
+                  ];
+          for (const [lx, lz, lw, ld] of lots) {
+            lot++;
+            addBuilding(
+              bx + lx * cos - lz * sin,
+              bz + lx * sin + lz * cos,
+              lw - LOT_GAP_M,
+              ld - LOT_GAP_M,
+              cluster.rot,
+              edge,
+              lw * ld >= (BLOCK_M * BLOCK_M) / 2,
+              lot,
+            );
+          }
         }
       }
-    }
-  });
+    });
+  };
+
+  // First pass measures every lot; then the "new" buildings are drawn in a
+  // fixed pseudo-random order until their floor area reaches the study's
+  // increase over the rest. Adjust the new buildings' height slightly to
+  // avoid overshooting by a whole lot. This calibrates the schematic volume,
+  // not individual buildings or the actual 5.29 million square metres.
+  // Second pass emits the geometry.
+  layOut();
+  const total = plans.reduce((sum, plan) => sum + plan.area, 0);
+  const targetNew = (total * NEW_FLOOR_AREA_RATIO) / (1 + NEW_FLOOR_AREA_RATIO);
+  let added = 0;
+  for (const plan of plans
+    .filter((candidate) => candidate.canBeNew)
+    .sort((a, b) => prand(a.k, 13) - prand(b.k, 13))) {
+    if (added >= targetNew) break;
+    newLots.add(plan.k);
+    added += plan.area;
+  }
+  if (added > 0)
+    newHeightScale = ((total - added) * NEW_FLOOR_AREA_RATIO) / added;
+  planning = false;
+  layOut();
 
   const toGeometry = (builder: GeoBuilder) => {
     const geometry = new THREE.BufferGeometry();

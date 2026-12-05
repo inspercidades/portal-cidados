@@ -15,7 +15,7 @@ export type StoryOverviewCopy = {
 const pt: Record<StorySlug, StoryOverviewCopy> = {
   habitacao: {
     summary:
-      "A história compara dois caminhos para aproximar moradia e emprego em São Paulo: levar a rede de transporte até a periferia ou permitir que mais gente more nas regiões centrais, já bem servidas. Cruzando dados de embarques nas estações de trem e metrô, da Pesquisa Nacional de Mobilidade Urbana e dos alvarás de novas edificações, a análise discute os custos e os efeitos de cada escolha para a cidade.",
+      "A história compara dois caminhos para aproximar moradia e emprego em São Paulo: levar a rede de transporte até a periferia ou permitir que mais gente more nas regiões centrais, já bem servidas. Com um modelo de equilíbrio espacial alimentado pela Pesquisa Origem-Destino 2023, por transações imobiliárias, pelo zoneamento e pela rede de transporte coletivo, a análise compara os custos e os efeitos de cada escolha para a cidade.",
     study: {
       title:
         "Acessibilidade urbana em São Paulo: transporte e uso do solo em um modelo de equilíbrio espacial",
@@ -37,7 +37,8 @@ const pt: Record<StorySlug, StoryOverviewCopy> = {
       { role: "Designer", names: "Pedro Meneghel" },
       { role: "Desenvolvimento", names: "Lucas Tavares" },
     ],
-    datasetIds: ["3", "10", "1"],
+    // Nenhum conjunto do catálogo alimenta o estudo (ver habitacao/data/estudo/README.md).
+    datasetIds: [],
   },
   "ilhas-de-calor": {
     summary:
@@ -185,7 +186,7 @@ const pt: Record<StorySlug, StoryOverviewCopy> = {
 const en: Record<StorySlug, StoryOverviewCopy> = {
   habitacao: {
     summary:
-      "The story compares two ways of bringing homes and jobs closer in São Paulo: extending the transit network to the outskirts or letting more people live in central areas that are already well served. Combining data on train and metro boardings, the National Urban Mobility Survey and building permits, it discusses the costs and effects of each choice for the city.",
+      "The story compares two ways of bringing homes and jobs closer in São Paulo: extending the transit network to the outskirts or letting more people live in central areas that are already well served. With a spatial equilibrium model fed by the 2023 Origin-Destination Survey, property transactions, zoning and the transit network, it compares the costs and effects of each choice for the city.",
     study: {
       title:
         "Acessibilidade urbana em São Paulo: transporte e uso do solo em um modelo de equilíbrio espacial",
@@ -207,7 +208,8 @@ const en: Record<StorySlug, StoryOverviewCopy> = {
       { role: "Designer", names: "Pedro Meneghel" },
       { role: "Development", names: "Lucas Tavares" },
     ],
-    datasetIds: ["3", "10", "1"],
+    // Nenhum conjunto do catálogo alimenta o estudo (ver habitacao/data/estudo/README.md).
+    datasetIds: [],
   },
   "ilhas-de-calor": {
     summary:

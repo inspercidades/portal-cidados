@@ -11,8 +11,17 @@ import {
 import "mapbox-gl/dist/mapbox-gl.css";
 import MapboxMap, { type MapRef } from "react-map-gl/mapbox";
 
+import type { HabitacaoCopy } from "@/i18n/messages/stories/habitacao";
+
 import { DebugHud, useDebugFlag } from "./debug-hud";
-import { DECILE_COLORS, MAPBOX_STYLE, type MapView } from "./map-config";
+import {
+  LEGEND_COLORS,
+  type LegendKey,
+  LINHA6_GRAY,
+  MAPBOX_STYLE,
+  type MapView,
+  NO_DATA_COLOR,
+} from "./map-config";
 import { attachOdStage, type OdStage } from "./od-stage";
 
 /**
@@ -27,7 +36,41 @@ export type OdMapHandle = {
   setBuildingsProgress: (progress: number) => void;
 };
 
-type Legend = { unit: string; decis: readonly string[] };
+export type Legend = {
+  unit: string;
+  note: string;
+  items: { label: string; color: string }[];
+};
+
+/** Legend for a view: the copy's class labels, the map colours, "no data". */
+export function legendFor(
+  key: LegendKey | null,
+  copy: HabitacaoCopy["map"],
+  progressive = false,
+): Legend | null {
+  if (!key) return null;
+  const source = {
+    mora: copy.legendMora,
+    trab: copy.legendTrab,
+    transporte: copy.legendTransporte,
+    adensamento: copy.legendAdensamento,
+  }[key];
+  const colors = LEGEND_COLORS[key];
+  return {
+    unit: source.unit,
+    note: source.note,
+    items: [
+      ...source.classes.map((label, index) => ({
+        label,
+        color: colors[index],
+      })),
+      ...(progressive
+        ? [{ label: copy.pendingZones, color: LINHA6_GRAY }]
+        : []),
+      { label: copy.noData, color: NO_DATA_COLOR },
+    ],
+  };
+}
 
 type OdMapProps = {
   view: MapView;
@@ -35,17 +78,27 @@ type OdMapProps = {
   title: string;
   source: string;
   legend: Legend | null;
+  illustrationNote?: string;
   onReady?: () => void;
 };
 
 export const OdMap = forwardRef<OdMapHandle, OdMapProps>(function OdMap(
-  { view, withExtras = false, title, source, legend, onReady },
+  {
+    view,
+    withExtras = false,
+    title,
+    source,
+    legend,
+    illustrationNote,
+    onReady,
+  },
   ref,
 ) {
   const mapRef = useRef<MapRef>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<OdStage | null>(null);
   const extrasWantedRef = useRef(false);
+  const progressRef = useRef({ train: 0, buildings: 0 });
   const viewRef = useRef(view);
   const onReadyRef = useRef(onReady);
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -73,9 +126,11 @@ export const OdMap = forwardRef<OdMapHandle, OdMapProps>(function OdMap(
 
   useImperativeHandle(ref, () => ({
     setTrainProgress(progress) {
+      progressRef.current.train = progress;
       stageRef.current?.setTrainProgress(progress);
     },
     setBuildingsProgress(progress) {
+      progressRef.current.buildings = progress;
       stageRef.current?.setBuildingsProgress(progress);
     },
   }));
@@ -104,6 +159,8 @@ export const OdMap = forwardRef<OdMapHandle, OdMapProps>(function OdMap(
       withExtras,
       initialView: viewRef.current,
     });
+    stageRef.current.setTrainProgress(progressRef.current.train);
+    stageRef.current.setBuildingsProgress(progressRef.current.buildings);
     if (extrasWantedRef.current) stageRef.current.loadExtras();
     map.once("idle", () => {
       onReadyRef.current?.();
@@ -147,10 +204,8 @@ export const OdMap = forwardRef<OdMapHandle, OdMapProps>(function OdMap(
         onLoad={handleLoad}
         style={{ width: "100%", height: "100%" }}
       />
-      <div className="absolute top-4 left-4 rounded-md bg-[#f4f4f5]/90 px-4 py-3 font-inter ring-1 ring-black/10 backdrop-blur-sm">
-        <p className="text-sm font-bold whitespace-nowrap text-[#171717]">
-          {title}
-        </p>
+      <div className="absolute top-4 left-4 max-w-[calc(100%-2rem)] rounded-md bg-[#f4f4f5]/90 px-4 py-3 font-inter ring-1 ring-black/10 backdrop-blur-sm sm:max-w-xs">
+        <p className="text-sm font-bold text-[#171717]">{title}</p>
         <p className="mt-0.5 text-xs text-[#6b7280]">{source}</p>
         {legend && (
           <div className="mt-3 border-t border-black/10 pt-3">
@@ -158,20 +213,28 @@ export const OdMap = forwardRef<OdMapHandle, OdMapProps>(function OdMap(
               {legend.unit}
             </p>
             <ul className="mt-1.5 space-y-0.5">
-              {legend.decis.map((range, index) => (
+              {legend.items.map((item) => (
                 <li
-                  key={range}
+                  key={item.label}
                   className="flex items-center gap-2 text-xs text-[#6b7280]"
                 >
                   <span
                     className="h-3 w-3 shrink-0 rounded-[2px]"
-                    style={{ background: DECILE_COLORS[index] }}
+                    style={{ background: item.color }}
                   />
-                  {range}
+                  {item.label}
                 </li>
               ))}
             </ul>
+            <p className="mt-2 text-[10px] leading-snug text-[#6b7280]">
+              {legend.note}
+            </p>
           </div>
+        )}
+        {illustrationNote && (
+          <p className="mt-2 text-[10px] leading-snug text-[#6b7280]">
+            {illustrationNote}
+          </p>
         )}
       </div>
     </div>

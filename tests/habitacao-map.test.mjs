@@ -21,20 +21,18 @@ const { chaikin, createRoute } = await loadTypescript(
 const { activeIndexAt, angleDelta, damp, heightTiming, hexToRgb, litAmount } =
   await loadTypescript(`${MAP_DIR}/motion.ts`);
 
-// Same stops as LINHA6_ROUTE in map-config.ts (Liberdade → Brasilândia).
-const LINHA6_ROUTE = [
-  [-46.6421, -23.5569],
-  [-46.6518, -23.5487],
-  [-46.6646, -23.5384],
-  [-46.669, -23.533],
-  [-46.6817, -23.5205],
-  [-46.687, -23.5115],
-  [-46.696, -23.499],
-  [-46.7, -23.483],
-  [-46.7065, -23.468],
-];
+// The line the story uses (map-config.ts → LINHA6), São Joaquim → Brasilândia.
+const linha6 = JSON.parse(
+  readFileSync(
+    new URL(
+      "../src/app/[lang]/(app)/historias/(stories)/habitacao/data/estudo/linha6.json",
+      import.meta.url,
+    ),
+  ),
+);
+const LINHA6_ROUTE = linha6.tracado;
 
-const route = createRoute(LINHA6_ROUTE);
+const route = createRoute(LINHA6_ROUTE, 1);
 const near = (actual, expected, tolerance, message) =>
   assert.ok(
     Math.abs(actual - expected) <= tolerance,
@@ -48,15 +46,15 @@ test("chaikin smoothing keeps both ends of the line", () => {
   assert.ok(smooth.length > LINHA6_ROUTE.length);
 });
 
-test("the route starts at Liberdade and ends at Brasilândia", () => {
+test("the route starts at São Joaquim and ends at Brasilândia", () => {
   const [startLng, startLat] = route.pointAt(0);
   const [endLng, endLat] = route.pointAt(1);
   near(startLng, LINHA6_ROUTE[0][0], 1e-9, "start lng");
   near(startLat, LINHA6_ROUTE[0][1], 1e-9, "start lat");
   near(endLng, LINHA6_ROUTE.at(-1)[0], 1e-9, "end lng");
   near(endLat, LINHA6_ROUTE.at(-1)[1], 1e-9, "end lat");
-  // The straight-segment line measures ~12.1 km; smoothing only trims corners.
-  near(route.lengthKm, 12.1, 0.2, "length");
+  // Smoothing only trims corners off the GeoSampa line.
+  near(route.lengthKm, linha6.comprimentoEntreTerminaisKm, 0.1, "length");
   assert.deepEqual(route.pointAt(-1), route.pointAt(0));
   assert.deepEqual(route.pointAt(2), route.pointAt(1));
 });
@@ -99,21 +97,24 @@ test("projecting a point beside the line keeps its position along it", () => {
   near(distanceKm, 1, 0.02, "distance");
 });
 
-test("heading is a unit vector pointing north-west, without jumps", () => {
+test("heading is a unit vector that turns without jumps", () => {
   let previous = null;
+  let north = 0;
   for (let i = 0; i <= 200; i++) {
-    const [east, north] = route.directionAt(i / 200);
-    near(Math.hypot(east, north), 1, 1e-9, "unit length");
-    assert.ok(east < 0 && north > 0, "Liberdade → Brasilândia goes north-west");
-    const angle = (Math.atan2(north, east) * 180) / Math.PI;
+    const direction = route.directionAt(i / 200);
+    near(Math.hypot(...direction), 1, 1e-9, "unit length");
+    north += direction[1];
+    const angle = (Math.atan2(direction[1], direction[0]) * 180) / Math.PI;
     if (previous !== null) {
+      // 200 steps over ~13 km: about 67 m each.
       assert.ok(
-        Math.abs(angleDelta(previous, angle)) < 6,
+        Math.abs(angleDelta(previous, angle)) < 15,
         `heading turns smoothly (step ${i})`,
       );
     }
     previous = angle;
   }
+  assert.ok(north > 0, "São Joaquim → Brasilândia heads north overall");
 });
 
 test("the active card depends only on the scroll position", () => {

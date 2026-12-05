@@ -4,7 +4,7 @@ import type { HabitacaoCopy } from "@/i18n/messages/stories/habitacao";
 import { useStoryCopy } from "@/i18n/story-copy";
 
 import { legendForView, viewForCityStep } from "./map/map-config";
-import { OdMap } from "./map/od-map";
+import { legendFor, OdMap } from "./map/od-map";
 import { useMapReady } from "./preload-wrapper";
 import { ScrollCard } from "./story-bits";
 import { useScrollSteps } from "./use-scroll-steps";
@@ -14,13 +14,7 @@ export default function CityMapSection() {
   const signalReady = useMapReady();
   const { setRef, active } = useScrollSteps(copy.city.cards.length);
   const view = viewForCityStep(active);
-  const legendKey = legendForView(view);
-  const legend =
-    legendKey === "mora"
-      ? copy.map.legendMora
-      : legendKey === "trab"
-        ? copy.map.legendTrab
-        : null;
+  const legend = legendFor(legendForView(view), copy.map);
 
   return (
     <section className="relative">
@@ -29,7 +23,7 @@ export default function CityMapSection() {
           <OdMap
             view={view}
             title={copy.map.views[view]}
-            source={copy.map.source}
+            source={copy.map.sourceCity}
             legend={legend}
             onReady={signalReady}
           />

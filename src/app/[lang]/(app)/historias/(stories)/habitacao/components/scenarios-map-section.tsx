@@ -7,11 +7,13 @@ import { useStoryCopy } from "@/i18n/story-copy";
 
 import { CountUp } from "./count-up";
 import {
+  BUILDING_VIEWS,
+  LINHA6_PROGRESS_VIEWS,
   legendForView,
   TRAIN_SCRUB_VH,
   viewForScenarioStep,
 } from "./map/map-config";
-import { OdMap, type OdMapHandle } from "./map/od-map";
+import { legendFor, OdMap, type OdMapHandle } from "./map/od-map";
 import { RichText, ScrollCard } from "./story-bits";
 import { useScrollSteps, useScrubBetween } from "./use-scroll-steps";
 
@@ -69,7 +71,11 @@ export default function ScenariosMapSection() {
   const mapRef = useRef<OdMapHandle>(null);
   const { refs, setRef, active } = useScrollSteps(copy.scenarios.cards.length);
   const view = viewForScenarioStep(active);
-  const legendKey = legendForView(view);
+  const legend = legendFor(
+    legendForView(view),
+    copy.map,
+    LINHA6_PROGRESS_VIEWS.includes(view),
+  );
 
   useScrubBetween(refs, TRAIN_FROM_CARD, TRAIN_FROM_CARD + 1, (progress) => {
     mapRef.current?.setTrainProgress(progress);
@@ -92,13 +98,10 @@ export default function ScenariosMapSection() {
             view={view}
             withExtras
             title={copy.map.views[view]}
-            source={copy.map.source}
-            legend={
-              legendKey === "mora"
-                ? copy.map.legendMora
-                : legendKey === "trab"
-                  ? copy.map.legendTrab
-                  : null
+            source={copy.map.sourceScenarios}
+            legend={legend}
+            illustrationNote={
+              BUILDING_VIEWS.includes(view) ? copy.map.buildingsNote : undefined
             }
           />
         </div>
