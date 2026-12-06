@@ -1,0 +1,400 @@
+{
+  "meta": {
+    "estudo": "https://github.com/vitortheodorocarboni/transporte_versus_adensamento",
+    "commit": "f8c8b71ecff2010be5d8cfa25a346bda0dc7a552",
+    "gerador": "scripts/habitacao-estudo.py",
+    "geometriaPortal": {
+      "caminho": "public/historias/habitacao/data/zonas_od_sp.geojson",
+      "sha256": "4d61704d74856d45f833a85c59ec5373224ea5a477feb24067c8f2eb80c1a3a8"
+    },
+    "arquivos": {
+      "od_complete": {
+        "caminho": "data/processed/final_dataset/od_complete.parquet",
+        "sha256": "de7810a9067798a17b65651ff7f2f161ec8bfe33a5c664e374dbd05d9b0ecd46"
+      },
+      "transport_variation": {
+        "caminho": "data/results/transport_scenario/transport_variation.parquet",
+        "sha256": "4c0450df6cc819b7ab09f531f914a69e1010cc6b29a6d0daa22c6e6b64fd322c"
+      },
+      "land_use_variation": {
+        "caminho": "data/results/land_use_scenario/land_use_variation.parquet",
+        "sha256": "41d68282a6dd1432bf21fb3b9ed491bd9e6308c3c5579f5a5fa9ecbbb769ca4f"
+      },
+      "scenario_comparison": {
+        "caminho": "data/results/policy_comparison/scenario_comparison.parquet",
+        "sha256": "e4b1c0517fa8f56b0dc8a02fd26683cf0f98c734ea6e5801272183e0476ce6e8"
+      },
+      "scenario_comparison_summary": {
+        "caminho": "data/results/policy_comparison/scenario_comparison_summary.parquet",
+        "sha256": "cc48c1db34a3c5763d986d74fe99f2be5a7aff1c7053882f923330fdf43c4e2d"
+      },
+      "compensating_variation": {
+        "caminho": "data/results/policy_comparison/compensating_variation.parquet",
+        "sha256": "d55178a88704f44d4e9310fe8ef70094cd31c50308b6e7e3e7bc09473fd48eca"
+      },
+      "benefit_cost_ratio": {
+        "caminho": "data/results/policy_comparison/benefit_cost_ratio.parquet",
+        "sha256": "1de729517af43decd53ac8e3ca2bc685e7c50a90dbf7b9456ebb0aec30c472ae"
+      },
+      "welfare_decomposition_aggregate": {
+        "caminho": "data/results/policy_comparison/welfare_decomposition_aggregate.parquet",
+        "sha256": "1ccd189d9bf79afe8f0f7d0e21ccf1d258780492a6057bb7164ae024de70b93c"
+      },
+      "affected_zones": {
+        "caminho": "data/processed/interventions/land_use_intervention/affected_zones.parquet",
+        "sha256": "f855beea424aecfaba8c03f25af10625352ff828183c608c3470d7733710a265"
+      },
+      "counterfactual_density": {
+        "caminho": "data/processed/interventions/land_use_intervention/counterfactual_density.parquet",
+        "sha256": "d3ad9e0e42b9d70006f03f5199860c3b60faf6437ad17a036e9d010577d34f2e"
+      },
+      "sinapi": {
+        "caminho": "data/processed/interventions/land_use_intervention/sinapi_sp_2025_m2_cost.parquet",
+        "sha256": "1b9773a1333b21c44c39e7f3f33cdfd78456897006bb31e1ff2a296648163e5e"
+      },
+      "line6_stations": {
+        "caminho": "data/processed/interventions/transport_intervention/line_6/line6_stations.parquet",
+        "sha256": "4ff1791bf9f3ddc97f2099ae80605e683f0e48f3548c8f30b8939cf7242125dd"
+      },
+      "line6_line": {
+        "caminho": "data/processed/interventions/transport_intervention/line_6/line6_line.parquet",
+        "sha256": "b4a2e0f6cab6425f33996008538741dbff085028c5ba39f73b9581d1e3701240"
+      },
+      "qgis": {
+        "caminho": "qgis/projects/everything.qgz",
+        "sha256": "b497fdf718d3b19eac8dfd881acdaf89743d97d33000b07c0ad135cf1189e788"
+      }
+    },
+    "centroide_max_diferenca_m": 4.0
+  },
+  "zonas": {
+    "geometria": 343,
+    "amostra": 325,
+    "foraDaAmostra": [
+      10, 114, 118, 120, 132, 143, 146, 149, 178, 179, 191, 224, 231, 248, 271,
+      299, 300, 340
+    ]
+  },
+  "legendas": {
+    "moradoresHa": [
+      2.3258, 36.7807, 54.1253, 66.0045, 74.0292, 81.6336, 91.0644, 98.4187,
+      114.3564, 135.1758, 369.0976
+    ],
+    "empregosHa": [
+      1.3363, 36.7593, 47.4819, 54.917, 63.645, 74.9375, 96.7903, 128.7924,
+      178.1387, 317.2776, 1764.3722
+    ],
+    "bemEstarTransporte": [
+      0.03109, 0.663814, 1.36209, 2.424298, 4.075462, 5.52991
+    ],
+    "bemEstarAdensamento": [
+      0.438883, 0.502121, 0.54709, 0.590201, 0.897342, 1.170786
+    ]
+  },
+  "cidade": {
+    "raioCentroKm": 5,
+    "raioLongeKm": 10,
+    "centroEmpregosPct": 24.01,
+    "centroMoradoresPct": 9.07,
+    "longeMoradoresPct": 68.6,
+    "decilTopoEmpregos": {
+      "zonas": 33,
+      "empregosPct": 20.7,
+      "terrenoPct": 2.4,
+      "distanciaMaxSeKm": 8.3
+    },
+    "decilTopoMoradia": {
+      "zonas": 33,
+      "distanciaMediaSeKm": 5.13
+    },
+    "precoM2Mediana": 1464.0,
+    "precoM2MedianaCentro": 1897.0
+  },
+  "transporte": {
+    "bemEstarAgregado": 0.6413,
+    "ganhoZonal": {
+      "media": 0.5686,
+      "mediana": 0.486,
+      "desvioPadrao": 0.5228,
+      "minimo": 0.0311,
+      "maximo": 5.5299,
+      "zonasComGanho": 325
+    },
+    "variacaoCompensatoriaAnualPorTrabalhador": 209.23,
+    "variacaoCompensatoriaAnualTotal": 1329220867.0,
+    "beneficioCusto": [
+      {
+        "horizonteAnos": 20,
+        "taxaDesconto": 0.03,
+        "razao": 1.9199
+      },
+      {
+        "horizonteAnos": 20,
+        "taxaDesconto": 0.05,
+        "razao": 1.6083
+      },
+      {
+        "horizonteAnos": 20,
+        "taxaDesconto": 0.08,
+        "razao": 1.267
+      },
+      {
+        "horizonteAnos": 30,
+        "taxaDesconto": 0.03,
+        "razao": 2.5294
+      },
+      {
+        "horizonteAnos": 30,
+        "taxaDesconto": 0.05,
+        "razao": 1.9838
+      },
+      {
+        "horizonteAnos": 30,
+        "taxaDesconto": 0.08,
+        "razao": 1.4528
+      },
+      {
+        "horizonteAnos": 50,
+        "taxaDesconto": 0.03,
+        "razao": 3.3204
+      },
+      {
+        "horizonteAnos": 50,
+        "taxaDesconto": 0.05,
+        "razao": 2.3559
+      },
+      {
+        "horizonteAnos": 50,
+        "taxaDesconto": 0.08,
+        "razao": 1.5787
+      }
+    ],
+    "tir": {
+      "20": 11.42,
+      "30": 12.53,
+      "50": 12.87
+    },
+    "canais": {
+      "amenities": 0.0149,
+      "accessibility_total": 0.5135,
+      "accessibility_wage": 0.0088,
+      "accessibility_commute": 0.5182,
+      "accessibility_interaction": -0.0135,
+      "floorspace_price": 0.0966,
+      "total": 0.6251
+    },
+    "estacoes": 15,
+    "zonasMoradores35": [
+      {
+        "id": 122,
+        "nome": "Vila Souza",
+        "moradores": 37.12
+      },
+      {
+        "id": 123,
+        "nome": "Vila Terezinha",
+        "moradores": 38.26
+      }
+    ],
+    "trechoCentral": [
+      {
+        "id": 24,
+        "nome": "Liberdade",
+        "empregos": 2.68,
+        "precoM2": 2.33,
+        "moradores": -1.72
+      },
+      {
+        "id": 25,
+        "nome": "Treze de Maio",
+        "empregos": 18.34,
+        "precoM2": 15.9,
+        "moradores": -1.72
+      },
+      {
+        "id": 27,
+        "nome": "Bela Vista",
+        "empregos": 6.9,
+        "precoM2": 6.0,
+        "moradores": -1.81
+      },
+      {
+        "id": 31,
+        "nome": "Vila Buarque",
+        "empregos": 3.69,
+        "precoM2": 3.19,
+        "moradores": -1.97
+      },
+      {
+        "id": 34,
+        "nome": "FAAP",
+        "empregos": 24.49,
+        "precoM2": 21.16,
+        "moradores": -0.09
+      },
+      {
+        "id": 84,
+        "nome": "PUC",
+        "empregos": 23.37,
+        "precoM2": 20.15,
+        "moradores": 0.37
+      },
+      {
+        "id": 88,
+        "nome": "Perdizes",
+        "empregos": 9.34,
+        "precoM2": 8.09,
+        "moradores": -1.9
+      },
+      {
+        "id": 90,
+        "nome": "Pompéia",
+        "empregos": 17.76,
+        "precoM2": 15.31,
+        "moradores": 0.83
+      },
+      {
+        "id": 91,
+        "nome": "Santa Marina",
+        "empregos": 0.19,
+        "precoM2": 0.17,
+        "moradores": 2.39
+      },
+      {
+        "id": 100,
+        "nome": "Lapa",
+        "empregos": 0.39,
+        "precoM2": 0.34,
+        "moradores": 0.5
+      }
+    ],
+    "primeirasEstacoesMoradores": -1.8
+  },
+  "adensamento": {
+    "bemEstarAgregado": 0.5456,
+    "ganhoZonal": {
+      "media": 0.5656,
+      "mediana": 0.5554,
+      "desvioPadrao": 0.1031,
+      "minimo": 0.4389,
+      "maximo": 1.1708,
+      "zonasComGanho": 325
+    },
+    "variacaoCompensatoriaAnualPorTrabalhador": 178.02,
+    "variacaoCompensatoriaAnualTotal": 1130950722.0,
+    "beneficioCusto": [
+      {
+        "horizonteAnos": 20,
+        "taxaDesconto": 0.03,
+        "razao": 1.6336
+      },
+      {
+        "horizonteAnos": 20,
+        "taxaDesconto": 0.05,
+        "razao": 1.3684
+      },
+      {
+        "horizonteAnos": 20,
+        "taxaDesconto": 0.08,
+        "razao": 1.078
+      },
+      {
+        "horizonteAnos": 30,
+        "taxaDesconto": 0.03,
+        "razao": 2.1521
+      },
+      {
+        "horizonteAnos": 30,
+        "taxaDesconto": 0.05,
+        "razao": 1.6879
+      },
+      {
+        "horizonteAnos": 30,
+        "taxaDesconto": 0.08,
+        "razao": 1.2361
+      },
+      {
+        "horizonteAnos": 50,
+        "taxaDesconto": 0.03,
+        "razao": 2.8252
+      },
+      {
+        "horizonteAnos": 50,
+        "taxaDesconto": 0.05,
+        "razao": 2.0045
+      },
+      {
+        "horizonteAnos": 50,
+        "taxaDesconto": 0.08,
+        "razao": 1.3432
+      }
+    ],
+    "tir": {
+      "20": 9.03,
+      "30": 10.42,
+      "50": 10.92
+    },
+    "canais": {
+      "amenities": 0.0003,
+      "accessibility_total": 0.3051,
+      "accessibility_wage": 0.3051,
+      "accessibility_commute": 0.0,
+      "accessibility_interaction": 0.0,
+      "floorspace_price": 0.2384,
+      "total": 0.5439
+    },
+    "zonasAdensadas": [
+      {
+        "id": 1,
+        "nome": "Sé"
+      },
+      {
+        "id": 2,
+        "nome": "Parque Dom Pedro"
+      },
+      {
+        "id": 3,
+        "nome": "Praça João Mendes"
+      },
+      {
+        "id": 4,
+        "nome": "Ladeira da Memória"
+      },
+      {
+        "id": 5,
+        "nome": "República"
+      },
+      {
+        "id": 6,
+        "nome": "Santa Ifigênia"
+      },
+      {
+        "id": 35,
+        "nome": "Santa Cecília"
+      },
+      {
+        "id": 36,
+        "nome": "Marechal Deodoro"
+      }
+    ],
+    "taxaAdensamento": 0.279,
+    "custoM2Sinapi": 1947.37,
+    "areaAdicionalM2": 5289187.0,
+    "zonasAdensadasMedia": {
+      "moradores": 4.18,
+      "empregos": 18.17,
+      "precoM2": -5.02,
+      "salario": 2.79,
+      "bemEstar": 1.15
+    },
+    "precoM2MediaCidade": -1.06,
+    "zonasPrecoCai": 324,
+    "bemEstarDemaisZonasMax": 0.6589
+  },
+  "comparacao": {
+    "adensamento": 228,
+    "empate": 23,
+    "transporte": 74
+  },
+  "orcamento": 10300000000.0
+}
