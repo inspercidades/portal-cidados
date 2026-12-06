@@ -3,9 +3,6 @@
 ## Origem e reprodução
 
 Fonte principal: [repositório de Vitor Theodoro Carboni](https://github.com/vitortheodorocarboni/transporte_versus_adensamento),
-commit **`f8c8b71ecff2010be5d8cfa25a346bda0dc7a552`**.
-Autorização de reutilização confirmada pelo responsável do portal nesta tarefa.
-O repositório do autor foi usado somente para leitura.
 
 Os dados são exportados por `scripts/habitacao-estudo.py`. Para regenerar, a partir
 da raiz do portal, com as dependências Node já instaladas e o `uv` disponível:
@@ -61,57 +58,57 @@ correspondência: maior diferença observada de aproximadamente **4 metros**.
 ### Observações de base
 
 - `residents` conta **trabalhadores residentes**, não a população total. O gerador
-  usa o campo original, não `residents_weighted` nem os residentes recuperados no
-  equilíbrio-base. Isso reproduz as faixas de decis que a UI já exibia.
+usa o campo original, não `residents_weighted` nem os residentes recuperados no
+equilíbrio-base. Isso reproduz as faixas de decis que a UI já exibia.
 - `workplaces` representa trabalhadores com local de trabalho na zona.
 - `land_area_ha` é área de terreno desenvolvível do estudo, que desconta áreas
-  restritas. **Não é** `area_ha` do GeoJSON, que é a área bruta da zona.
+restritas. **Não é** `area_ha` do GeoJSON, que é a área bruta da zona.
 - `price` é a mediana zonal do preço por m² do ITBI, deflacionado no estudo. As
-  novas estatísticas de preço na narrativa são medianas entre zonas, sem
-  ponderação por transações.
+novas estatísticas de preço na narrativa são medianas entre zonas, sem
+ponderação por transações.
 - Os 325 registros são os selecionados pelo autor; as 18 exclusões não são
-  resultados nulos. Elas não entram no cálculo de decis ou de ganhos.
+resultados nulos. Elas não entram no cálculo de decis ou de ganhos.
 
 ### Simulações
 
 - `welfare` dos arquivos `*_variation.parquet` já está em **porcentagem**. O valor
-  5,5299 significa aumento de aproximadamente 5,53%, não 552,99%.
+5,5299 significa aumento de aproximadamente 5,53%, não 552,99%.
 - Os efeitos são **contrafactuais estimados pelo modelo**, não mudanças já
-  observadas na cidade depois da obra.
+observadas na cidade depois da obra.
 - Ganho agregado e média simples zonal são medidas diferentes. Os destaques
-  +0,64% e +0,55% usam o agregado de `compensating_variation.parquet`
-  (`relative_welfare_change × 100`), não a média das alturas.
++0,64% e +0,55% usam o agregado de `compensating_variation.parquet`
+(`relative_welfare_change × 100`), não a média das alturas.
 - `scenario_comparison_summary.parquet` fornece 228 zonas favoráveis ao
-  adensamento, 74 ao transporte e 23 empates; o autor considera empate quando
-  a diferença é de até 0,01 ponto percentual.
+adensamento, 74 ao transporte e 23 empates; o autor considera empate quando
+a diferença é de até 0,01 ponto percentual.
 
 ### Cores, alturas e animações
 
 - As classes de bem-estar vêm **do projeto QGIS versionado pelo autor**,
-  `qgis/projects/everything.qgz`, camadas `Transporte bem-estar` e
-  `Adensamento bem-estar`, atributo `welfare`. A paleta azul é a do portal.
-  São cinco classes por cenário, com limites diferentes. A legenda avisa disso:
-  **a mesma cor não significa o mesmo ganho nos dois mapas**.
+`qgis/projects/everything.qgz`, camadas `Transporte bem-estar` e
+`Adensamento bem-estar`, atributo `welfare`. A paleta azul é a do portal.
+São cinco classes por cenário, com limites diferentes. A legenda avisa disso:
+**a mesma cor não significa o mesmo ganho nos dois mapas**.
 - Os números das classes são lidos do XML no `.qgz`, não transcritos de uma
-  figura. A escolha substitui a ideia inicial de copiar as legendas do PDF e
-  permite regeneração auditável.
+figura. A escolha substitui a ideia inicial de copiar as legendas do PDF e
+permite regeneração auditável.
 - As colunas de bem-estar usam **a mesma escala linear nos dois cenários**:
-  `120 + 650 × ganhoPercentual`, em unidades de altura do mapa. Não são alturas
-  físicas de imóveis. Moradia e emprego usam alturas por posição no decil.
+`120 + 650 × ganhoPercentual`, em unidades de altura do mapa. Não são alturas
+físicas de imóveis. Moradia e emprego usam alturas por posição no decil.
 - A vista inicial tem espessura uniforme; saíram as pequenas alturas aleatórias.
 - A mancha que acompanha o trem usa cores reais de bem-estar, mas seu
-  **acendimento é coreografia**: centroide da zona projetado na rota e corredor
-  visual de 4,5 km. Esse raio não é um limite estatístico de efeito da Linha 6.
-  Nas vistas da cidade e das colunas aparecem os resultados das 325 zonas.
+**acendimento é coreografia**: centroide da zona projetado na rota e corredor
+visual de 4,5 km. Esse raio não é um limite estatístico de efeito da Linha 6.
+Nas vistas da cidade e das colunas aparecem os resultados das 325 zonas.
 - Cinza claro durante a viagem significa "fora do corredor ou ainda não
-  destacado". Um cinza distinto identifica zonas fora da amostra.
+destacado". Um cinza distinto identifica zonas fora da amostra.
 - Os prédios continuam **ilustrativos**, com tipologias, lotes, texturas e
-  alturas exageradas. A proporção adicional foi calibrada, mas não há
-  reconstrução do cadastro nem alocação espacial de 5,29 milhões de m² por
-  edifício. O mapa informa explicitamente que não são imóveis reais.
+alturas exageradas. A proporção adicional foi calibrada, mas não há
+reconstrução do cadastro nem alocação espacial de 5,29 milhões de m² por
+edifício. O mapa informa explicitamente que não são imóveis reais.
 - O trem também continua um modelo 3D ilustrativo, com escala e altitude
-  exageradas para legibilidade. A duração é controlada pelo scroll, não pelos
-  23 minutos da operação simulada.
+exageradas para legibilidade. A duração é controlada pelo scroll, não pelos
+23 minutos da operação simulada.
 
 ## Mudanças na narrativa para alinhar com a equipe
 
@@ -172,39 +169,34 @@ não lida de uma coluna existente. A decomposição vem de
 ## Pendências e limites que precisam permanecer visíveis
 
 1. **Comprimento da Linha 6:** o texto do estudo informa 15,3 km. A geometria
+
    fornecida mede aproximadamente 14,72 km inteira e 13,43 km entre as projeções
-   das duas estações terminais. A animação usa este último trecho; não há dados
-   suficientes para explicar a diferença como extensão operacional, versão de
-   projeto ou rabicho. Confirmar com o autor se é necessário outro traçado.
+     das duas estações terminais. A animação usa este último trecho; não há dados
+     suficientes para explicar a diferença como extensão operacional, versão de
+     projeto ou rabicho. Confirmar com o autor se é necessário outro traçado.
 2. **Catálogo/GeoPortal:** os dados próprios deste estudo ainda não têm entrada
+
    no catálogo. A integração retirou os vínculos incorretos e publicou as fontes
-   no rodapé. Cadastrar novos conjuntos é uma tarefa editorial posterior.
+     no rodapé. Cadastrar novos conjuntos é uma tarefa editorial posterior.
 3. **Prédios reais:** não há imóveis individualizados suficientes nos arquivos
+
    usados para reconstituir os edifícios; o layer continua uma representação
-   estilizada. Não interpretar cada torre como um projeto do estudo.
+     estilizada. Não interpretar cada torre como um projeto do estudo.
 4. **Classes de cor:** as faixas são as do projeto QGIS no commit indicado.
+
    Legendas embutidas como imagem em versões do PDF podem apresentar outros
-   cortes. Comparações quantitativas entre cenários devem usar os números ou a
-   escala comum de altura, não a igualdade de tons.
+     cortes. Comparações quantitativas entre cenários devem usar os números ou a
+     escala comum de altura, não a igualdade de tons.
 5. **Texto para alinhamento:** especialmente os três cards da cidade, os dois
+
    cards de efeitos locais do metrô e os avisos de escala/ilustração devem ser
-   apresentados ao designer e à equipe editorial. As novas estatísticas dos
-   cards da cidade são recortes derivados, com as convenções descritas acima.
+     apresentados ao designer e à equipe editorial. As novas estatísticas dos
+     cards da cidade são recortes derivados, com as convenções descritas acima.
 6. **Escopo da simulação:** os resultados não demonstram qual seria o efeito
+
    de implementar simultaneamente transporte e adensamento. A complementaridade
-   no fechamento é uma interpretação do estudo, não um terceiro cenário calculado.
+     no fechamento é uma interpretação do estudo, não um terceiro cenário calculado.
 
-O anexo PDF não foi lido diretamente como entrada visual do modelo. O texto do
-arquivo local foi extraído com `pypdf` para conferir as seções 3.5 e 4 e as
-referências. Os dados do mapa vêm dos Parquets e a classificação vem do QGIS,
+ O texto do arquivo local foi extraído com `pypdf` para conferir as seções 3.5 e 4 e as  
+referências. Os dados do mapa vêm dos Parquets e a classificação vem do QGIS,  
 não de estimativas tiradas de imagens do PDF.
-
-## Verificações
-
-- `tests/habitacao-data.test.mjs`: contagens/IDs, amostra, classes, faixas de
-  legendas pt/en e números dos cards contra `resumo.json`.
-- `tests/habitacao-map.test.mjs`: mesma rota real usada pela história, projeção,
-  heading contínuo e reversibilidade do progresso.
-- Browser: passagem pelas views dos dois mapas, screenshots locais e checagem
-  de console. Revisão de layout também em viewport móvel. Os testes locais
-  usam renderização por software, portanto não certificam FPS em GPU real.
