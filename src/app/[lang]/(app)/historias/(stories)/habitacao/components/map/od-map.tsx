@@ -20,6 +20,7 @@ import {
   LEGEND_COLORS,
   type LegendKey,
   LINHA6_GRAY,
+  MAPBOX_CONFIG,
   MAPBOX_STYLE,
   type MapView,
   NO_DATA_COLOR,
@@ -289,6 +290,8 @@ export const OdMap = forwardRef<OdMapHandle, OdMapProps>(function OdMap(
         ref={mapRef}
         mapboxAccessToken={token}
         mapStyle={MAPBOX_STYLE}
+        config={MAPBOX_CONFIG}
+        projection="mercator"
         initialViewState={{
           longitude: -46.633,
           latitude: -23.68,

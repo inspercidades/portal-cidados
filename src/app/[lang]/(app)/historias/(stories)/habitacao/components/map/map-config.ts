@@ -5,8 +5,25 @@ import { createRoute } from "./rail-path";
 export const ZONES_URL = zonesUrl;
 export const TRAIN_MODEL_URL = trainModelUrl;
 
-/** Temporary basemap. Stage 2 swaps this for the Mapbox Studio style. */
-export const MAPBOX_STYLE = "mapbox://styles/mapbox/light-v11";
+/**
+ * Mapbox Standard with the monochrome theme. Labels and the style's own 3D
+ * objects stay off so the extruded zones, the train and the buildings read
+ * on a flat grayscale ground. Mercator keeps the pitched cameras as designed.
+ */
+export const MAPBOX_STYLE = "mapbox://styles/mapbox/standard";
+
+export const MAPBOX_CONFIG = {
+  basemap: {
+    theme: "monochrome",
+    lightPreset: "day",
+    show3dObjects: false,
+    showPlaceLabels: false,
+    showRoadLabels: false,
+    showPointOfInterestLabels: false,
+    showTransitLabels: false,
+    showLandmarkIcons: false,
+  },
+} as const;
 
 export const ZONES_SOURCE_ID = "zonas-od";
 export const ZONES_LAYER_ID = "zonas-od-extrusao";
