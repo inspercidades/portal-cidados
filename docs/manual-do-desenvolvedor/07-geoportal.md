@@ -85,8 +85,7 @@ src/app/[lang]/(app)/mapas/
   (`setStyle`), recoloca camadas, relevo e listeners no `style.load`.
 - Token: `NEXT_PUBLIC_MAPBOX_TOKEN`. Sem ele, a página mostra um aviso em vez
   do mapa.
-- Mapas base: **claro** `mapbox://styles/observatorio-nacional/...` (Mapbox
-  Standard, exige `'wasm-unsafe-eval'` na CSP), **escuro**
+- Mapas base: **claro** `mapbox://styles/mapbox/streets-v12`, **escuro**
   `mapbox://styles/mapbox/dark-v11`, **satélite**
   `mapbox://styles/mapbox/satellite-streets-v12`.
 - Custo: tudo cabe no map load do GL JS, exceto a busca de endereço (geocoding

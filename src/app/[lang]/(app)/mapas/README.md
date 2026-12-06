@@ -277,7 +277,7 @@ NEXT_PUBLIC_MAPBOX_TOKEN=pk.eyJ1...
 ```
 
 O token precisa dos escopos de estilos, tilesets e geocoding. Convém restringi-lo
-por URL no console da Mapbox. O mapa base claro (Mapbox Standard) exige
+por URL no console da Mapbox. Estilos Mapbox Standard (modelos 3D) exigem
 `'wasm-unsafe-eval'` no `script-src` da CSP (`src/middleware.ts`).
 
 ---

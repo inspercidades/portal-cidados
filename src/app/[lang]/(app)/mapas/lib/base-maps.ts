@@ -10,8 +10,8 @@ export type BaseMapId = (typeof BASE_MAP_IDS)[number];
 export const DEFAULT_BASE_MAP: BaseMapId = "light";
 
 export const BASE_MAP_STYLES: Record<BaseMapId, string> = {
-  // Estilo do Observatório no Studio (baseado no Mapbox Standard).
-  light: "mapbox://styles/observatorio-nacional/cmhrp434x002301s23n36fphx",
+  // Colorido da mesma família do dark-v11 (mesmos dados, paleta de ruas).
+  light: "mapbox://styles/mapbox/streets-v12",
   dark: "mapbox://styles/mapbox/dark-v11",
   satellite: "mapbox://styles/mapbox/satellite-streets-v12",
 };
