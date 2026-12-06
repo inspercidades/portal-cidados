@@ -1,64 +1,55 @@
 import type { MetadataRoute } from "next";
-import { getStoriesForHome } from "@/lib/data/stories";
+import { locales } from "@/i18n/config";
+import { localeHref } from "@/i18n/routing";
+import { getStoryListings, narrativePath } from "@/lib/data/stories";
 import { allowIndexing, SITE_URL } from "@/lib/seo";
 
+function localizedEntries(
+  path: string,
+  now: Date,
+  changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"],
+  priority: number,
+): MetadataRoute.Sitemap {
+  return locales.map((lang) => ({
+    url: `${SITE_URL}${localeHref(lang, path)}`,
+    lastModified: now,
+    changeFrequency,
+    priority,
+    alternates: {
+      languages: {
+        "pt-BR": `${SITE_URL}${localeHref("pt", path)}`,
+        en: `${SITE_URL}${localeHref("en", path)}`,
+        "x-default": `${SITE_URL}${localeHref("pt", path)}`,
+      },
+    },
+  }));
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  // Preview/local não deve oferecer URLs aos crawlers.
   if (!allowIndexing) {
     return [];
   }
 
   const now = new Date();
-
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${SITE_URL}/`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${SITE_URL}/historias`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE_URL}/mapas`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/catalogo-de-dados`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/sobre`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.5,
-    },
-    {
-      url: `${SITE_URL}/privacidade`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
+  const staticPaths: Array<
+    [string, MetadataRoute.Sitemap[number]["changeFrequency"], number]
+  > = [
+    ["/", "weekly", 1],
+    ["/historias", "weekly", 0.9],
+    ["/mapas", "monthly", 0.8],
+    ["/catalogo-de-dados", "weekly", 0.8],
+    ["/sobre", "yearly", 0.5],
+    ["/privacidade", "yearly", 0.3],
   ];
 
-  const storyRoutes: MetadataRoute.Sitemap = getStoriesForHome()
-    .filter((story): story is typeof story & { href: string } =>
-      Boolean(story.href),
-    )
-    .map((story) => ({
-      url: `${SITE_URL}${story.href}`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    }));
+  const staticRoutes = staticPaths.flatMap(([path, frequency, priority]) =>
+    localizedEntries(path, now, frequency, priority),
+  );
+
+  const storyRoutes = getStoryListings().flatMap((story) => [
+    ...localizedEntries(story.href, now, "monthly", 0.7),
+    ...localizedEntries(narrativePath(story.href), now, "monthly", 0.6),
+  ]);
 
   return [...staticRoutes, ...storyRoutes];
 }
