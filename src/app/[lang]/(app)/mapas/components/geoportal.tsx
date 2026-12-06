@@ -594,6 +594,7 @@ export default function Geoportal() {
     const link = document.createElement("a");
     link.href = url;
     link.download = exportFilename(
+      fields.title,
       new Date(),
       format === "png" ? "png" : "jpg",
     );

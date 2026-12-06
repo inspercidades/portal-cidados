@@ -562,7 +562,7 @@ test("swipe and split composites cut the frame where the divider is", () => {
   assert.equal(split.after.width, 50);
 });
 
-test("export text wraps, names the file with the local date, and always credits the map", () => {
+test("export text wraps, names the file with the local date and time, and always credits the map", () => {
   assert.deepEqual(
     wrapLines("aa bb cc", 25, (line) => line.length * 10),
     ["aa", "bb", "cc"],
@@ -571,8 +571,19 @@ test("export text wraps, names the file with the local date, and always credits 
     wrapLines("   ", 40, () => 0),
     [],
   );
-  const evening = new Date(2026, 11, 3, 23, 30);
-  assert.equal(exportFilename(evening, "png"), "mapa-2026-12-03.png");
+  const evening = new Date(2026, 11, 3, 23, 30, 45);
+  assert.equal(
+    exportFilename("Renda média · Habitação", evening, "png"),
+    "renda-media-habitacao-2026-12-03-23-30-45.png",
+  );
+  assert.equal(
+    exportFilename("Portal Cidados — Mapas", evening, "jpg"),
+    "portal-cidados-mapas-2026-12-03-23-30-45.jpg",
+  );
+  assert.equal(
+    exportFilename("   ", evening, "png"),
+    "mapa-2026-12-03-23-30-45.png",
+  );
   assert.equal(
     exportFooter({
       source: "Centro",

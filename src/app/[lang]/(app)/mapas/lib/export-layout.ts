@@ -176,12 +176,33 @@ export function wrapLines(
   return lines;
 }
 
-/** Data local, não UTC: perto da meia-noite o dia no nome tem de ser o de quem baixa. */
-export function exportFilename(date: Date, extension: "png" | "jpg"): string {
+/** Título virando nome de arquivo: sem acento, sem pontuação, com teto de tamanho. */
+function filenameSlug(title: string): string {
+  const slug = title
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/g, "");
+  return slug || "mapa";
+}
+
+/** Data e hora locais, não UTC: perto da meia-noite o nome tem de ser o de quem baixa. */
+export function exportFilename(
+  title: string,
+  date: Date,
+  extension: "png" | "jpg",
+): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
-  return `mapa-${year}-${month}-${day}.${extension}`;
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const seconds = String(date.getSeconds()).padStart(2, "0");
+  const stamp = `${year}-${month}-${day}-${hours}-${minutes}-${seconds}`;
+  return `${filenameSlug(title)}-${stamp}.${extension}`;
 }
 
 export interface FooterParts {
