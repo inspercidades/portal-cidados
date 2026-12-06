@@ -14,10 +14,10 @@ async function loadTypescript(path) {
 }
 
 const { cityLayersConfig } = await loadTypescript(
-  "../src/app/(app)/mapas/lib/city-layers.ts",
+  "../src/app/[lang]/(app)/mapas/lib/city-layers.ts",
 );
 const { layerStyles } = await loadTypescript(
-  "../src/app/(app)/mapas/lib/layer-styles.ts",
+  "../src/app/[lang]/(app)/mapas/lib/layer-styles.ts",
 );
 
 test("Linha 6 layers have matching Mapbox sources and paint", () => {
