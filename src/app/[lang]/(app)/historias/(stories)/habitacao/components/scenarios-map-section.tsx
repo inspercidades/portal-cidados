@@ -100,13 +100,15 @@ export default function ScenariosMapSection() {
             title={copy.map.views[view]}
             source={copy.map.sourceScenarios}
             legend={legend}
+            showLegend={copy.map.showLegend}
+            hideLegend={copy.map.hideLegend}
             illustrationNote={
               BUILDING_VIEWS.includes(view) ? copy.map.buildingsNote : undefined
             }
           />
         </div>
       </div>
-      <div className="relative z-10 -mt-[100vh]">
+      <div className="pointer-events-none relative z-10 -mt-[100vh]">
         <div aria-hidden className="h-[70vh]" />
         {copy.scenarios.cards.map((card, index) => (
           <Fragment key={leadOf(card) ?? card.rest.slice(0, 32)}>

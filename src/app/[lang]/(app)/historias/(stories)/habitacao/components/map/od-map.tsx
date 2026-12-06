@@ -1,12 +1,14 @@
 "use client";
 
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ChevronDown } from "lucide-react";
 import {
   forwardRef,
   useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
+  useState,
 } from "react";
 import "mapbox-gl/dist/mapbox-gl.css";
 import MapboxMap, { type MapRef } from "react-map-gl/mapbox";
@@ -78,9 +80,106 @@ type OdMapProps = {
   title: string;
   source: string;
   legend: Legend | null;
+  showLegend: string;
+  hideLegend: string;
   illustrationNote?: string;
   onReady?: () => void;
 };
+
+function MapCaption({
+  title,
+  source,
+  legend,
+  showLegend,
+  hideLegend,
+  illustrationNote,
+}: {
+  title: string;
+  source: string;
+  legend: Legend | null;
+  showLegend: string;
+  hideLegend: string;
+  illustrationNote?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const preview = Boolean(legend) && !open;
+
+  return (
+    <div className={`pointer-events-none absolute top-4 left-4 max-w-[calc(100%-2rem)] rounded-md bg-[#f4f4f5]/90 px-4 pt-3 font-inter ring-1 ring-black/10 backdrop-blur-sm sm:max-w-xs ${preview ? "pb-5 md:pb-3" : "pb-3"}`}>
+      <p className="text-sm font-bold text-[#171717]">{title}</p>
+      <div className="relative">
+        <p
+          className={`mt-0.5 text-xs leading-4 text-[#6b7280] ${
+            preview ? "max-h-8 overflow-hidden md:max-h-none md:overflow-visible" : ""
+          }`}
+        >
+          {source}
+        </p>
+        {legend && (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={open ? hideLegend : showLegend}
+            onClick={() => setOpen((current) => !current)}
+            className={`pointer-events-auto flex justify-center text-[#6b7280] md:hidden ${
+              open
+                ? "mt-1 w-full py-1"
+                : "absolute inset-x-0 bottom-0 h-6 items-center bg-gradient-to-t from-[#f4f4f5] from-35% via-[#f4f4f5]/80 to-transparent"
+            }`}
+          >
+            <ChevronDown
+              aria-hidden
+              className={`size-4 transition-transform duration-300 ${open ? "rotate-180" : "translate-y-3"}`}
+            />
+          </button>
+        )}
+      </div>
+      {legend ? (
+        <div
+          className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+            open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+          } md:grid-rows-[1fr]!`}
+        >
+          <div className="overflow-hidden">
+            <div className="mt-3 border-t border-black/10 pt-3">
+              <p className="text-xs font-semibold text-[#171717]">
+                {legend.unit}
+              </p>
+              <ul className="mt-1.5 space-y-0.5">
+                {legend.items.map((item) => (
+                  <li
+                    key={item.label}
+                    className="flex items-center gap-2 text-xs text-[#6b7280]"
+                  >
+                    <span
+                      className="h-3 w-3 shrink-0 rounded-[2px]"
+                      style={{ background: item.color }}
+                    />
+                    {item.label}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[10px] leading-snug text-[#6b7280]">
+                {legend.note}
+              </p>
+            </div>
+            {illustrationNote && (
+              <p className="mt-2 text-[10px] leading-snug text-[#6b7280]">
+                {illustrationNote}
+              </p>
+            )}
+          </div>
+        </div>
+      ) : (
+        illustrationNote && (
+          <p className="mt-2 text-[10px] leading-snug text-[#6b7280]">
+            {illustrationNote}
+          </p>
+        )
+      )}
+    </div>
+  );
+}
 
 export const OdMap = forwardRef<OdMapHandle, OdMapProps>(function OdMap(
   {
@@ -89,6 +188,8 @@ export const OdMap = forwardRef<OdMapHandle, OdMapProps>(function OdMap(
     title,
     source,
     legend,
+    showLegend,
+    hideLegend,
     illustrationNote,
     onReady,
   },
@@ -202,41 +303,16 @@ export const OdMap = forwardRef<OdMapHandle, OdMapProps>(function OdMap(
         doubleClickZoom={false}
         touchZoomRotate={false}
         onLoad={handleLoad}
-        style={{ width: "100%", height: "100%" }}
+        style={{ width: "100%", height: "100%", pointerEvents: "none" }}
       />
-      <div className="absolute top-4 left-4 max-w-[calc(100%-2rem)] rounded-md bg-[#f4f4f5]/90 px-4 py-3 font-inter ring-1 ring-black/10 backdrop-blur-sm sm:max-w-xs">
-        <p className="text-sm font-bold text-[#171717]">{title}</p>
-        <p className="mt-0.5 text-xs text-[#6b7280]">{source}</p>
-        {legend && (
-          <div className="mt-3 border-t border-black/10 pt-3">
-            <p className="text-xs font-semibold text-[#171717]">
-              {legend.unit}
-            </p>
-            <ul className="mt-1.5 space-y-0.5">
-              {legend.items.map((item) => (
-                <li
-                  key={item.label}
-                  className="flex items-center gap-2 text-xs text-[#6b7280]"
-                >
-                  <span
-                    className="h-3 w-3 shrink-0 rounded-[2px]"
-                    style={{ background: item.color }}
-                  />
-                  {item.label}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 text-[10px] leading-snug text-[#6b7280]">
-              {legend.note}
-            </p>
-          </div>
-        )}
-        {illustrationNote && (
-          <p className="mt-2 text-[10px] leading-snug text-[#6b7280]">
-            {illustrationNote}
-          </p>
-        )}
-      </div>
+      <MapCaption
+        title={title}
+        source={source}
+        legend={legend}
+        showLegend={showLegend}
+        hideLegend={hideLegend}
+        illustrationNote={illustrationNote}
+      />
     </div>
   );
 });

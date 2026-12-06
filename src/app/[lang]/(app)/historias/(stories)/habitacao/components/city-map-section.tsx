@@ -25,11 +25,13 @@ export default function CityMapSection() {
             title={copy.map.views[view]}
             source={copy.map.sourceCity}
             legend={legend}
+            showLegend={copy.map.showLegend}
+            hideLegend={copy.map.hideLegend}
             onReady={signalReady}
           />
         </div>
       </div>
-      <div className="relative z-10 -mt-[100vh]">
+      <div className="pointer-events-none relative z-10 -mt-[100vh]">
         <div aria-hidden className="h-screen" />
         {copy.city.cards.map((card, index) => (
           <ScrollCard

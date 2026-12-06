@@ -37,6 +37,8 @@ const pt = {
     noData: "Fora da amostra do estudo",
     pendingZones: "Fora do corredor ou ainda não destacado",
     buildingsNote: "Prédios ilustrativos; não representam imóveis reais.",
+    showLegend: "Mostrar legenda",
+    hideLegend: "Ocultar legenda",
     views: {
       flat: "Onde as pessoas moram",
       mora: "Onde as pessoas moram",
@@ -222,20 +224,6 @@ const pt = {
     dataTreatment: "Tratamento de dados",
     designer: "Designer",
     development: "Desenvolvimento",
-    sources: {
-      od: "Pesquisa Origem-Destino 2023 (Metrô-SP): residentes e empregos por zona",
-      itbi: "Transações imobiliárias com ITBI, 2006–2025 (Prefeitura de São Paulo): preço do metro quadrado",
-      iptu: "Cadastro do IPTU 2025 (Prefeitura de São Paulo): área construída do centro",
-      gtfs: "GTFS da SPTrans: rede de transporte coletivo para os tempos de viagem",
-      osm: "OpenStreetMap (Geofabrik): rede viária para os tempos de viagem",
-      pof: "Pesquisa de Orçamentos Familiares 2017–2018 (IBGE): peso da moradia no consumo",
-      sinapi: "SINAPI (IBGE): custo do metro quadrado construído",
-      zones: "Zonas OD 2023 (Metrô-SP)",
-      zoning: "Zoneamento, Lei 18.177/2024 (GeoSampa): área de terreno",
-      plazas: "Praças e largos (GeoSampa): área de terreno",
-      line6: "Linha 6-Laranja, traçado e estações projetados (GeoSampa)",
-      study: "Código e dados do estudo (Vitor Theodoro Carboni)",
-    },
   },
 } as const;
 
@@ -282,6 +270,8 @@ const en = {
     noData: "Outside the study sample",
     pendingZones: "Outside the corridor or not highlighted yet",
     buildingsNote: "Illustrative buildings; not actual properties.",
+    showLegend: "Show legend",
+    hideLegend: "Hide legend",
     views: {
       flat: "Where people live",
       mora: "Where people live",
@@ -467,20 +457,6 @@ const en = {
     dataTreatment: "Data processing",
     designer: "Designer",
     development: "Development",
-    sources: {
-      od: "2023 Origin-Destination Survey (Metrô-SP): residents and jobs per zone",
-      itbi: "Property transactions with ITBI, 2006–2025 (City of São Paulo): price per square meter",
-      iptu: "2025 IPTU property register (City of São Paulo): built area in the center",
-      gtfs: "SPTrans GTFS: transit network for travel times",
-      osm: "OpenStreetMap (Geofabrik): street network for travel times",
-      pof: "2017–2018 Household Budget Survey (IBGE): housing share of spending",
-      sinapi: "SINAPI (IBGE): construction cost per square meter",
-      zones: "2023 OD zones (Metrô-SP)",
-      zoning: "Zoning, Law 18,177/2024 (GeoSampa): land area",
-      plazas: "Squares and plazas (GeoSampa): land area",
-      line6: "Line 6-Orange, planned route and stations (GeoSampa)",
-      study: "Study code and data (Vitor Theodoro Carboni)",
-    },
   },
 } satisfies Widen<typeof pt>;
 
