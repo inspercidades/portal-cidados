@@ -182,6 +182,10 @@ export function attachOdStage(
   map: MapboxMap,
   options: { withExtras: boolean; initialView: MapView },
 ): OdStage {
+  // Mapbox Standard ships 3D terrain. Each extruded zone sits on one flat
+  // base, so hills poke through low zones as white patches. Keep the ground
+  // flat, as map-config.ts intends.
+  map.setTerrain(null);
   let cancelled = false;
   let ready = false;
   let view = options.initialView;
