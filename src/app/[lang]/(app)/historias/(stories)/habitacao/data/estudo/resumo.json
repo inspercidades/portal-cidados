@@ -1,71 +1,58 @@
 {
   "meta": {
-    "estudo": "https://github.com/vitortheodorocarboni/transporte_versus_adensamento",
+    "estudo": "https://github.com/inspercidades/transporte_versus_adensamento",
     "commit": "f8c8b71ecff2010be5d8cfa25a346bda0dc7a552",
-    "gerador": "scripts/habitacao-estudo.py",
-    "geometriaPortal": {
-      "caminho": "public/historias/habitacao/data/zonas_od_sp.geojson",
-      "sha256": "4d61704d74856d45f833a85c59ec5373224ea5a477feb24067c8f2eb80c1a3a8"
-    },
+    "gerador": "inspercidades/portalcidados-data: geoportal/staging/historia_5_estudo_json.R",
     "arquivos": {
-      "od_complete": {
-        "caminho": "data/processed/final_dataset/od_complete.parquet",
-        "sha256": "de7810a9067798a17b65651ff7f2f161ec8bfe33a5c664e374dbd05d9b0ecd46"
+      "zonas": {
+        "caminho": "datasets/processed/sp-transporte-adensamento/zonas_od.gpkg",
+        "sha256": "624651e5c77171608afd26c0c27ab7d26acf20ab05dc4d1f73d724680ef46445"
       },
-      "transport_variation": {
-        "caminho": "data/results/transport_scenario/transport_variation.parquet",
-        "sha256": "4c0450df6cc819b7ab09f531f914a69e1010cc6b29a6d0daa22c6e6b64fd322c"
+      "entrada": {
+        "caminho": "datasets/processed/sp-transporte-adensamento/entrada_modelo.parquet",
+        "sha256": "ad6bc5252f47d18c79ce6356e2320e092f863689c28db1613e75361398e41883"
       },
-      "land_use_variation": {
-        "caminho": "data/results/land_use_scenario/land_use_variation.parquet",
-        "sha256": "41d68282a6dd1432bf21fb3b9ed491bd9e6308c3c5579f5a5fa9ecbbb769ca4f"
+      "variacoes": {
+        "caminho": "datasets/processed/sp-transporte-adensamento/variacoes.parquet",
+        "sha256": "12393950ba2c1f7e572db780b1372a3ae5250125c2a894395e758d8f782c5f6a"
       },
-      "scenario_comparison": {
-        "caminho": "data/results/policy_comparison/scenario_comparison.parquet",
-        "sha256": "e4b1c0517fa8f56b0dc8a02fd26683cf0f98c734ea6e5801272183e0476ce6e8"
+      "comparacao": {
+        "caminho": "datasets/processed/sp-transporte-adensamento/comparacao_politicas.parquet",
+        "sha256": "c320eb5c6d551111e1389329629d55635c5b065630b5ab9bfa3118f42f2a385f"
       },
-      "scenario_comparison_summary": {
-        "caminho": "data/results/policy_comparison/scenario_comparison_summary.parquet",
-        "sha256": "cc48c1db34a3c5763d986d74fe99f2be5a7aff1c7053882f923330fdf43c4e2d"
+      "comparacao_resumo": {
+        "caminho": "datasets/processed/sp-transporte-adensamento/comparacao_resumo.parquet",
+        "sha256": "d65dc85a197d4de90a3a12859e078501241af8a7c608262510137e75a71f10f3"
       },
-      "compensating_variation": {
-        "caminho": "data/results/policy_comparison/compensating_variation.parquet",
-        "sha256": "d55178a88704f44d4e9310fe8ef70094cd31c50308b6e7e3e7bc09473fd48eca"
+      "intervencao": {
+        "caminho": "datasets/processed/sp-transporte-adensamento/intervencao_adensamento.parquet",
+        "sha256": "c84e3b2c7f02721469f2729112f80bd44ede81cfc31749746db28183ed697c7f"
       },
-      "benefit_cost_ratio": {
-        "caminho": "data/results/policy_comparison/benefit_cost_ratio.parquet",
-        "sha256": "1de729517af43decd53ac8e3ca2bc685e7c50a90dbf7b9456ebb0aec30c472ae"
+      "custo": {
+        "caminho": "datasets/processed/sp-transporte-adensamento/custo_construcao.parquet",
+        "sha256": "2f4b28c85a3ac0b7646013b450727ea2351459aede54e804244a0b3976883863"
       },
-      "welfare_decomposition_aggregate": {
-        "caminho": "data/results/policy_comparison/welfare_decomposition_aggregate.parquet",
-        "sha256": "1ccd189d9bf79afe8f0f7d0e21ccf1d258780492a6057bb7164ae024de70b93c"
+      "compensatoria": {
+        "caminho": "datasets/processed/sp-transporte-adensamento/variacao_compensatoria.parquet",
+        "sha256": "a5c1d5f86b691bee699e221534afd42ce1a4f2f42c5d6a99ec0edd6f864faada"
       },
-      "affected_zones": {
-        "caminho": "data/processed/interventions/land_use_intervention/affected_zones.parquet",
-        "sha256": "f855beea424aecfaba8c03f25af10625352ff828183c608c3470d7733710a265"
+      "custo_beneficio": {
+        "caminho": "datasets/processed/sp-transporte-adensamento/custo_beneficio.parquet",
+        "sha256": "65eec36aed3b94345c14a9e4a0366030a547c604c960e2e05083c3af85ce36d0"
       },
-      "counterfactual_density": {
-        "caminho": "data/processed/interventions/land_use_intervention/counterfactual_density.parquet",
-        "sha256": "d3ad9e0e42b9d70006f03f5199860c3b60faf6437ad17a036e9d010577d34f2e"
+      "decomposicao": {
+        "caminho": "datasets/processed/sp-transporte-adensamento/decomposicao_agregada.parquet",
+        "sha256": "a9bbec11fdb9ea9160863f98cce59d6b0d87f8f6c04720178d5e102fd3b94a87"
       },
-      "sinapi": {
-        "caminho": "data/processed/interventions/land_use_intervention/sinapi_sp_2025_m2_cost.parquet",
-        "sha256": "1b9773a1333b21c44c39e7f3f33cdfd78456897006bb31e1ff2a296648163e5e"
+      "tracado": {
+        "caminho": "datasets/processed/sp-transporte-adensamento/linha6_tracado.gpkg",
+        "sha256": "f0e6cb1707f8791b849660a1d92d6d10141562700e78dc3a5458060748c99add"
       },
-      "line6_stations": {
-        "caminho": "data/processed/interventions/transport_intervention/line_6/line6_stations.parquet",
-        "sha256": "4ff1791bf9f3ddc97f2099ae80605e683f0e48f3548c8f30b8939cf7242125dd"
-      },
-      "line6_line": {
-        "caminho": "data/processed/interventions/transport_intervention/line_6/line6_line.parquet",
-        "sha256": "b4a2e0f6cab6425f33996008538741dbff085028c5ba39f73b9581d1e3701240"
-      },
-      "qgis": {
-        "caminho": "qgis/projects/everything.qgz",
-        "sha256": "b497fdf718d3b19eac8dfd881acdaf89743d97d33000b07c0ad135cf1189e788"
+      "estacoes": {
+        "caminho": "datasets/processed/sp-transporte-adensamento/linha6_estacoes.gpkg",
+        "sha256": "aee7680c9378098d9009acbef7f0f82c194466522330ab47c733faa873e8ed3e"
       }
-    },
-    "centroide_max_diferenca_m": 4.0
+    }
   },
   "zonas": {
     "geometria": 343,
@@ -84,12 +71,7 @@
       1.3363, 36.7593, 47.4819, 54.917, 63.645, 74.9375, 96.7903, 128.7924,
       178.1387, 317.2776, 1764.3722
     ],
-    "bemEstarTransporte": [
-      0.03109, 0.663814, 1.36209, 2.424298, 4.075462, 5.52991
-    ],
-    "bemEstarAdensamento": [
-      0.438883, 0.502121, 0.54709, 0.590201, 0.897342, 1.170786
-    ]
+    "bemEstar": [0.03109, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 2, 5.52991]
   },
   "cidade": {
     "raioCentroKm": 5,
@@ -101,14 +83,12 @@
       "zonas": 33,
       "empregosPct": 20.7,
       "terrenoPct": 2.4,
-      "distanciaMaxSeKm": 8.3
+      "distanciaMaxSeKm": 8.31
     },
     "decilTopoMoradia": {
       "zonas": 33,
-      "distanciaMediaSeKm": 5.13
-    },
-    "precoM2Mediana": 1464.0,
-    "precoM2MedianaCentro": 1897.0
+      "distanciaMediaSeKm": 5.14
+    }
   },
   "transporte": {
     "bemEstarAgregado": 0.6413,
@@ -121,7 +101,7 @@
       "zonasComGanho": 325
     },
     "variacaoCompensatoriaAnualPorTrabalhador": 209.23,
-    "variacaoCompensatoriaAnualTotal": 1329220867.0,
+    "variacaoCompensatoriaAnualTotal": 1329220867,
     "beneficioCusto": [
       {
         "horizonteAnos": 20,
@@ -215,7 +195,7 @@
         "id": 27,
         "nome": "Bela Vista",
         "empregos": 6.9,
-        "precoM2": 6.0,
+        "precoM2": 6,
         "moradores": -1.81
       },
       {
@@ -281,7 +261,7 @@
       "zonasComGanho": 325
     },
     "variacaoCompensatoriaAnualPorTrabalhador": 178.02,
-    "variacaoCompensatoriaAnualTotal": 1130950722.0,
+    "variacaoCompensatoriaAnualTotal": 1130950722,
     "beneficioCusto": [
       {
         "horizonteAnos": 20,
@@ -338,8 +318,8 @@
       "amenities": 0.0003,
       "accessibility_total": 0.3051,
       "accessibility_wage": 0.3051,
-      "accessibility_commute": 0.0,
-      "accessibility_interaction": 0.0,
+      "accessibility_commute": 0,
+      "accessibility_interaction": 0,
       "floorspace_price": 0.2384,
       "total": 0.5439
     },
@@ -379,7 +359,7 @@
     ],
     "taxaAdensamento": 0.279,
     "custoM2Sinapi": 1947.37,
-    "areaAdicionalM2": 5289187.0,
+    "areaAdicionalM2": 5289187,
     "zonasAdensadasMedia": {
       "moradores": 4.18,
       "empregos": 18.17,
@@ -396,5 +376,5 @@
     "empate": 23,
     "transporte": 74
   },
-  "orcamento": 10300000000.0
+  "orcamento": 10300000000
 }

@@ -1,8 +1,8 @@
 {
   "meta": {
-    "estudo": "https://github.com/vitortheodorocarboni/transporte_versus_adensamento",
+    "estudo": "https://github.com/inspercidades/transporte_versus_adensamento",
     "commit": "f8c8b71ecff2010be5d8cfa25a346bda0dc7a552",
-    "gerador": "scripts/habitacao-estudo.py"
+    "gerador": "inspercidades/portalcidados-data: geoportal/staging/historia_5_estudo_json.R"
   },
   "comprimentoTracadoKm": 14.72,
   "comprimentoEntreTerminaisKm": 13.43,
@@ -99,7 +99,7 @@
     }
   ],
   "tracado": [
-    [-46.639286, -23.562648],
+    [-46.639287, -23.562648],
     [-46.642865, -23.562014],
     [-46.646315, -23.561641],
     [-46.647042, -23.561407],
@@ -152,6 +152,6 @@
     [-46.699883, -23.479174],
     [-46.699826, -23.478386],
     [-46.69832, -23.474782],
-    [-46.697832, -23.470454]
+    [-46.697833, -23.470454]
   ]
 }

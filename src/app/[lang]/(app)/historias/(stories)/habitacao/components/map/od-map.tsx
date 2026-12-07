@@ -55,8 +55,8 @@ export function legendFor(
   const source = {
     mora: copy.legendMora,
     trab: copy.legendTrab,
-    transporte: copy.legendTransporte,
-    adensamento: copy.legendAdensamento,
+    transporte: copy.legendBemEstar,
+    adensamento: copy.legendBemEstar,
   }[key];
   const colors = LEGEND_COLORS[key];
   return {

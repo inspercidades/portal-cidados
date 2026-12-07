@@ -177,15 +177,18 @@ export const DECILE_COLORS = [
 ];
 
 /**
- * Five welfare-gain classes from the author's QGIS project
- * (data/estudo/resumo.json → legendas). Picked from the decile ramp so both
- * maps share one palette.
+ * Eight welfare-gain classes shared by both scenarios
+ * (data/estudo/resumo.json → legendas.bemEstar), so a colour means the same
+ * gain in both maps. Picked from the decile ramp.
  */
 export const WELFARE_COLORS = [
   DECILE_COLORS[0],
-  DECILE_COLORS[2],
+  DECILE_COLORS[1],
+  DECILE_COLORS[3],
   DECILE_COLORS[4],
-  DECILE_COLORS[7],
+  DECILE_COLORS[5],
+  DECILE_COLORS[6],
+  DECILE_COLORS[8],
   DECILE_COLORS[9],
 ];
 

@@ -87,26 +87,18 @@ const pt = {
         "317,3 – 1.764,4",
       ],
     },
-    legendTransporte: {
+    legendBemEstar: {
       unit: "Ganho de bem-estar (%)",
-      note: "Cores: faixas próprias de cada cenário. Altura das colunas: escala comum aos dois cenários.",
+      note: "Cores e altura das colunas: escala comum aos dois cenários.",
       classes: [
-        "0,03 – 0,66",
-        "0,66 – 1,36",
-        "1,36 – 2,42",
-        "2,42 – 4,08",
-        "4,08 – 5,53",
-      ],
-    },
-    legendAdensamento: {
-      unit: "Ganho de bem-estar (%)",
-      note: "Cores: faixas próprias de cada cenário. Altura das colunas: escala comum aos dois cenários.",
-      classes: [
-        "0,44 – 0,50",
-        "0,50 – 0,55",
-        "0,55 – 0,59",
-        "0,59 – 0,90",
-        "0,90 – 1,17",
+        "0,03 – 0,30",
+        "0,30 – 0,40",
+        "0,40 – 0,50",
+        "0,50 – 0,60",
+        "0,60 – 0,80",
+        "0,80 – 1,00",
+        "1,00 – 2,00",
+        "2,00 – 5,53",
       ],
     },
   },
@@ -130,7 +122,7 @@ const pt = {
       },
       {
         lead: "E tem um detalhe importante.",
-        rest: "Num raio de 5 km da Sé está quase um quarto dos empregos da cidade, mas menos de 1 em cada 10 trabalhadores mora ali, e a mediana do preço do metro quadrado é cerca de 30% maior que a mediana da cidade. O estudo testa o que acontece quando se amplia a oferta de espaço construído nessas áreas.",
+        rest: "Num raio de 5 km da Sé está quase um quarto dos empregos da cidade, mas menos de 1 em cada 10 trabalhadores mora ali. O estudo testa o que acontece quando se amplia a oferta de espaço construído nessas áreas.",
       },
       {
         lead: "Quem mora fora do centro expandido fica refém das políticas públicas implantadas pelo estado.",
@@ -320,26 +312,18 @@ const en = {
         "317.3 – 1,764.4",
       ],
     },
-    legendTransporte: {
+    legendBemEstar: {
       unit: "Welfare gain (%)",
-      note: "Colors: separate ranges for each scenario. Column height: a common scale across scenarios.",
+      note: "Colors and column height: one scale for both scenarios.",
       classes: [
-        "0.03 – 0.66",
-        "0.66 – 1.36",
-        "1.36 – 2.42",
-        "2.42 – 4.08",
-        "4.08 – 5.53",
-      ],
-    },
-    legendAdensamento: {
-      unit: "Welfare gain (%)",
-      note: "Colors: separate ranges for each scenario. Column height: a common scale across scenarios.",
-      classes: [
-        "0.44 – 0.50",
-        "0.50 – 0.55",
-        "0.55 – 0.59",
-        "0.59 – 0.90",
-        "0.90 – 1.17",
+        "0.03 – 0.30",
+        "0.30 – 0.40",
+        "0.40 – 0.50",
+        "0.50 – 0.60",
+        "0.60 – 0.80",
+        "0.80 – 1.00",
+        "1.00 – 2.00",
+        "2.00 – 5.53",
       ],
     },
   },
@@ -363,7 +347,7 @@ const en = {
       },
       {
         lead: "And there is an important detail.",
-        rest: "Within 5 km of Sé sits almost a quarter of the city's jobs, but fewer than 1 in 10 workers lives there, and the median price per square meter is about 30% above the city median. The study tests what happens when more built space is made available in these areas.",
+        rest: "Within 5 km of Sé sits almost a quarter of the city's jobs, but fewer than 1 in 10 workers lives there. The study tests what happens when more built space is made available in these areas.",
       },
       {
         lead: "Whoever lives outside the expanded center is hostage to the public policies the state puts in place.",
