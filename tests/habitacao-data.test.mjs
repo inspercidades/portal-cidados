@@ -1,6 +1,7 @@
 // The housing story claims numbers in its text and paints the map from
 // data/estudo/*.json, both generated from Vitor Carboni's study by
-// scripts/habitacao-estudo.py. These tests fail when the copy and the data
+// geoportal/staging/historia_5_estudo_json.R in
+// inspercidades/portalcidados-data. These tests fail when the copy and the data
 // drift apart, e.g. after regenerating the data from a new study commit.
 
 import assert from "node:assert/strict";
@@ -75,21 +76,19 @@ test("zone classes are valid and deciles split the sample in tenths", () => {
     for (const zone of sample) counts[zone[key]]++;
     for (const n of counts) assert.ok(n === 32 || n === 33, `${key}: ${n}`);
   }
-  const breaks = {
-    classeTransporte: [
-      "bemEstarTransporte",
-      resumo.legendas.bemEstarTransporte,
-    ],
-    classeAdensamento: [
-      "bemEstarAdensamento",
-      resumo.legendas.bemEstarAdensamento,
-    ],
+  // Both scenarios share one set of welfare classes, so a colour means the
+  // same gain in both maps.
+  const limits = resumo.legendas.bemEstar;
+  const last = limits.length - 2;
+  const classes = {
+    classeTransporte: "bemEstarTransporte",
+    classeAdensamento: "bemEstarAdensamento",
   };
-  for (const [key, [value, limits]] of Object.entries(breaks)) {
+  for (const [key, value] of Object.entries(classes)) {
     for (const zone of sample) {
       const cls = zone[key];
-      assert.ok(cls >= 0 && cls <= 4, `${key} of ${zone.id}`);
-      // Paper breaks are rounded to 4 digits; allow that much slack.
+      assert.ok(cls >= 0 && cls <= last, `${key} of ${zone.id}`);
+      // Zone values are rounded to 4 digits; allow that much slack.
       assert.ok(zone[value] >= limits[cls] - 1e-4, `${zone.id} below class`);
       assert.ok(zone[value] <= limits[cls + 1] + 1e-4, `${zone.id} above`);
     }
@@ -119,12 +118,8 @@ test("legend labels are the data's breaks", () => {
       ranges(locale, resumo.legendas.empregosHa, 1, true),
     );
     assert.deepEqual(
-      map.legendTransporte.classes,
-      ranges(locale, resumo.legendas.bemEstarTransporte, 2, false),
-    );
-    assert.deepEqual(
-      map.legendAdensamento.classes,
-      ranges(locale, resumo.legendas.bemEstarAdensamento, 2, false),
+      map.legendBemEstar.classes,
+      ranges(locale, resumo.legendas.bemEstar, 2, false),
     );
   }
 });
@@ -145,14 +140,18 @@ test("city cards match the baseline data", () => {
   assert.ok(top.empregosPct >= 19 && top.empregosPct < 22);
   has("pt", `só ${fmt("pt", round(top.terrenoPct, 1), 1)}% do terreno`);
   // "Num raio de 5 km da Sé está quase um quarto dos empregos da cidade, mas
-  // menos de 1 em cada 10 trabalhadores mora ali, e o metro quadrado custa
-  // cerca de 30% a mais que a mediana da cidade"
+  // menos de 1 em cada 10 trabalhadores mora ali"
   assert.equal(city.raioCentroKm, 5);
   assert.ok(city.centroEmpregosPct > 22 && city.centroEmpregosPct < 25);
   assert.ok(city.centroMoradoresPct < 10);
-  const premium = (city.precoM2MedianaCentro / city.precoM2Mediana - 1) * 100;
-  assert.equal(round(premium / 5) * 5, 30);
-  has("pt", "cerca de 30% maior que a mediana da cidade");
+  has("pt", "menos de 1 em cada 10 trabalhadores mora ali");
+  // The ITBI price per m² is untreated, so neither the data nor the copy
+  // cites it.
+  assert.equal(city.precoM2Mediana, undefined);
+  assert.equal(city.precoM2MedianaCentro, undefined);
+  for (const locale of ["pt", "en"]) {
+    assert.ok(!/mediana d[oa] (cidade|preço)|city median/.test(text(locale)));
+  }
 });
 
 test("metro cards match the transport scenario", () => {
@@ -199,7 +198,7 @@ test("the central-stretch card names the right stations and ranges", () => {
     linha6.estacoes.map((station) => [station.nome, station.zona]),
   );
   const stations = [
-    "14 Bis",
+    "14 Bis-Saracura",
     "FAAP-Pacaembu",
     "PUC-Cardoso de Almeida",
     "Sesc Pompeia",

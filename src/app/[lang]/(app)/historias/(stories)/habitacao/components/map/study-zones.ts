@@ -15,7 +15,8 @@ import {
 /**
  * Zone attributes for the map, from Vitor Carboni's study (see
  * data/estudo/README.md). Geometry comes from the portal geojson and is
- * joined by OD zone id; the build script checks both describe the same zones.
+ * joined by OD zone id; both files come from the same export, in
+ * inspercidades/portalcidados-data (geoportal/staging/historia_5_estudo_json.R).
  *
  * The 18 zones left out of the study sample keep their outline but get the
  * "no data" colour and a flat height, so the 325 zones the text talks about
