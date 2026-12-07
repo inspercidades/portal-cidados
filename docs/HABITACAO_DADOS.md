@@ -118,7 +118,7 @@ As alterações foram feitas **em português e inglês**.
 | Método | Explicadas as 343 geometrias, 325 zonas na amostra, exclusões em cinza e o significado de trabalhadores residentes. Tempos de viagem são calculados, não microdados de viagens diretamente observadas. |
 | Linha 6: apresentação | Mantidos 15 estações, 15,3 km e 23 minutos, conforme o estudo. Retirada a contagem "quatro linhas" de conexão, que não foi confirmada pelos insumos usados. |
 | Linha 6: ponta norte | Identificadas Vila Souza e Vila Terezinha, com +37,12% e +38,26% de trabalhadores residentes. Retirada a generalização da queda do preço do m² para as zonas das estações: o sinal varia entre zonas. |
-| Linha 6: trecho central | Substituídas Barra Funda, Consolação e Bela Vista pelas zonas das estações 14 Bis, FAAP-Pacaembu, PUC-Cardoso de Almeida e Sesc Pompeia: empregos +18% a +24% e preço +15% a +21%, arredondados. Perto das quatro primeiras estações, residentes caem aproximadamente 1,8%. |
+| Linha 6: trecho central | Substituídas Barra Funda, Consolação e Bela Vista pelas zonas das estações 14 Bis-Saracura, FAAP-Pacaembu, PUC-Cardoso de Almeida e Sesc Pompeia: empregos +18% a +24% e preço +15% a +21%, arredondados. Perto das quatro primeiras estações, residentes caem aproximadamente 1,8%. |
 | Retorno das intervenções | Explicitados 30 anos **e desconto de 5% ao ano** para B/C 1,98 e 1,69, evitando apresentar valor presente descontado como retorno bruto. |
 | Adensamento | Corrigida a área de geração de prédios para incluir Marechal Deodoro, e não Vila Buarque. O texto usa trabalhadores residentes ao citar o ganho de cerca de 4%. |
 | Mapas de cenários | Incluídas legendas de ganho de bem-estar, explicação das escalas e aviso de prédios ilustrativos. Linha e 15 pontos de estações foram adicionados ao mapa. |
@@ -164,12 +164,12 @@ não lida de uma coluna existente. A decomposição vem de
 
 ## Pendências e limites que precisam permanecer visíveis
 
-1. **Comprimento da Linha 6:** o texto do estudo informa 15,3 km. A geometria
-
-   fornecida mede aproximadamente 14,72 km inteira e 13,43 km entre as projeções
-     das duas estações terminais. A animação usa este último trecho; não há dados
-     suficientes para explicar a diferença como extensão operacional, versão de
-     projeto ou rabicho. Confirmar com o autor se é necessário outro traçado.
+1. **Comprimento da Linha 6:** o texto usa os 15,3 km oficiais. A geometria do
+   estudo mede 14,72 km: 13,43 km entre as estações terminais, mais 0,63 km ao
+   norte de Brasilândia, na direção do Pátio Morro Grande, e 0,66 km ao sul de São
+   Joaquim. Os 15,3 km devem incluir a ligação completa ao pátio, que a geometria
+   cobre só em parte. A animação desenha o trecho entre as estações terminais,
+   que é o percurso do passageiro.
 2. **Catálogo:** a coleção 17 do catálogo (Linha 6) aguarda a publicação dos dados
 
    do estudo no Dataverse. Quando sair, o rodapé deve apontar para ela.

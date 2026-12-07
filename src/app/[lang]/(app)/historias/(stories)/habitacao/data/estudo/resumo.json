@@ -6,7 +6,7 @@
     "arquivos": {
       "zonas": {
         "caminho": "datasets/processed/sp-transporte-adensamento/zonas_od.gpkg",
-        "sha256": "9465e392b924cb41de989d7262dbbf2ef1d5a01c130a191ccabf58cb98f32da5"
+        "sha256": "4f3bb2e211751c9211534331c3b03ea7d991541e229ffde51d71c8452dfd5770"
       },
       "entrada": {
         "caminho": "datasets/processed/sp-transporte-adensamento/entrada_modelo.parquet",
@@ -46,11 +46,11 @@
       },
       "tracado": {
         "caminho": "datasets/processed/sp-transporte-adensamento/linha6_tracado.gpkg",
-        "sha256": "536798eb43a84c6808d77feee87598196c65d10807ea45a91f9a183356d59c60"
+        "sha256": "b9faf2ec28ad70a8bfb20fea78ac6a0076e04f666bf802d4deb5dd0acbb36c9c"
       },
       "estacoes": {
         "caminho": "datasets/processed/sp-transporte-adensamento/linha6_estacoes.gpkg",
-        "sha256": "3ab3b8178bf6c804cf714d4a7aef05774b27f8553146d5a13730de14f4e969a1"
+        "sha256": "4400b46069fb6c9df228234d296a6a2f359bdd597f068ef4f837809b87624e25"
       }
     }
   },

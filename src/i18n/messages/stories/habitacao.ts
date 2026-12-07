@@ -155,7 +155,7 @@ const pt = {
       },
       {
         lead: "No trecho mais central, acontece o oposto: vira polo de trabalho.",
-        rest: "Nas zonas das estações 14 Bis, FAAP-Pacaembu, PUC-Cardoso de Almeida e Sesc Pompeia, os empregos saltam de 18% a 24% e o metro quadrado sobe de 15% a 21%. Já perto das quatro primeiras estações, de São Joaquim a Higienópolis-Mackenzie, os moradores diminuem quase 2%: parte deles cede lugar às empresas e se muda para as vizinhanças.",
+        rest: "Nas zonas das estações 14 Bis-Saracura, FAAP-Pacaembu, PUC-Cardoso de Almeida e Sesc Pompeia, os empregos saltam de 18% a 24% e o metro quadrado sobe de 15% a 21%. Já perto das quatro primeiras estações, de São Joaquim a Higienópolis-Mackenzie, os moradores diminuem quase 2%: parte deles cede lugar às empresas e se muda para as vizinhanças.",
       },
       {
         big: "+0,64%",
@@ -380,7 +380,7 @@ const en = {
       },
       {
         lead: "On the more central stretch, the opposite happens: it becomes a jobs hub.",
-        rest: "In the zones around the 14 Bis, FAAP-Pacaembu, PUC-Cardoso de Almeida, and Sesc Pompeia stations, jobs jump by 18% to 24% and the price per square meter rises by 15% to 21%. Around the first four stations, from São Joaquim to Higienópolis-Mackenzie, residents fall by almost 2%: some give way to firms and move to the surrounding areas.",
+        rest: "In the zones around the 14 Bis-Saracura, FAAP-Pacaembu, PUC-Cardoso de Almeida, and Sesc Pompeia stations, jobs jump by 18% to 24% and the price per square meter rises by 15% to 21%. Around the first four stations, from São Joaquim to Higienópolis-Mackenzie, residents fall by almost 2%: some give way to firms and move to the surrounding areas.",
       },
       {
         big: "+0.64%",

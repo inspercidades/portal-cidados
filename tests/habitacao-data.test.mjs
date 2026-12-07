@@ -198,7 +198,7 @@ test("the central-stretch card names the right stations and ranges", () => {
     linha6.estacoes.map((station) => [station.nome, station.zona]),
   );
   const stations = [
-    "14 Bis",
+    "14 Bis-Saracura",
     "FAAP-Pacaembu",
     "PUC-Cardoso de Almeida",
     "Sesc Pompeia",
