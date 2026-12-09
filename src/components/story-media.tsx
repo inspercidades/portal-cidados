@@ -46,6 +46,13 @@ export function useStoryMediaCycle(images: readonly string[], active: boolean) {
   return { src, playing, onEnded };
 }
 
+/** Safari no iOS não pinta o quadro 0 de um vídeo que nunca deu play. */
+const FIRST_FRAME = "#t=0.1";
+
+function stillSrc(src: string) {
+  return src.includes("#") ? src : `${src}${FIRST_FRAME}`;
+}
+
 function StoryVideo({
   src,
   alt,
@@ -62,6 +69,7 @@ function StoryVideo({
   onEnded?: () => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const hasPlayed = useRef(false);
 
   useEffect(() => {
     const video = ref.current;
@@ -69,6 +77,7 @@ function StoryVideo({
     video.muted = true;
 
     if (playing) {
+      hasPlayed.current = true;
       const play = () => {
         video.play().catch(() => {});
       };
@@ -77,10 +86,13 @@ function StoryVideo({
       return () => video.removeEventListener("loadeddata", play);
     }
 
+    // pause() e currentTime = 0 no primeiro load apagam o quadro no iOS.
+    if (!hasPlayed.current) return;
+
     video.pause();
     const rewind = () => {
       try {
-        video.currentTime = 0;
+        video.currentTime = 0.1;
       } catch {
         // O quadro ainda não está disponível.
       }
@@ -91,18 +103,20 @@ function StoryVideo({
   }, [playing]);
 
   return (
-    <video
-      ref={ref}
-      src={src}
-      muted
-      playsInline
-      preload="auto"
-      loop={loop}
-      onEnded={playing && !loop ? onEnded : undefined}
-      aria-label={alt || undefined}
-      aria-hidden={alt ? undefined : true}
-      className={`absolute inset-0 h-full w-full ${fitClass}`}
-    />
+    <span className="pointer-events-none absolute inset-0 block [transform:translateZ(0)]">
+      <video
+        ref={ref}
+        src={stillSrc(src)}
+        muted
+        playsInline
+        preload="auto"
+        loop={loop}
+        onEnded={playing && !loop ? onEnded : undefined}
+        aria-label={alt || undefined}
+        aria-hidden={alt ? undefined : true}
+        className={`h-full w-full [-webkit-mask-image:radial-gradient(circle,#fff_100%,#000_100%)] [mask-image:radial-gradient(circle,#fff_100%,#000_100%)] ${fitClass}`}
+      />
+    </span>
   );
 }
 

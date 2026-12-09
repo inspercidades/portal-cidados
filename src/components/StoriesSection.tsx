@@ -162,6 +162,7 @@ export function StoriesSection({ leading }: { leading?: ReactNode }) {
       </div>
 
       <div className="pl-4 md:pl-8 lg:pl-12">
+        {/* Sem opacity:0: o Safari no iOS não pinta o vídeo que carregou invisível. */}
         <Swiper
           slidesPerView="auto"
           spaceBetween={16}
@@ -177,9 +178,7 @@ export function StoriesSection({ leading }: { leading?: ReactNode }) {
           onReachBeginning={syncEdges}
           onReachEnd={syncEdges}
           onFromEdge={syncEdges}
-          className={`overflow-visible! cursor-grab active:cursor-grabbing transition-opacity duration-150 ${
-            isReady ? "opacity-100" : "opacity-0"
-          }`}
+          className="overflow-visible! cursor-grab active:cursor-grabbing"
         >
           {stories.map((story) => (
             <SwiperSlide
