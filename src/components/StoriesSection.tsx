@@ -1,12 +1,12 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { Swiper as SwiperType } from "swiper";
 import { Swiper, SwiperSlide } from "swiper/react";
+import { StoryCycleMedia } from "@/components/story-media";
 import { chrome } from "@/i18n/messages/chrome";
 import { homeListingCopy } from "@/i18n/messages/listings";
 import { localeHref } from "@/i18n/routing";
@@ -21,9 +21,6 @@ import {
 import "swiper/css";
 
 export function StoriesSection({ leading }: { leading?: ReactNode }) {
-  const [currentImageIndexes, setCurrentImageIndexes] = useState<{
-    [key: string]: number;
-  }>({});
   const [hoveredStoryId, setHoveredStoryId] = useState<string | null>(null);
   const lang = useLocale();
   const router = useRouter();
@@ -36,7 +33,6 @@ export function StoriesSection({ leading }: { leading?: ReactNode }) {
       }),
     [lang],
   );
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const swiperRef = useRef<SwiperType | null>(null);
   const nextArrowRef = useRef<HTMLButtonElement>(null);
   const [isReady, setIsReady] = useState(false);
@@ -78,84 +74,6 @@ export function StoriesSection({ leading }: { leading?: ReactNode }) {
     return () => window.removeEventListener("resize", calculateOffset);
   }, [isReady]);
 
-  // Effect para gerenciar a animação de imagens no hover
-  useEffect(() => {
-    // Limpa qualquer intervalo existente antes de criar um novo
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-
-    if (!hoveredStoryId) {
-      return;
-    }
-
-    const story = stories.find((s) => s.id === hoveredStoryId);
-    if (!story || !story.images || story.images.length <= 1) {
-      return;
-    }
-
-    // Inicializa o índice para a história atual se não existir
-    setCurrentImageIndexes((prev) => ({
-      ...prev,
-      [hoveredStoryId]: prev[hoveredStoryId] ?? 0,
-    }));
-
-    // Cria o intervalo para trocar as imagens
-    intervalRef.current = setInterval(() => {
-      setCurrentImageIndexes((prev) => {
-        const currentIndex = prev[hoveredStoryId] ?? 0;
-        const nextIndex = (currentIndex + 1) % story.images.length;
-        return { ...prev, [hoveredStoryId]: nextIndex };
-      });
-    }, 500); // Troca a imagem a cada 500ms
-
-    // Cleanup: limpa o intervalo quando o componente desmonta ou o hover muda
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-    };
-  }, [hoveredStoryId, stories]);
-
-  const handleStoryMouseEnter = (storyId: string) => {
-    // Limpa qualquer intervalo anterior antes de iniciar um novo
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-    setHoveredStoryId(storyId);
-  };
-
-  const handleStoryMouseLeave = (storyId: string) => {
-    // Limpa o intervalo imediatamente
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-    setHoveredStoryId(null);
-    // Reseta o índice da imagem para 0 quando o mouse sair
-    setCurrentImageIndexes((prev) => ({
-      ...prev,
-      [storyId]: 0,
-    }));
-  };
-
-  const getCurrentImage = (story: Story) => {
-    // Se a história está em hover, usa o índice atual do array images
-    if (
-      hoveredStoryId === story.id &&
-      story.images &&
-      story.images.length > 0
-    ) {
-      const index = currentImageIndexes[story.id] ?? 0;
-      return story.images[index] || story.image;
-    }
-    // Caso contrário, retorna a imagem principal
-    return story.image;
-  };
-
   const renderStoryCard = (story: Story) => {
     const slug = story.href ? storySlug(story.href) : "";
     const media = (
@@ -163,12 +81,10 @@ export function StoriesSection({ leading }: { leading?: ReactNode }) {
         {...(slug ? { [HOME_STORY_ATTR]: slug } : {})}
         className="relative overflow-hidden aspect-square w-full bg-muted"
       >
-        <Image
-          src={getCurrentImage(story)}
+        <StoryCycleMedia
+          images={story.images.length > 0 ? story.images : [story.image]}
+          active={hoveredStoryId === story.id}
           alt={story.title}
-          fill
-          className="object-cover"
-          draggable={false}
         />
       </div>
     );
@@ -272,8 +188,8 @@ export function StoriesSection({ leading }: { leading?: ReactNode }) {
             >
               <article
                 className="group h-full cursor-grab active:cursor-grabbing"
-                onMouseEnter={() => handleStoryMouseEnter(story.id)}
-                onMouseLeave={() => handleStoryMouseLeave(story.id)}
+                onMouseEnter={() => setHoveredStoryId(story.id)}
+                onMouseLeave={() => setHoveredStoryId(null)}
               >
                 {renderStoryCard(story)}
               </article>

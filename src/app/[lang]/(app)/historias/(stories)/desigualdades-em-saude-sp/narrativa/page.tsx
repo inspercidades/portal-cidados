@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps) {
   return metadataFor(params, {
     ...meta,
     path: "/historias/desigualdades-em-saude-sp/narrativa",
-    image: "/assets/viz2/viz2.1.png",
+    image: "/assets/viz2/01-capa.webp",
     type: "article",
   });
 }
@@ -36,7 +36,7 @@ export default async function Page({ params }: PageProps) {
         title={meta.title}
         description={meta.description}
         path="/historias/desigualdades-em-saude-sp/narrativa"
-        image="/assets/viz2/viz2.1.png"
+        image="/assets/viz2/01-capa.webp"
       />
       <StoryCopyProvider copy={saudeCopy[locale]}>
         <DesigualdadesEmSaudeSp />

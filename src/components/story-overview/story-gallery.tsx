@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
-import Image from "next/image";
 import {
   type CSSProperties,
   useCallback,
@@ -10,6 +9,7 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
+import { StoryMedia } from "@/components/story-media";
 import { chrome } from "@/i18n/messages/chrome";
 import { useLocale } from "@/i18n/use-locale";
 import { STORY_HERO_ATTR, STORY_REST_ATTR } from "@/lib/story-transition";
@@ -114,9 +114,7 @@ export function StoryGallery({
 
   return (
     <>
-      <div
-        className="-mx-4 flex min-w-0 max-w-[100vw] snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-8 md:scroll-px-8 md:px-8 lg:-mx-12 lg:scroll-px-12 lg:px-12 [&::-webkit-scrollbar]:hidden"
-      >
+      <div className="-mx-4 flex min-w-0 max-w-[100vw] snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-8 md:scroll-px-8 md:px-8 lg:-mx-12 lg:scroll-px-12 lg:px-12 [&::-webkit-scrollbar]:hidden">
         {images.map((src, index) => (
           <button
             key={src}
@@ -130,13 +128,13 @@ export function StoryGallery({
             style={{ "--rest-index": Math.max(0, index - 1) } as CSSProperties}
             className="relative block aspect-square w-[82vw] shrink-0 cursor-zoom-in snap-start overflow-hidden bg-muted min-[861px]:aspect-[4/3] min-[861px]:w-[calc((100vw-9.25rem)/4)]"
           >
-            <Image
+            <StoryMedia
               src={src}
               alt={index === 0 ? alt : ""}
-              fill
               sizes="(max-width: 860px) 82vw, 25vw"
               priority={index === 0}
-              className="object-cover"
+              playing
+              loop
             />
           </button>
         ))}
@@ -155,12 +153,13 @@ export function StoryGallery({
           className="fixed inset-0 z-[100] flex items-center justify-center bg-background p-4 md:p-12"
         >
           <div data-lightbox-image className="relative h-full w-full">
-            <Image
+            <StoryMedia
               src={images[open] ?? ""}
               alt={open === 0 ? alt : ""}
-              fill
               sizes="100vw"
-              className="object-contain"
+              fit="contain"
+              playing
+              loop
             />
           </div>
           <button
