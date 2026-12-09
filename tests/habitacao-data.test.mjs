@@ -214,7 +214,7 @@ test("the central-stretch card names the right stations and ranges", () => {
   assert.deepEqual(span("precoM2"), [15, 21]);
   has(
     "pt",
-    "os empregos saltam de 18% a 24% e o metro quadrado sobe de 15% a 21%",
+    "os empregos saltam de 18% a 24% e o preço do metro quadrado sobe de 15% a 21%",
   );
   for (const name of stations) has("pt", name);
   // "perto das quatro primeiras estações ... os moradores diminuem quase 2%"
@@ -258,11 +258,11 @@ test("densification cards match the land-use scenario", () => {
   // "nenhuma zona ganha menos de 0,44%. E, em 228 das 325 zonas"
   has("pt", `menos de ${fmt("pt", round(a.ganhoZonal.minimo, 2), 2)}%`);
   has("pt", `${resumo.comparacao.adensamento} das 325 zonas`);
-  // Conclusion: "o metro quadrado cai perto de 1% na cidade inteira"
+  // Conclusion: "o preço do metro quadrado cai perto de 1% na cidade inteira"
   assert.equal(round(a.precoM2MediaCidade), -1);
   assert.ok(a.zonasPrecoCai >= 324);
   has("pt", "cai perto de 1% na cidade inteira");
-  // Conclusion: "devolve mais por real investido em todos os cenários testados"
+  // Conclusion: "devolve mais por real investido em ambos os cenários testados"
   for (const row of resumo.transporte.beneficioCusto) {
     const other = a.beneficioCusto.find(
       (item) =>
