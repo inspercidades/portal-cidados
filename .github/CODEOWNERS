@@ -1,0 +1,9 @@
+# CODEOWNERS — portal-cidados-web
+# Toda alteração neste repositório solicita review automaticamente para o time dono.
+# Referência: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Regra padrão: qualquer arquivo exige aprovação do time dono
+* @techinsper/developers-team
+
+# Configurações de CI/CD e GitHub Actions — idem
+.github/ @techinsper/developers-team
