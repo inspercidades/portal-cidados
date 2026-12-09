@@ -4,12 +4,18 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const CYCLE_MS = 500;
+/** A sequência de transporte troca de clipe antes do vídeo acabar. */
+const TRANSPORT_CLIP_MS = 3000;
 
 export function isStoryVideo(src: string) {
   return src.toLowerCase().endsWith(".mp4");
 }
 
-/** Troca fotos a cada 500 ms. Um vídeo toca até o fim e só então avança. */
+function isTransportClip(src: string) {
+  return src.includes("/assets/viz5/");
+}
+
+/** Troca fotos a cada 500 ms. Um vídeo toca até o fim, exceto transporte, que avança em 3 s. */
 export function useStoryMediaCycle(images: readonly string[], active: boolean) {
   const [index, setIndex] = useState(0);
   const count = images.length;
@@ -22,11 +28,14 @@ export function useStoryMediaCycle(images: readonly string[], active: boolean) {
       setIndex(0);
       return;
     }
-    if (count <= 1 || isStoryVideo(images[index] ?? "")) return;
-    const timer = window.setInterval(() => {
+    const current = images[index] ?? "";
+    if (count <= 1) return;
+    if (isStoryVideo(current) && !isTransportClip(current)) return;
+    const delay = isTransportClip(current) ? TRANSPORT_CLIP_MS : CYCLE_MS;
+    const timer = window.setTimeout(() => {
       setIndex((value) => (value + 1) % count);
-    }, CYCLE_MS);
-    return () => window.clearInterval(timer);
+    }, delay);
+    return () => window.clearTimeout(timer);
   }, [active, count, images, index]);
 
   const onEnded = useCallback(() => {
@@ -69,17 +78,16 @@ function StoryVideo({
     }
 
     video.pause();
-    const showFrame = () => {
-      if (video.currentTime >= 0.01) return;
+    const rewind = () => {
       try {
-        video.currentTime = 0.01;
+        video.currentTime = 0;
       } catch {
         // O quadro ainda não está disponível.
       }
     };
-    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) showFrame();
-    else video.addEventListener("loadedmetadata", showFrame, { once: true });
-    return () => video.removeEventListener("loadedmetadata", showFrame);
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) rewind();
+    else video.addEventListener("loadedmetadata", rewind, { once: true });
+    return () => video.removeEventListener("loadedmetadata", rewind);
   }, [playing]);
 
   return (
