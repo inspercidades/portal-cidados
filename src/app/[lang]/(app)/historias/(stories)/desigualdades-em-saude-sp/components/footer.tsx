@@ -19,13 +19,6 @@ const georeferencedLayers = [
   { city: "São Paulo", id: "diabetes_fem" },
 ];
 
-const scripts = [
-  {
-    title: "Lorem ipsum dolor sit amet",
-    href: "https://github.com/lorem-ipsum/lorem-ipsum",
-  },
-];
-
 export default function Footer() {
   const copy = useStoryCopy<SaudeCopy>();
   const locale = useLocale();
@@ -52,7 +45,6 @@ export default function Footer() {
         },
       ]}
       georeferenced={toGeoreferencedEntries(locale, georeferencedLayers)}
-      scripts={scripts}
       realizacao={[
         {
           src: "/centro_estudos_cidades.png",

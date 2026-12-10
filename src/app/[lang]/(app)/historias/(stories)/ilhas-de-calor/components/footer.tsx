@@ -15,13 +15,6 @@ const georeferencedLayers = [
   { city: "Rio de Janeiro", id: "quali_pontos-b424eh" },
 ];
 
-const scripts = [
-  {
-    title: "Lorem ipsum dolor sit amet",
-    href: "https://github.com/lorem-ipsum/lorem-ipsum",
-  },
-];
-
 export default function Footer() {
   const copy = useStoryCopy<IlhasCopy>();
   const locale = useLocale();
@@ -120,7 +113,6 @@ export default function Footer() {
         },
       ]}
       georeferenced={toGeoreferencedEntries(locale, georeferencedLayers)}
-      scripts={scripts}
     />
   );
 }
