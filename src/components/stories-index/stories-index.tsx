@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -13,6 +12,7 @@ import {
   useState,
 } from "react";
 import { RisingText } from "@/components/rising-text";
+import { StoryCycleMedia } from "@/components/story-media";
 import { chrome } from "@/i18n/messages/chrome";
 import { listingCopy } from "@/i18n/messages/listings";
 import { localeHref } from "@/i18n/routing";
@@ -82,6 +82,7 @@ export function StoriesIndex() {
   );
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
   const story = stories[activeIndex];
   const [layout, setLayout] = useState({ panelHeight: 0, scrollStep: 0 });
 
@@ -326,7 +327,9 @@ export function StoriesIndex() {
     suppressClickRef.current = true;
     document.body.style.cursor = "";
     const fling =
-      Math.abs(drag.velocity) > 0.5 ? -Math.sign(drag.velocity) * step * 0.6 : 0;
+      Math.abs(drag.velocity) > 0.5
+        ? -Math.sign(drag.velocity) * step * 0.6
+        : 0;
     const target =
       wrapIndex(Math.round((scroller.scrollTop + fling) / step), count) * step;
     const reduceMotion = window.matchMedia(
@@ -432,6 +435,14 @@ export function StoriesIndex() {
                         onClick={(event) =>
                           handleCardClick(event, index, isCopy)
                         }
+                        onMouseEnter={() => {
+                          if (!isCopy) setHoveredCard(position);
+                        }}
+                        onMouseLeave={() => {
+                          setHoveredCard((current) =>
+                            current === position ? null : current,
+                          );
+                        }}
                         onFocus={(event) => {
                           if (
                             !isCopy &&
@@ -445,7 +456,8 @@ export function StoriesIndex() {
                         className="block w-(--card-w) outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                       >
                         <CardImage
-                          src={item.images[0] ?? ""}
+                          images={item.images}
+                          active={!isCopy && hoveredCard === position}
                           slug={isCopy ? undefined : item.slug}
                         />
                       </Link>
@@ -524,20 +536,26 @@ export function StoriesIndex() {
   );
 }
 
-function CardImage({ src, slug }: { src: string; slug?: string }) {
-  if (!src) return null;
+function CardImage({
+  images,
+  active,
+  slug,
+}: {
+  images: readonly string[];
+  active: boolean;
+  slug?: string;
+}) {
+  if (!images[0]) return null;
   return (
     <div
       {...(slug ? { [STORY_CARD_ATTR]: slug } : {})}
       className="pointer-events-none relative aspect-square w-full overflow-hidden bg-muted"
     >
-      <Image
-        src={src}
+      <StoryCycleMedia
+        images={images}
+        active={active}
         alt=""
-        fill
         sizes="(max-width: 768px) 40vw, 30vw"
-        draggable={false}
-        className="object-cover"
       />
     </div>
   );

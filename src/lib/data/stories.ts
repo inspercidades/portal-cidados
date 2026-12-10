@@ -31,6 +31,52 @@ export interface StoryListing {
   period: string;
 }
 
+/** Capa, depois a sequência usada na galeria e no hover. */
+const habitacaoMedia = [
+  "/assets/viz5/01-capa.mp4",
+  "/assets/viz5/02.mp4",
+  "/assets/viz5/03.mp4",
+  "/assets/viz5/04.mp4",
+] as const;
+
+const faixaAzulMedia = [
+  "/assets/viz4/01-capa.webp",
+  "/assets/viz4/02.mp4",
+  "/assets/viz4/03.webp",
+  "/assets/viz4/04.webp",
+] as const;
+
+const ilhasMedia = [
+  "/assets/viz3/01-capa.webp",
+  "/assets/viz3/02.webp",
+  "/assets/viz3/03.webp",
+  "/assets/viz3/04.webp",
+] as const;
+
+const saudeMedia = [
+  "/assets/viz2/01-capa.webp",
+  "/assets/viz2/02.webp",
+  "/assets/viz2/03.webp",
+  "/assets/viz2/04.webp",
+] as const;
+
+const adensamentoMedia = [
+  "/assets/viz1/01-capa.webp",
+  "/assets/viz1/02.webp",
+  "/assets/viz1/03.webp",
+  "/assets/viz1/04.webp",
+] as const;
+
+/** Still de Open Graph. A capa da habitação é vídeo. */
+export const HABITACAO_OG_IMAGE = "/assets/viz5/habitacao.png";
+
+export function storySocialImage(images: readonly string[]) {
+  return (
+    images.find((src) => !src.toLowerCase().endsWith(".mp4")) ??
+    HABITACAO_OG_IMAGE
+  );
+}
+
 /**
  * Ordem compartilhada pela home e por /historias: a mesma do índice do Caio,
  * da mais recente para a mais antiga.
@@ -40,7 +86,7 @@ const STORY_LISTINGS: readonly StoryListing[] = [
     id: "5",
     title:
       "Levar transporte até a periferia, ou deixar mais gente morar no centro?",
-    images: ["/assets/viz5/habitacao.png"],
+    images: habitacaoMedia,
     href: "/historias/habitacao",
     location: "São Paulo",
     period: "2026",
@@ -48,12 +94,7 @@ const STORY_LISTINGS: readonly StoryListing[] = [
   {
     id: "4",
     title: "A Faixa Azul tornou o trânsito mais seguro?",
-    images: [
-      "/assets/viz4/viz4.1.png",
-      "/assets/viz4/viz4.2.png",
-      "/assets/viz4/viz4.3.png",
-      "/assets/viz4/viz4.4.png",
-    ],
+    images: faixaAzulMedia,
     href: "/historias/faixa-azul",
     location: "São Paulo",
     period: "2026",
@@ -61,12 +102,7 @@ const STORY_LISTINGS: readonly StoryListing[] = [
   {
     id: "3",
     title: "Ilhas de calor e qualidade do ar na Maré",
-    images: [
-      "/assets/viz3/viz3.1.png",
-      "/assets/viz3/viz3.2.png",
-      "/assets/viz3/viz3.3.png",
-      "/assets/viz3/viz3.4.png",
-    ],
+    images: ilhasMedia,
     href: "/historias/ilhas-de-calor",
     location: "Rio de Janeiro",
     period: "2025",
@@ -74,11 +110,7 @@ const STORY_LISTINGS: readonly StoryListing[] = [
   {
     id: "2",
     title: "Retrato das desigualdades em saúde",
-    images: [
-      "/assets/viz2/viz2.1.png",
-      "/assets/viz2/viz2.2.png",
-      "/assets/viz2/viz2.3.png",
-    ],
+    images: saudeMedia,
     href: "/historias/desigualdades-em-saude-sp",
     location: "São Paulo",
     period: "2025",
@@ -86,12 +118,7 @@ const STORY_LISTINGS: readonly StoryListing[] = [
   {
     id: "1",
     title: "Verticalização gera adensamento populacional?",
-    images: [
-      "/assets/viz1/viz1.4.png",
-      "/assets/viz1/viz1.2.png",
-      "/assets/viz1/viz1.3.png",
-      "/assets/viz1/viz1.1.png",
-    ],
+    images: adensamentoMedia,
     href: "/historias/adensamento",
     location: "São Paulo",
     period: "2024",
@@ -125,8 +152,8 @@ export function getStoriesForHome(): Story[] {
       description:
         "Levar transporte até a periferia, ou deixar mais gente morar no centro? O que é melhor pra cidade?",
       year: "2026",
-      image: "/assets/viz5/habitacao.png",
-      images: ["/assets/viz5/habitacao.png"],
+      image: habitacaoMedia[0],
+      images: [...habitacaoMedia],
       href: "/historias/habitacao",
     },
     {
@@ -136,13 +163,8 @@ export function getStoriesForHome(): Story[] {
       description:
         "Avaliação do impacto das faixas preferenciais para motociclistas nos sinistros de trânsito em São Paulo",
       year: "2026",
-      image: "/assets/viz4/viz4.1.png",
-      images: [
-        "/assets/viz4/viz4.1.png",
-        "/assets/viz4/viz4.2.png",
-        "/assets/viz4/viz4.3.png",
-        "/assets/viz4/viz4.4.png",
-      ],
+      image: faixaAzulMedia[0],
+      images: [...faixaAzulMedia],
       href: "/historias/faixa-azul",
     },
     {
@@ -151,13 +173,8 @@ export function getStoriesForHome(): Story[] {
       description:
         "Estudo mapeia ilhas de calor e poluição na Maré, revelando impactos diretos na saúde dos moradores",
       year: "2025",
-      image: "/assets/viz3/viz3.1.png",
-      images: [
-        "/assets/viz3/viz3.3.png",
-        "/assets/viz3/viz3.1.png",
-        "/assets/viz3/viz3.2.png",
-        "/assets/viz3/viz3.4.png",
-      ],
+      image: ilhasMedia[0],
+      images: [...ilhasMedia],
       href: "/historias/ilhas-de-calor",
     },
     {
@@ -167,12 +184,8 @@ export function getStoriesForHome(): Story[] {
       description:
         "Mapeamento das desigualdades em saúde em São Paulo: identificando áreas de risco para mortalidade materna, doenças cardiovasculares e diabetes",
       year: "2025",
-      image: "/assets/viz2/viz2.1.png",
-      images: [
-        "/assets/viz2/viz2.1.png",
-        "/assets/viz2/viz2.2.png",
-        "/assets/viz2/viz2.3.png",
-      ],
+      image: saudeMedia[0],
+      images: [...saudeMedia],
       href: "/historias/desigualdades-em-saude-sp",
     },
     {
@@ -182,13 +195,8 @@ export function getStoriesForHome(): Story[] {
       description:
         "Como os instrumentos de planejamento urbano buscam equilibrar adensamento, mobilidade e qualidade de vida",
       year: "2025",
-      image: "/assets/viz1/viz1.4.png",
-      images: [
-        "/assets/viz1/viz1.4.png",
-        "/assets/viz1/viz1.3.png",
-        "/assets/viz1/viz1.1.png",
-        "/assets/viz1/viz1.2.png",
-      ],
+      image: adensamentoMedia[0],
+      images: [...adensamentoMedia],
       href: "/historias/adensamento",
     },
   ].filter(

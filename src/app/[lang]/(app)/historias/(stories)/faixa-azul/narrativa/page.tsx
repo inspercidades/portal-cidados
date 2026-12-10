@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: PageProps) {
   return metadataFor(params, {
     ...meta,
     path: "/historias/faixa-azul/narrativa",
-    image: "/assets/viz4/viz4.1.png",
+    image: "/assets/viz4/01-capa.webp",
     type: "article",
   });
 }
@@ -80,7 +80,7 @@ export default async function FaixaAzulPage({ params }: PageProps) {
         title={meta.title}
         description={meta.description}
         path="/historias/faixa-azul/narrativa"
-        image="/assets/viz4/viz4.1.png"
+        image="/assets/viz4/01-capa.webp"
       />
       <StoryCopyProvider copy={faixaAzulCopy[locale]}>
         <PreloadWrapper

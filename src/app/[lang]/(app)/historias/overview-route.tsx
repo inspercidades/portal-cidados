@@ -5,7 +5,7 @@ import { hasLocale } from "@/i18n/config";
 import { chrome } from "@/i18n/messages/chrome";
 import { getStoryMeta, type StorySlug } from "@/i18n/messages/story-meta";
 import { metadataFor } from "@/i18n/metadata";
-import { getStoryListings } from "@/lib/data/stories";
+import { getStoryListings, storySocialImage } from "@/lib/data/stories";
 
 type PageProps = { params: Promise<{ lang: string }> };
 
@@ -21,7 +21,7 @@ export function createStoryOverview(slug: StorySlug) {
     return metadataFor(params, {
       ...meta,
       path: href,
-      image: listing.images[0],
+      image: storySocialImage(listing.images),
     });
   }
 

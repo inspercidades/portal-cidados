@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: PageProps) {
   return metadataFor(params, {
     ...meta,
     path: "/historias/ilhas-de-calor/narrativa",
-    image: "/assets/viz3/viz3.1.png",
+    image: "/assets/viz3/01-capa.webp",
     type: "article",
   });
 }
@@ -102,7 +102,7 @@ export default async function Desigualdades({ params }: PageProps) {
         title={meta.title}
         description={meta.description}
         path="/historias/ilhas-de-calor/narrativa"
-        image="/assets/viz3/viz3.1.png"
+        image="/assets/viz3/01-capa.webp"
       />
       <PreloadWrapper imageSources={imagesToPreload}>
         <div className="bg-white!">

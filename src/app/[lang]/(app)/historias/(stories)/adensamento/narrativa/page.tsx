@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: PageProps) {
   return metadataFor(params, {
     ...meta,
     path: "/historias/adensamento/narrativa",
-    image: "/assets/viz1/viz1.4.png",
+    image: "/assets/viz1/01-capa.webp",
     type: "article",
   });
 }
@@ -96,7 +96,7 @@ export default async function AdensamentoPage({ params }: PageProps) {
         title={meta.title}
         description={meta.description}
         path="/historias/adensamento/narrativa"
-        image="/assets/viz1/viz1.4.png"
+        image="/assets/viz1/01-capa.webp"
       />
       <StoryCopyProvider copy={adensamentoCopy[locale]}>
         <PreloadWrapper imageSources={imagesToPreload}>
