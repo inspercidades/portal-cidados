@@ -22,7 +22,7 @@ const listings: Record<Locale, Record<string, ListingCopy>> = {
     "4": {
       title: "A Faixa Azul tornou o trânsito mais seguro?",
       subtitle:
-        "Avaliação do impacto das faixas dedicadas a motociclistas nos sinistros em São Paulo",
+        "Avaliação do impacto das faixas preferenciais para motociclistas nos sinistros em São Paulo",
       description:
         "Avaliação do impacto das faixas preferenciais para motociclistas nos sinistros de trânsito em São Paulo",
     },
@@ -57,9 +57,9 @@ const listings: Record<Locale, Record<string, ListingCopy>> = {
     "4": {
       title: "Did the Faixa Azul make traffic safer?",
       subtitle:
-        "Assessing the impact of motorcycle lanes on crashes in São Paulo",
+        "Assessing the impact of preferential motorcycle lanes on crashes in São Paulo",
       description:
-        "An assessment of how motorcycle-only lanes affected traffic crashes in São Paulo",
+        "An assessment of how preferential motorcycle lanes affected traffic crashes in São Paulo",
     },
     "3": {
       title: "Heat islands and air quality in Maré",
@@ -94,7 +94,7 @@ const homeListings: Record<Locale, Record<string, ListingCopy>> = {
     },
     "4": {
       title:
-        "A Faixa Azul tornou o trânsito mais seguro? Avaliação do impacto das faixas dedicadas a motociclistas nos sinistros em São Paulo",
+        "A Faixa Azul tornou o trânsito mais seguro? Avaliação do impacto das faixas preferenciais para motociclistas nos sinistros em São Paulo",
       description:
         "Avaliação do impacto das faixas preferenciais para motociclistas nos sinistros de trânsito em São Paulo",
     },
@@ -125,9 +125,9 @@ const homeListings: Record<Locale, Record<string, ListingCopy>> = {
     },
     "4": {
       title:
-        "Did the Faixa Azul make traffic safer? Assessing the impact of motorcycle lanes on crashes in São Paulo",
+        "Did the Faixa Azul make traffic safer? Assessing the impact of preferential motorcycle lanes on crashes in São Paulo",
       description:
-        "An assessment of how motorcycle-only lanes affected traffic crashes in São Paulo",
+        "An assessment of how preferential motorcycle lanes affected traffic crashes in São Paulo",
     },
     "3": {
       title: "A diagnosis of heat islands and air quality in Maré",

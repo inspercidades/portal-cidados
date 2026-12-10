@@ -7,12 +7,12 @@ const pt = {
   },
   intro: {
     title:
-      "A Faixa Azul tornou o trânsito mais seguro? Avaliação do impacto das faixas dedicadas a motociclistas nos sinistros em São Paulo",
+      "A Faixa Azul tornou o trânsito mais seguro? Avaliação do impacto das faixas preferenciais para motociclistas nos sinistros em São Paulo",
     authors:
       "Adriano Borges Costa, Adriano Dutra, Gustavo Theil e Júlio Mugnol",
     shareTitle: "A Faixa Azul tornou o trânsito mais seguro?",
     shareText:
-      "Avaliação do impacto das faixas dedicadas a motociclistas nos sinistros em São Paulo",
+      "Avaliação do impacto das faixas preferenciais para motociclistas nos sinistros em São Paulo",
     shareCopied: "Link copiado para a área de transferência!",
     shareAria: "Compartilhar",
   },
@@ -129,14 +129,14 @@ const pt = {
       "funcionando melhor em corredores com tráfego intenso, poucas interseções e fluxo mais contínuo.",
     speedLead: "O lado negativo é que",
     speedEmphasis:
-      "a faixa dedicada pode incentivar motociclistas a trafegarem em velocidades mais altas, aumentando o risco de sinistros e a gravidade das lesões.",
+      "a faixa preferencial pode incentivar motociclistas a trafegarem em velocidades mais altas, aumentando o risco de sinistros e a gravidade das lesões.",
     speedRest:
       "A sensação de maior segurança pode levar a comportamentos mais arriscados.",
     outsideLead: "Além disso,",
     outsideEmphasis:
       "quando motos circulam fora da faixa, elas ficam mais vulneráveis,",
     outsideRest:
-      "sobretudo em vias com muitas entradas e saídas, já que outros motoristas tendem a presumir que elas estão restritas à faixa dedicada.",
+      "sobretudo em vias com muitas entradas e saídas, já que outros motoristas tendem a presumir que elas estão restritas à faixa preferencial.",
   },
   factors: {
     aria: "Fatores que influenciam sinistros",
@@ -154,7 +154,7 @@ const pt = {
   map: {
     firstLabel: "Primeira faixa azul implantada",
     trialLead:
-      "Esse tipo de sinalização para faixa dedicada a motociclistas ainda não está previsto na regulamentação nacional de trânsito, então a",
+      "Esse tipo de sinalização de faixa preferencial para motociclistas ainda não está previsto na regulamentação nacional de trânsito, então a",
     trialEmphasis:
       "Prefeitura de São Paulo recebeu autorização para implementar a Faixa Azul em caráter experimental",
     firstEmphasis:
@@ -338,12 +338,12 @@ const en = {
   },
   intro: {
     title:
-      "Did the Faixa Azul make traffic safer? Assessing the impact of motorcycle lanes on crashes in São Paulo",
+      "Did the Faixa Azul make traffic safer? Assessing the impact of preferential motorcycle lanes on crashes in São Paulo",
     authors:
       "Adriano Borges Costa, Adriano Dutra, Gustavo Theil, and Júlio Mugnol",
     shareTitle: "Did the Faixa Azul make traffic safer?",
     shareText:
-      "Assessing the impact of motorcycle lanes on crashes in São Paulo",
+      "Assessing the impact of preferential motorcycle lanes on crashes in São Paulo",
     shareCopied: "Link copied to the clipboard!",
     shareAria: "Share",
   },
@@ -446,12 +446,12 @@ const en = {
   media: {
     chartAlt: "Comparative chart of traffic lanes",
     laneEmphasis:
-      "The Faixa Azul marks a preferred lane for motorcyclists, but not an exclusive one, and its use is optional.",
+      "The Faixa Azul marks a preferential lane for motorcyclists, but not an exclusive one, and its use is optional.",
     laneRest:
       "In São Paulo, it is usually placed between the two leftmost lanes. Signs accompany the intervention as well.",
     advantageLead: "The advantage of the Faixa Azul would be that it",
     advantageEmphasis:
-      "helps organize motorcycle flow by creating a preferred space to ride in, reducing conflicts with cars, buses, and trucks.",
+      "helps organize motorcycle flow by creating a preferential space to ride in, reducing conflicts with cars, buses, and trucks.",
     advantageRest:
       "That helps lessen the “crushing effect” on motorcycles between larger vehicles, makes traffic more predictable, and reduces sudden contests for space.",
     cheapLead: "It is also a",
@@ -460,13 +460,13 @@ const en = {
       "and it works better on corridors with heavy traffic, few intersections, and a more continuous flow.",
     speedLead: "The downside is that",
     speedEmphasis:
-      "a dedicated lane can encourage motorcyclists to ride at higher speeds, raising both the risk of crashes and the severity of injuries.",
+      "a preferential lane can encourage motorcyclists to ride at higher speeds, raising both the risk of crashes and the severity of injuries.",
     speedRest: "A feeling of greater safety can lead to riskier behavior.",
     outsideLead: "Also,",
     outsideEmphasis:
       "when motorcycles ride outside the lane, they become more vulnerable,",
     outsideRest:
-      "especially on roads with many entries and exits, because other drivers tend to assume they are confined to the dedicated lane.",
+      "especially on roads with many entries and exits, because other drivers tend to assume they are confined to the preferential lane.",
   },
   factors: {
     aria: "Factors that influence crashes",
@@ -481,7 +481,7 @@ const en = {
   map: {
     firstLabel: "First Faixa Azul installed",
     trialLead:
-      "This kind of marking for a motorcycle lane is not yet covered by national traffic rules, so",
+      "This kind of marking for a preferential motorcycle lane is not yet covered by national traffic rules, so",
     trialEmphasis:
       "São Paulo City Hall received authorization to implement the Faixa Azul on a trial basis",
     firstEmphasis:
@@ -516,7 +516,7 @@ const en = {
     chartLead:
       "From the geographic matching of crash and traffic-death data with information on the roads that received interventions, it was possible to produce the chart below. This view shows, on a timeline, when fatal crashes occurred on each road between January 2021 and April 2025, and when that road received its first Faixa Azul segment.",
     chartEmphasis:
-      "From this view alone, it is not possible to infer a change in traffic deaths when roads receive motorcycle-only lanes.",
+      "From this view alone, it is not possible to infer a change in traffic deaths when roads receive preferential motorcycle lanes.",
   },
   chartTwo: {
     title:
