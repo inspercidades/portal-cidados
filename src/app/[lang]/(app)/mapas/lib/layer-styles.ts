@@ -205,6 +205,27 @@ export const layerStyles: Record<string, LayerStyle> = {
     },
     slot: "",
   },
+  linha6_tracado: {
+    id: "linha6_tracado",
+    type: "line",
+    source: "composite",
+    "source-layer": "linha6_tracado",
+    paint: {
+      "line-width": 4,
+      "line-opacity": 0.95,
+      "line-color": [
+        "match",
+        ["get", "Linha"],
+        "Linha 6-Laranja",
+        "#F16913",
+        "#BDBDBD",
+      ],
+    },
+    layout: {
+      visibility: "none",
+    },
+    slot: "",
+  },
   salarios_zona_od: {
     id: "salarios_zona_od",
     type: "fill",

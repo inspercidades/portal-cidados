@@ -36,6 +36,7 @@ export interface CityLayer {
   hasCustomStyle?: boolean; // Indicates if this layer has a custom style defined in layer-styles.ts
   mapView?: LayerMapView; // optional flyTo config when layer is selected
   catalogItemId?: string; // ID of the corresponding catalog data item, if any
+  theme?: string; // catalog theme; overrides the theme of catalogItemId
 }
 
 export interface CityLayersConfig {
@@ -126,9 +127,9 @@ export const cityLayersConfig: CityLayersConfig = {
       id: "faixa-azul-trechos-spo",
       name: "Faixa Azul",
       summary:
-        "Vias com faixas dedicadas a motociclistas, implantadas de 2022 a 2025.",
+        "Trechos de via com Faixa Azul, faixa preferencial para motociclistas implantada de 2022 a 2025.",
       description:
-        "Trechos com Faixa Azul, faixas dedicadas a motociclistas, implantados de 2022 a 2025. Fonte: Costa, A.; Theil, G.; Mugnol, J. (2025).",
+        "Trechos de via com Faixa Azul, sinalização de faixa preferencial para motociclistas implantada de 2022 a 2025. Fonte: Costa, A.; Theil, G.; Mugnol, J. (2025).",
       tilesetId: "observatorio-nacional.faixa-azul",
       sourceLayer: "faixa-azul-trechos-spo",
       layerType: "line",
@@ -499,15 +500,16 @@ export const cityLayersConfig: CityLayersConfig = {
     },
     {
       id: "bem_estar_linha6",
-      name: "Variação do bem-estar com a Linha 6",
+      name: "Variação do bem-estar com implementação da Linha 6",
       summary:
-        "Quanto sobe o bem-estar de morar em cada zona com a Linha 6, em simulação.",
+        "Quanto aumentaria o bem-estar das pessoas em cada zona com implementação da Linha 6.",
       description:
-        "Variação percentual do bem-estar em relação à situação atual com a operação integral da Linha 6, por zona da Pesquisa Origem-Destino 2023, em simulação de equilíbrio espacial com orçamento de R$ 10,3 bilhões. O bem-estar é o índice de utilidade que o modelo calcula para cada zona de residência, não o bem-estar médio dos moradores atuais. As classes são as mesmas da camada do adensamento central. Zonas cinza ficaram fora da amostra do modelo. Valores simulados, não medidos. Fonte: Carboni, V. (2026).",
+        "Variação percentual do bem-estar em relação à situação atual com a implementação integral da Linha 6-Laranja, por zona OD, em cenário simulado de equilíbrio espacial. Fonte: Carboni, V. (2026).",
       tilesetId: "observatorio-nacional.linha6-adensamento",
       sourceLayer: "bem_estar_linha6",
       layerType: "fill",
       hasCustomStyle: true,
+      theme: "Multidisciplinar e Transversal",
       mapView: {
         center: [-46.73413, -23.67986],
         zoom: 9.6236,
@@ -521,13 +523,14 @@ export const cityLayersConfig: CityLayersConfig = {
       id: "bem_estar_adensamento",
       name: "Variação do bem-estar com o adensamento central",
       summary:
-        "Quanto sobe o bem-estar de morar em cada zona com o adensamento central, em simulação.",
+        "Quanto aumentaria o bem-estar das pessoas com o adensamento populacional em região central.",
       description:
-        "Variação percentual do bem-estar em relação à situação atual com o adensamento de oito zonas centrais, por zona da Pesquisa Origem-Destino 2023, em simulação de equilíbrio espacial com orçamento de R$ 10,3 bilhões. O bem-estar é o índice de utilidade que o modelo calcula para cada zona de residência, não o bem-estar médio dos moradores atuais. As classes são as mesmas da camada da Linha 6. Zonas cinza ficaram fora da amostra do modelo. Valores simulados, não medidos. Fonte: Carboni, V. (2026).",
+        "Variação percentual do bem-estar em relação à situação atual com o adensamento populacional de oito zonas centrais, por zona OD, em cenário simulado de equilíbrio espacial. Fonte: Carboni, V. (2026).",
       tilesetId: "observatorio-nacional.linha6-adensamento",
       sourceLayer: "bem_estar_adensamento",
       layerType: "fill",
       hasCustomStyle: true,
+      theme: "Multidisciplinar e Transversal",
       mapView: {
         center: [-46.73413, -23.67986],
         zoom: 9.6236,
@@ -540,13 +543,14 @@ export const cityLayersConfig: CityLayersConfig = {
     {
       id: "densidade_empregos_zona_od",
       name: "Empregos por hectare (zona OD)",
-      summary: "Empregos por hectare em cada zona, em 2023.",
+      summary: "Empregos por hectare em cada zona OD, em 2023.",
       description:
-        "Empregos por hectare, por zona da Pesquisa Origem-Destino 2023: empregos na zona, expandidos pelo fator de expansão da pesquisa e divididos pela área de solo considerada no modelo, que exclui praças e algumas zonas especiais do zoneamento. Dez classes a partir dos decis. Zonas cinza ficaram fora da amostra do modelo. Fonte: Carboni, V. (2026).",
+        "Número de empregos por hectare (excluindo áreas não edificáveis) em cada zona OD em 2023. Fonte: Carboni, V. (2026).",
       tilesetId: "observatorio-nacional.linha6-adensamento",
       sourceLayer: "densidade_empregos_zona_od",
       layerType: "fill",
       hasCustomStyle: true,
+      theme: "Trabalho e Renda",
       mapView: {
         center: [-46.73413, -23.67986],
         zoom: 9.6236,
@@ -559,13 +563,14 @@ export const cityLayersConfig: CityLayersConfig = {
     {
       id: "densidade_trabalhadores_zona_od",
       name: "Trabalhadores residentes por hectare (zona OD)",
-      summary: "Trabalhadores que moram em cada zona, por hectare, em 2023.",
+      summary: "Trabalhadores que moram em cada zona OD, por hectare, em 2023.",
       description:
-        "Trabalhadores residentes por hectare, por zona da Pesquisa Origem-Destino 2023: trabalhadores que moram na zona, expandidos pelo fator de expansão da pesquisa e divididos pela área de solo considerada no modelo, que exclui praças e algumas zonas especiais do zoneamento. Dez classes a partir dos decis. Zonas cinza ficaram fora da amostra do modelo. Fonte: Carboni, V. (2026).",
+        "Número de trabalhadores residentes por hectare (excluindo áreas não edificáveis) em cada zona OD em 2023. Fonte: Carboni, V. (2026).",
       tilesetId: "observatorio-nacional.linha6-adensamento",
       sourceLayer: "densidade_trabalhadores_zona_od",
       layerType: "fill",
       hasCustomStyle: true,
+      theme: "Trabalho e Renda",
       mapView: {
         center: [-46.73413, -23.67986],
         zoom: 9.6236,
@@ -577,15 +582,16 @@ export const cityLayersConfig: CityLayersConfig = {
     },
     {
       id: "preco_itbi_zona_od",
-      name: "Preço mediano do m² residencial (ITBI)",
+      name: "Preço mediano do m² residencial",
       summary:
-        "Preço mediano do m² nas compras de imóveis residenciais, de 2023 a maio de 2025.",
+        "Preço mediano do m² residencial em cada zona OD, de janeiro de 2023 a maio de 2025.",
       description:
-        "Mediana do preço por m² de área construída nas compras e vendas de imóveis residenciais, por zona da Pesquisa Origem-Destino 2023, de janeiro de 2023 a maio de 2025, em reais de dezembro de 2025, corrigidos pelo IPCA. A área construída é a do IPTU, que nos apartamentos inclui áreas comuns e garagens. Zonas cinza têm menos de 30 transações. Fonte: Prefeitura de São Paulo (ITBI), com tratamento do Insper Cidades.",
+        "Preço mediano do m² de área construída em imóveis residenciais, por zona OD, de janeiro de 2023 a maio de 2025, em reais de dezembro de 2025, corrigidos pelo IPCA. A área construída inclui áreas comuns e garagens. Zonas cinza têm menos de 30 transações. Fonte: Carboni, V. (2026).",
       tilesetId: "observatorio-nacional.linha6-adensamento",
       sourceLayer: "preco_itbi_zona_od",
       layerType: "fill",
       hasCustomStyle: true,
+      theme: "Habitação e Mercado Imobiliário",
       mapView: {
         center: [-46.73413, -23.67986],
         zoom: 9.6236,
@@ -598,14 +604,34 @@ export const cityLayersConfig: CityLayersConfig = {
     {
       id: "salarios_zona_od",
       name: "Índice de salários (zona OD)",
-      summary:
-        "Salário pago em cada zona de trabalho, em relação à média, estimado pelo modelo.",
+      summary: "Salário pago em cada zona de trabalho, em relação à média.",
       description:
-        "Índice de salário pago em cada zona de trabalho, estimado pelo modelo de equilíbrio espacial sobre as zonas da Pesquisa Origem-Destino 2023, na situação atual. Reescalado para média das zonas do modelo = 100. Zonas cinza ficaram fora da amostra do modelo. Valor estimado, não medido. Fonte: Carboni, V. (2026).",
+        "Índice de salário pago em cada zona de trabalho, estimado pelo modelo de equilíbrio espacial sobre as zonas OD. Reescalado para a média das zonas do modelo = 100. Fonte: Carboni, V. (2026).",
       tilesetId: "observatorio-nacional.linha6-adensamento",
       sourceLayer: "salarios_zona_od",
       layerType: "fill",
       hasCustomStyle: true,
+      theme: "Trabalho e Renda",
+      mapView: {
+        center: [-46.73413, -23.67986],
+        zoom: 9.6236,
+        centerMobile: [-46.60054, -23.67075],
+        zoomMobile: 9.093,
+        bearing: 0,
+        pitch: 0,
+      },
+    },
+    {
+      id: "linha6_tracado",
+      name: "Linha 6-Laranja",
+      summary: "Por onde passa a Linha 6-Laranja.",
+      description:
+        "Traçado da Linha 6-Laranja usado no cenário de transporte da simulação de equilíbrio espacial. Fonte: Carboni, V. (2026).",
+      tilesetId: "observatorio-nacional.linha6-adensamento",
+      sourceLayer: "linha6_tracado",
+      layerType: "line",
+      hasCustomStyle: true,
+      theme: "Mobilidade",
       mapView: {
         center: [-46.73413, -23.67986],
         zoom: 9.6236,

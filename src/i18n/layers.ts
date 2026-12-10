@@ -38,9 +38,10 @@ const en: Record<
   },
   "faixa-azul-trechos-spo": {
     name: "Faixa Azul",
-    summary: "Streets with motorcycle lanes, built from 2022 to 2025.",
+    summary:
+      "Street segments with Faixa Azul markings for preferred motorcycle lanes, introduced from 2022 to 2025.",
     description:
-      "Segments with Faixa Azul, lanes reserved for motorcycles, built from 2022 to 2025. Source: Costa, A.; Theil, G.; Mugnol, J. (2025).",
+      "Street segments with Faixa Azul markings, which indicate a preferred lane for motorcyclists, introduced from 2022 to 2025. Source: Costa, A.; Theil, G.; Mugnol, J. (2025).",
   },
   "sinistros-por-distrito-spo": {
     name: "Crashes by district",
@@ -57,15 +58,15 @@ const en: Record<
   },
   "densidade-hab-setor": {
     name: "Housing density (census tract)",
-    summary: "Households per hectare in each census tract, 2022 Census.",
+    summary: "Dwellings per hectare in each census tract, 2022 Census.",
     description:
-      "Households per hectare, by census tract, 2022 Census. Source: Theil, G. (2025).",
+      "Dwellings per hectare, by census tract, 2022 Census. Source: Theil, G. (2025).",
   },
   "densidade-hab-distrito-spo": {
     name: "Housing density (district)",
-    summary: "Households per hectare in each district, 2022 Census.",
+    summary: "Dwellings per hectare in each district, 2022 Census.",
     description:
-      "Households per hectare, by district, 2022 Census. Source: Theil, G. (2025).",
+      "Dwellings per hectare, by district, 2022 Census. Source: Theil, G. (2025).",
   },
   "densidade-pop-setor-spo": {
     name: "Population density (census tract)",
@@ -145,44 +146,49 @@ const en: Record<
       "Relative risk of death from diabetes mellitus among men, by district, in 2019. Above 1, the district has more deaths than expected. Source: Saldiva, P. H. N. et al. (2026).",
   },
   bem_estar_linha6: {
-    name: "Change in welfare with Line 6",
+    name: "Change in welfare with the implementation of Line 6",
     summary:
-      "How much the welfare of living in each zone rises with Line 6, in a simulation.",
+      "How much people's welfare would rise in each zone with the implementation of Line 6.",
     description:
-      "Percentage change in welfare relative to the current situation with Line 6 in full operation, by zone of the 2023 Origin-Destination Survey, in a spatial equilibrium simulation with a budget of R$ 10.3 billion. Welfare is the utility index the model computes for each residential zone, not the average welfare of current residents. The classes match the central densification layer. Grey zones were left out of the model sample. Simulated values, not measured. Source: Carboni, V. (2026).",
+      "Percentage change in welfare relative to the current situation with the full implementation of Line 6-Orange, by OD zone, in a simulated spatial equilibrium scenario. Source: Carboni, V. (2026).",
   },
   bem_estar_adensamento: {
     name: "Change in welfare with central densification",
     summary:
-      "How much the welfare of living in each zone rises with central densification, in a simulation.",
+      "How much people's welfare would rise with population densification in the central area.",
     description:
-      "Percentage change in welfare relative to the current situation with the densification of eight central zones, by zone of the 2023 Origin-Destination Survey, in a spatial equilibrium simulation with a budget of R$ 10.3 billion. Welfare is the utility index the model computes for each residential zone, not the average welfare of current residents. The classes match the Line 6 layer. Grey zones were left out of the model sample. Simulated values, not measured. Source: Carboni, V. (2026).",
+      "Percentage change in welfare relative to the current situation with the population densification of eight central zones, by OD zone, in a simulated spatial equilibrium scenario. Source: Carboni, V. (2026).",
   },
   densidade_empregos_zona_od: {
     name: "Jobs per hectare (OD zone)",
-    summary: "Jobs per hectare in each zone, in 2023.",
+    summary: "Jobs per hectare in each OD zone, in 2023.",
     description:
-      "Jobs per hectare, by zone of the 2023 Origin-Destination Survey: jobs in the zone, expanded by the survey weights and divided by the land area used in the model, which excludes squares and some special zoning areas. Ten classes based on deciles. Grey zones were left out of the model sample. Source: Carboni, V. (2026).",
+      "Number of jobs per hectare (excluding non-buildable areas) in each OD zone in 2023. Source: Carboni, V. (2026).",
   },
   densidade_trabalhadores_zona_od: {
     name: "Resident workers per hectare (OD zone)",
-    summary: "Workers living in each zone, per hectare, in 2023.",
+    summary: "Workers living in each OD zone, per hectare, in 2023.",
     description:
-      "Resident workers per hectare, by zone of the 2023 Origin-Destination Survey: workers who live in the zone, expanded by the survey weights and divided by the land area used in the model, which excludes squares and some special zoning areas. Ten classes based on deciles. Grey zones were left out of the model sample. Source: Carboni, V. (2026).",
+      "Number of resident workers per hectare (excluding non-buildable areas) in each OD zone in 2023. Source: Carboni, V. (2026).",
   },
   preco_itbi_zona_od: {
-    name: "Median residential price per m² (ITBI)",
+    name: "Median residential price per m²",
     summary:
-      "Median price per m² in residential property purchases, from 2023 to May 2025.",
+      "Median residential price per m² in each OD zone, from January 2023 to May 2025.",
     description:
-      "Median price per m² of built area in residential property sales, by zone of the 2023 Origin-Destination Survey, from January 2023 to May 2025, in December 2025 reais, adjusted by the IPCA. Built area comes from the IPTU property register and, for apartments, includes common areas and parking. Grey zones have fewer than 30 transactions. Source: São Paulo City Hall (ITBI), processed by Insper Cidades.",
+      "Median price per m² of built area of residential properties, by OD zone, from January 2023 to May 2025, in December 2025 reais, adjusted by the IPCA. Built area includes common areas and parking. Grey zones have fewer than 30 transactions. Source: Carboni, V. (2026).",
+  },
+  linha6_tracado: {
+    name: "Line 6-Orange",
+    summary: "Where Line 6-Orange runs.",
+    description:
+      "Route of Line 6-Orange used in the transport scenario of the spatial equilibrium simulation. Source: Carboni, V. (2026).",
   },
   salarios_zona_od: {
     name: "Wage index (OD zone)",
-    summary:
-      "Wage paid in each work zone relative to the average, estimated by the model.",
+    summary: "Wage paid in each work zone, relative to the average.",
     description:
-      "Index of the wage paid in each work zone, estimated by the spatial equilibrium model over the zones of the 2023 Origin-Destination Survey, in the current situation. Rescaled so the model zones average 100. Grey zones were left out of the model sample. Estimated value, not measured. Source: Carboni, V. (2026).",
+      "Index of the wage paid in each work zone, estimated by the spatial equilibrium model over the OD zones. Rescaled so the model zones average 100. Source: Carboni, V. (2026).",
   },
   diabetes_fem: {
     name: "Diabetes mellitus (women)",
