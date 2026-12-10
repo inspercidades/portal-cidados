@@ -1,22 +1,31 @@
 "use client";
 
-import StoryFooter from "@/app/[lang]/(app)/historias/components/StoryFooter";
+import StoryFooter, {
+  toGeoreferencedEntries,
+} from "@/app/[lang]/(app)/historias/components/StoryFooter";
 import type { HabitacaoCopy } from "@/i18n/messages/stories/habitacao";
 import { useStoryCopy } from "@/i18n/story-copy";
+import { useLocale } from "@/i18n/use-locale";
 
-const lorem = [
+const georeferencedLayers = [
+  { city: "São Paulo", id: "bem_estar_linha6" },
+  { city: "São Paulo", id: "bem_estar_adensamento" },
+  { city: "São Paulo", id: "densidade_empregos_zona_od" },
+  { city: "São Paulo", id: "densidade_trabalhadores_zona_od" },
+  { city: "São Paulo", id: "preco_itbi_zona_od" },
+  { city: "São Paulo", id: "salarios_zona_od" },
+];
+
+const scripts = [
   {
-    title: "Lorem ipsum dolor sit amet",
-    href: "https://github.com/lorem-ipsum/lorem-ipsum",
-  },
-  {
-    title: "Consectetur adipiscing elit",
-    href: "https://github.com/lorem-ipsum/consectetur",
+    title: "transporte_versus_adensamento",
+    href: "https://github.com/inspercidades/transporte_versus_adensamento",
   },
 ];
 
 export default function Footer() {
   const copy = useStoryCopy<HabitacaoCopy>();
+  const locale = useLocale();
   const footer = copy.footer;
 
   return (
@@ -64,9 +73,8 @@ export default function Footer() {
           ],
         },
       ]}
-      databases={lorem}
-      georeferenced={lorem}
-      scripts={lorem}
+      georeferenced={toGeoreferencedEntries(locale, georeferencedLayers)}
+      scripts={scripts}
     />
   );
 }

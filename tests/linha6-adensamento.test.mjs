@@ -20,14 +20,17 @@ const { layerStyles } = await loadTypescript(
   "../src/app/[lang]/(app)/mapas/lib/layer-styles.ts",
 );
 
+const linha6Ids = [
+  "bem_estar_linha6",
+  "bem_estar_adensamento",
+  "densidade_empregos_zona_od",
+  "densidade_trabalhadores_zona_od",
+  "preco_itbi_zona_od",
+  "salarios_zona_od",
+];
+
 test("Linha 6 layers have matching Mapbox sources and paint", () => {
-  const ids = [
-    "linha6_ou_adensamento",
-    "amenidades_zona_od",
-    "acessibilidade_empregos",
-    "postos_trabalho_zona",
-  ];
-  for (const id of ids) {
+  for (const id of linha6Ids) {
     const layer = cityLayersConfig["São Paulo"].find((item) => item.id === id);
     assert.equal(layer?.tilesetId, "observatorio-nacional.linha6-adensamento");
     assert.equal(layer?.sourceLayer, id);
@@ -35,5 +38,22 @@ test("Linha 6 layers have matching Mapbox sources and paint", () => {
     assert.equal(layer?.catalogItemId, undefined);
     assert.equal(layerStyles[id]?.["source-layer"], id);
     assert.ok(layerStyles[id]?.paint["fill-color"]);
+  }
+});
+
+test("only the six final layers read the Linha 6 tileset", () => {
+  const ids = cityLayersConfig["São Paulo"]
+    .filter(
+      (item) => item.tilesetId === "observatorio-nacional.linha6-adensamento",
+    )
+    .map((item) => item.id);
+  assert.deepEqual(ids, linha6Ids);
+  for (const old of [
+    "linha6_ou_adensamento",
+    "amenidades_zona_od",
+    "acessibilidade_empregos",
+    "postos_trabalho_zona",
+  ]) {
+    assert.equal(layerStyles[old], undefined);
   }
 });
