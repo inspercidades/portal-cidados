@@ -342,7 +342,7 @@ export const cityLayersConfig: CityLayersConfig = {
       sourceLayer: "geoses-spo",
       layerType: "fill",
       hasCustomStyle: true,
-      catalogItemId: "16",
+      theme: "Multidisciplinar e Transversal",
       mapView: {
         center: [-46.73413, -23.67986],
         zoom: 9.6236,

@@ -15,6 +15,7 @@ Geoportal.
 - [Busca com debounce e filtros](#busca-com-debounce-e-filtros)
 - [Deep-link e integração com o Geoportal](#deep-link-e-integração-com-o-geoportal)
 - [Como adicionar um dataset ao catálogo](#como-adicionar-um-dataset-ao-catálogo)
+- [Conjuntos que ficam fora do catálogo](#conjuntos-que-ficam-fora-do-catálogo)
 - [Documentação de API relacionada](#documentação-de-api-relacionada)
 
 ---
@@ -59,6 +60,13 @@ interface DataCatalogItem {
   tags: string[];        // exibição
 }
 ```
+
+`accessMethod` guarda o valor da planilha. A página mostra os rótulos de
+`chrome[locale].catalog`: "Disponível para download" e "Acesso via sala
+segura" (em inglês, "Available for download" e "Access via secure room").
+Para mudar o texto exibido, edite
+[`src/i18n/messages/chrome.ts`](../../src/i18n/messages/chrome.ts) e mantenha
+o valor da planilha, que os filtros e o gerador usam.
 
 ## A API `/api/catalog`
 
@@ -112,14 +120,40 @@ Mapeamento completo e diagramas em
 
 ## Como adicionar um dataset ao catálogo
 
-1. Adicione um objeto `DataCatalogItem` em
-   [`src/lib/data/catalog.ts`](../../src/lib/data/catalog.ts) com um `id` único.
-2. Preencha `theme`, `region`, `accessMethod` usando valores consistentes com as
-   opções de filtro existentes (senão o item não aparecerá nos filtros).
-3. Adicione `keywords` relevantes (alimentam a busca).
-4. Se o dataset tiver camada no mapa, use o mesmo `id` como `catalogItemId` na
-   camada em `geoportal/lib/city-layers.ts` para habilitar os links bidirecionais.
-5. Teste busca, filtros, o modal (`?item=ID`) e os links para o geoportal.
+O `catalog.ts` é gerado. A fonte é a aba "Catálogo de dados" da planilha do
+portal, lida por `portal/catalogo/R/create_json.R` no repositório
+[`inspercidades/cidados-data`](https://github.com/inspercidades/cidados-data).
+
+1. Preencha a linha da base na planilha: coleção, tema, região, acesso,
+   palavras-chave, link do Dataverse e, se houver, o link do GitHub e a
+   `camada_mapa`.
+2. Rode `create_json.R` e copie o `portal/catalogo/data/catalog.ts` gerado
+   para [`src/lib/data/catalog.ts`](../../src/lib/data/catalog.ts).
+3. Para títulos e descrições em inglês, acrescente o par em `phrases`, em
+   [`src/i18n/catalog.ts`](../../src/i18n/catalog.ts).
+4. Se a base tiver camada no mapa, use o `id` da coleção como `catalogItemId`
+   na camada, em
+   [`src/app/[lang]/(app)/mapas/lib/city-layers.ts`](../../src/app/[lang]/(app)/mapas/lib/city-layers.ts).
+   Uma camada sem item no catálogo pode declarar `theme` para entrar no grupo
+   certo da barra lateral.
+5. Para listar a coleção no rodapé de uma história, inclua o `id` em
+   `datasetIds`, em
+   [`src/i18n/messages/story-overview.ts`](../../src/i18n/messages/story-overview.ts).
+6. Rode `npm test`. Os testes conferem que histórias e camadas só apontam para
+   itens que existem no catálogo.
+
+Correções feitas à mão no `catalog.ts` somem na próxima geração. Corrija
+também a planilha.
+
+## Conjuntos que ficam fora do catálogo
+
+O gerador descarta as linhas com acesso "Arquivado" e as que ainda têm o DOI
+provisório `FK2/PENDENTE`. Por isso a coleção da Linha 6 (história da
+habitação) só entra no catálogo depois da publicação no Dataverse.
+
+O Índice GeoSES (antigo item 16) saiu do catálogo porque a base foi retirada
+do Dataverse (`7IXFPX`, _deaccessioned_). A camada `geoses-spo` continua no
+mapa, sem `catalogItemId`, com `theme` próprio.
 
 ## Documentação de API relacionada
 

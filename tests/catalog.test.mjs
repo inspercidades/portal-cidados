@@ -67,7 +67,6 @@ test("catalog collections keep the GeoPortal links and filter values", () => {
     9: "mortalidade",
     14: "Sinistros",
     15: "Faixa Azul",
-    16: "GeoSES",
   })) {
     assert.ok(
       byId.get(id)?.title.includes(title),

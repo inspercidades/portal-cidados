@@ -308,7 +308,7 @@ export const catalogData: DataCatalogItem[] = [
   },
   {
     id: "7",
-    title: "Loft [2019-2026]",
+    title: "Contratos e anúncios imobiliários Loft [2019-2026]",
     description:
       "Dados detalhados sobre anúncios e contratos imobiliários, incluindo características dos imóveis e dos condomínios, nas cidades com atuação da Loft.",
     theme: "Habitação e Mercado Imobiliário",
@@ -330,7 +330,7 @@ export const catalogData: DataCatalogItem[] = [
     githubLinks: [],
     dataset_info: [
       {
-        dataset_title: "Loft [2019-2026]",
+        dataset_title: "Contratos e anúncios imobiliários Loft [2019-2026]",
         dataset_description:
           "Dados detalhados sobre anúncios e contratos imobiliários, incluindo características dos imóveis e dos condomínios, nas cidades com atuação da Loft.",
         dataset_link:
@@ -513,7 +513,7 @@ export const catalogData: DataCatalogItem[] = [
   },
   {
     id: "12",
-    title: "QuintoAndar [2011-2025]",
+    title: "Contratos e anúncios imobiliários QuintoAndar [2011-2025]",
     description:
       "Dados detalhados sobre anúncios e contratos imobiliários, incluindo características dos imóveis e dos condomínios, nas cidades com atuação do QuintoAndar.",
     theme: "Habitação e Mercado Imobiliário",
@@ -535,7 +535,8 @@ export const catalogData: DataCatalogItem[] = [
     githubLinks: [],
     dataset_info: [
       {
-        dataset_title: "QuintoAndar [2011-2025]",
+        dataset_title:
+          "Contratos e anúncios imobiliários QuintoAndar [2011-2025]",
         dataset_description:
           "Dados detalhados sobre anúncios e contratos imobiliários, incluindo características dos imóveis e dos condomínios, nas cidades com atuação do QuintoAndar.",
         dataset_link:
@@ -679,49 +680,6 @@ export const catalogData: DataCatalogItem[] = [
         formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
         is_spatial: true,
         github_link: "https://github.com/inspercidades/faixa-azul",
-      },
-    ],
-  },
-  {
-    id: "16",
-    title: "Índice GeoSES [2010]",
-    description:
-      "Índice socioeconômico espacial GeoSES calculado por área de ponderação no município de São Paulo. O índice pondera dimensões de educação, mobilidade, pobreza, privação material, riqueza, renda e segregação, usando dados da Amostra do Censo Demográfico de 2010.",
-    theme: "Multidisciplinar e Transversal",
-    region: "São Paulo",
-    accessMethod: "Disponível para download",
-    keywords: [
-      "Índice socioeconômico",
-      "Desigualdade urbana",
-      "Estrutura socioeconômica urbana",
-      "Vulnerabilidade social",
-    ],
-    createdAt: "2025-07-23",
-    tags: [
-      "Multidisciplinar e Transversal",
-      "São Paulo",
-      "Disponível para download",
-    ],
-    sources: ["Barrozo et al. (USP)"],
-    periodStart: 2010,
-    periodEnd: 2010,
-    formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
-    isSpatial: true,
-    mapLayerId: "geoses-spo",
-    githubLinks: [],
-    dataset_info: [
-      {
-        dataset_title: "Índice GeoSES [2010]",
-        dataset_description:
-          "Índice socioeconômico espacial GeoSES calculado por área de ponderação no município de São Paulo. O índice pondera dimensões de educação, mobilidade, pobreza, privação material, riqueza, renda e segregação, usando dados da Amostra do Censo Demográfico de 2010.",
-        dataset_link:
-          "https://dataverse.datascience.insper.edu.br/dataset.xhtml?persistentId=doi:10.60873/FK2/7IXFPX",
-        source: "Barrozo et al. (USP)",
-        period_start: 2010,
-        period_end: 2010,
-        formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
-        is_spatial: true,
-        github_link: null,
       },
     ],
   },

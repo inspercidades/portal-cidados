@@ -1,6 +1,6 @@
 import "server-only";
 
-import { localizeCatalog } from "@/i18n/catalog";
+import { localizeTheme } from "@/i18n/catalog";
 import type { Locale } from "@/i18n/config";
 import { localizeCityLayers } from "@/i18n/layers";
 import type { StorySlug } from "@/i18n/messages/story-meta";
@@ -19,9 +19,6 @@ import type { GeoportalLayersConfig } from "./types";
  */
 export function getGeoportalLayers(locale: Locale): GeoportalLayersConfig {
   const themeById = new Map(catalogData.map((item) => [item.id, item.theme]));
-  const themeLabelById = new Map(
-    localizeCatalog(locale).map((item) => [item.id, item.theme]),
-  );
 
   // A primeira história publicada que usa o dado, na ordem do índice.
   const storyByDataset = new Map<string, string>();
@@ -47,8 +44,7 @@ export function getGeoportalLayers(locale: Locale): GeoportalLayersConfig {
         return {
           ...layer,
           theme,
-          themeLabel:
-            (catalogId ? themeLabelById.get(catalogId) : undefined) ?? theme,
+          themeLabel: theme ? localizeTheme(locale, theme) : undefined,
           storyHref: catalogId ? storyByDataset.get(catalogId) : undefined,
         };
       }),
