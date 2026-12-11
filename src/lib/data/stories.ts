@@ -62,8 +62,8 @@ const saudeMedia = [
 
 const adensamentoMedia = [
   "/assets/viz1/01-capa.webp",
-  "/assets/viz1/02.webp",
   "/assets/viz1/03.webp",
+  "/assets/viz1/02.webp",
   "/assets/viz1/04.webp",
 ] as const;
 
