@@ -113,15 +113,33 @@ test("catalog data includes publication dates and source metadata", () => {
   }
 });
 
-test("catalog items with public repos expose github URLs", () => {
+test("catalog collections link to their public code repositories", () => {
   const expected = {
-    2: "https://github.com/inspercidades/ic-densidade",
-    10: "https://github.com/inspercidades/data-pemob",
-    15: "https://github.com/inspercidades/faixa-azul",
-    16: "https://github.com/inspercidades/geoses",
+    2: ["https://github.com/inspercidades/ic-densidade"],
+    10: ["https://github.com/inspercidades/data-pemob"],
+    14: ["https://github.com/inspercidades/faixa-azul"],
+    15: ["https://github.com/inspercidades/faixa-azul"],
+    16: ["https://github.com/inspercidades/geoses"],
   };
-  for (const [id, url] of Object.entries(expected)) {
-    const item = catalogData.find((entry) => entry.id === id);
-    assert.equal(item?.github, url, `catalog id ${id} github`);
+  for (const item of catalogData) {
+    assert.deepEqual(
+      item.githubLinks,
+      expected[item.id] ?? [],
+      `catalog id ${item.id} githubLinks`,
+    );
+    assert.equal("github" in item, false, `catalog id ${item.id} github`);
+  }
+});
+
+test("collection repositories gather the links of their datasets", () => {
+  const repo = /^https:\/\/github\.com\/[^/\s]+\/[^/\s]+$/;
+  for (const item of catalogData) {
+    const datasetLinks = item.dataset_info
+      .map((dataset) => dataset.github_link)
+      .filter((link) => link !== null);
+    for (const link of datasetLinks) {
+      assert.match(link, repo, `catalog id ${item.id} github_link`);
+    }
+    assert.deepEqual(item.githubLinks, [...new Set(datasetLinks)]);
   }
 });

@@ -200,22 +200,8 @@ const pt = {
     ],
   },
   footer: {
-    description:
-      "Acessibilidade urbana em São Paulo: transporte e uso do solo em um modelo de equilíbrio espacial",
-    documentType: "Dissertação de Mestrado",
-    institution: "Centro de Estudos das Cidades – Laboratório Arq.Futuro",
-    program: "Iniciativa de Mobilidade e Habitação",
     centerAlt: "Centro de Estudos das Cidades",
     portalAlt: "Portal Cidados",
-    studyTeam: "Equipe do estudo",
-    author: "Autor",
-    advisor: "Orientação",
-    vizTeam: "Equipe do dataviz",
-    coordinator: "Coordenador executivo",
-    writer: "Roteirista",
-    dataTreatment: "Tratamento de dados",
-    designer: "Designer",
-    development: "Desenvolvimento",
   },
 } as const;
 
@@ -425,22 +411,8 @@ const en = {
     ],
   },
   footer: {
-    description:
-      "Urban accessibility in São Paulo: transit and land use in a spatial equilibrium model",
-    documentType: "Master's dissertation",
-    institution: "Centro de Estudos das Cidades – Laboratório Arq.Futuro",
-    program: "Mobility and Housing Initiative",
     centerAlt: "Centro de Estudos das Cidades",
     portalAlt: "Portal Cidados",
-    studyTeam: "Study team",
-    author: "Author",
-    advisor: "Advisor",
-    vizTeam: "Dataviz team",
-    coordinator: "Executive coordinator",
-    writer: "Writer",
-    dataTreatment: "Data processing",
-    designer: "Designer",
-    development: "Development",
   },
 } satisfies Widen<typeof pt>;
 

@@ -1,13 +1,14 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { getLayersForCatalogItem } from "@/app/[lang]/(app)/mapas/lib/city-layers";
 import { Header } from "@/components/Header";
 import { RisingText, titleStepMs } from "@/components/rising-text";
-import { StoryGallery } from "@/components/story-overview/story-gallery";
-import { localizeCatalog } from "@/i18n/catalog";
+import { GalleryNav } from "@/components/story-overview/gallery-nav";
+import {
+  STORY_GALLERY_ID,
+  StoryGallery,
+} from "@/components/story-overview/story-gallery";
 import type { Locale } from "@/i18n/config";
-import { localizeCityLayers } from "@/i18n/layers";
 import { chrome } from "@/i18n/messages/chrome";
 import { listingCopy } from "@/i18n/messages/listings";
 import type { StorySlug } from "@/i18n/messages/story-meta";
@@ -21,6 +22,7 @@ import {
   type StoryListing,
   storySlug,
 } from "@/lib/data/stories";
+import { getStoryResources } from "@/lib/data/story-resources";
 
 const TEXT_DELAY_MS = 420;
 const TEXT_STEP_MS = 90;
@@ -40,11 +42,7 @@ export function StoryOverview({
   const title = listingCopy(locale, listing.id).title;
   const [lead, ...restOfTeam] = detail.studyTeam;
 
-  const datasets = detail.datasetIds.flatMap((id) => {
-    const item = localizeCatalog(locale).find((entry) => entry.id === id);
-    return item ? [item.title] : [];
-  });
-  const mapLayers = storyMapLayers(detail.datasetIds, locale);
+  const resources = getStoryResources(locale, slug);
 
   const meta = [
     lead ? { label: lead.role, value: lead.names, perLine: true } : null,
@@ -81,7 +79,7 @@ export function StoryOverview({
           </div>
 
           <div
-            className="fade-up mt-3 min-[861px]:col-span-2 min-[861px]:row-start-2"
+            className="fade-up mt-3 flex items-center justify-between gap-4 min-[861px]:col-span-2 min-[861px]:row-start-2"
             style={nextDelay()}
           >
             <Link
@@ -97,6 +95,7 @@ export function StoryOverview({
                 aria-hidden="true"
               />
             </Link>
+            <GalleryNav targetId={STORY_GALLERY_ID} />
           </div>
 
           <div className="mt-8 min-w-0 min-[861px]:col-span-2 min-[861px]:row-start-3">
@@ -105,11 +104,14 @@ export function StoryOverview({
 
           {meta.length ? (
             <dl
-              className="fade-up mt-8 flex h-fit flex-col gap-y-1.5 text-[13px] leading-[1.6] min-[861px]:col-start-2 min-[861px]:row-start-1 min-[861px]:mt-0 min-[861px]:items-end min-[861px]:pt-3"
+              className="fade-up mt-8 flex h-fit flex-col gap-y-3 text-[13px] leading-[1.6] min-[861px]:col-start-2 min-[861px]:row-start-1 min-[861px]:mt-0 min-[861px]:items-end min-[861px]:gap-y-1.5 min-[861px]:pt-3"
               style={nextDelay()}
             >
               {meta.map(({ label, value, perLine }) => (
-                <div key={label} className="flex gap-2">
+                <div
+                  key={label}
+                  className="flex flex-col min-[861px]:flex-row min-[861px]:gap-2"
+                >
                   <dt className="shrink-0 text-foreground/45">{label}</dt>
                   <dd className="flex flex-col min-[861px]:items-end">
                     {(perLine ? value.split(/,\s*/) : [value]).map((part) => (
@@ -133,7 +135,7 @@ export function StoryOverview({
                   ))}
                 </ul>
                 {detail.study.url ? (
-                  <div className="mt-3">
+                  <div className="mt-3 hidden min-[861px]:block">
                     <ItemLink href={detail.study.url} bold>
                       {copy.openStudy}
                     </ItemLink>
@@ -143,13 +145,13 @@ export function StoryOverview({
             </Section>
           ) : null}
 
-          {mapLayers.length ? (
+          {resources.layers.length ? (
             <Section label={copy.maps} style={nextDelay()}>
               <ul className="space-y-1.5 text-sm leading-snug">
-                {mapLayers.map((layer) => (
+                {resources.layers.map((layer) => (
                   <li key={layer.id}>
                     <ItemLink href={localeHref(locale, layer.href)}>
-                      {layer.name}
+                      {layer.title}
                     </ItemLink>
                   </li>
                 ))}
@@ -157,14 +159,31 @@ export function StoryOverview({
             </Section>
           ) : null}
 
-          {datasets.length ? (
-            <Section label={copy.data} style={nextDelay()}>
-              <ul className="space-y-1.5 text-sm leading-snug">
-                {datasets.map((name) => (
-                  <li key={name}>{name}</li>
-                ))}
-              </ul>
-            </Section>
+          {resources.datasets.length || resources.scripts.length ? (
+            <div className="flex flex-col gap-8">
+              {resources.datasets.length ? (
+                <Section label={copy.data} style={nextDelay()}>
+                  <ul className="space-y-1.5 text-sm leading-snug">
+                    {resources.datasets.map((dataset) => (
+                      <li key={dataset.href}>
+                        <ItemLink href={dataset.href}>{dataset.title}</ItemLink>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              ) : null}
+              {resources.scripts.length ? (
+                <Section label={labels.storyFooter.scripts} style={nextDelay()}>
+                  <ul className="space-y-1.5 text-sm leading-snug">
+                    {resources.scripts.map((script) => (
+                      <li key={script.href}>
+                        <ItemLink href={script.href}>{script.title}</ItemLink>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              ) : null}
+            </div>
           ) : null}
 
           {detail.datavizTeam.length || restOfTeam.length ? (
@@ -183,51 +202,32 @@ export function StoryOverview({
             </Section>
           ) : null}
         </div>
+
+        {detail.study?.url ? (
+          <StudyButton href={detail.study.url}>{copy.openStudy}</StudyButton>
+        ) : null}
       </div>
     </div>
   );
 }
 
-function storyMapLayers(datasetIds: readonly string[], locale: Locale) {
-  const named = localizeCityLayers(locale);
-  const seen = new Set<string>();
-  const layers: { id: string; name: string; href: string }[] = [];
-
-  for (const datasetId of datasetIds) {
-    for (const { city, layerIds } of getLayersForCatalogItem(datasetId)) {
-      const names = new Map(
-        (named[city] ?? []).map((layer) => [layer.id, layer.name]),
-      );
-      for (const id of layerIds) {
-        if (seen.has(id)) continue;
-        seen.add(id);
-        layers.push({
-          id,
-          name: names.get(id) ?? id,
-          href: `/mapas?city=${encodeURIComponent(city)}&layers=${encodeURIComponent(id)}`,
-        });
-      }
-    }
-  }
-
-  return layers;
-}
-
 function CreditList({ credits }: { credits: StoryCredit[] }) {
   if (!credits.length) return null;
   return (
-    <dl className="flex flex-col gap-y-1.5 text-left text-sm leading-snug text-foreground">
+    <dl className="flex flex-col gap-y-3 text-left text-sm leading-snug text-foreground min-[861px]:gap-y-1.5">
       {credits.map(({ role, names }) => (
         <div key={role}>
           <dt
-            className={`inline text-foreground/45 ${
+            className={`block text-foreground/45 min-[861px]:inline ${
               role.length <= ROLE_NOWRAP_MAX ? "whitespace-nowrap" : ""
             }`}
           >
             {role}
-            <span aria-hidden="true"> · </span>
+            <span aria-hidden="true" className="hidden min-[861px]:inline">
+              {" · "}
+            </span>
           </dt>
-          <dd className="inline">{names}</dd>
+          <dd className="block min-[861px]:inline">{names}</dd>
         </div>
       ))}
     </dl>
@@ -244,10 +244,47 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="fade-up" style={style}>
+    <section
+      className="fade-up max-[860px]:border-t max-[860px]:border-foreground/10 max-[860px]:pt-8"
+      style={style}
+    >
       <h2 className="text-[13px] text-foreground/45">{label}</h2>
       <div className="mt-1.5">{children}</div>
     </section>
+  );
+}
+
+function StudyButton({ href, children }: { href: string; children: string }) {
+  const className =
+    "mt-10 flex w-full items-center justify-center gap-1 border border-foreground px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-foreground hover:text-background min-[861px]:hidden";
+  const content = (
+    <>
+      {children}
+      <ArrowUpRight
+        className="size-3.5"
+        strokeWidth={2.25}
+        aria-hidden="true"
+      />
+    </>
+  );
+
+  if (href.startsWith("http")) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={href} className={className}>
+      {content}
+    </Link>
   );
 }
 

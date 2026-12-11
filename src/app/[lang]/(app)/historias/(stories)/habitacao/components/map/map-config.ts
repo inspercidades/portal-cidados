@@ -129,8 +129,25 @@ export const LINHA6_STATIONS = linha6.estacoes.map(
  */
 export const LINHA6 = createRoute(LINHA6_ROUTE, 1);
 
-export const TRAIN_ALTITUDE = 540;
+/**
+ * Just above the flat zone slab. Higher than this and the pitched camera
+ * draws the train beside the line instead of on it.
+ */
+export const TRAIN_ALTITUDE = 80;
 export const TRAIN_LENGTH_M = 3600;
+/** Visual scale of the GLB. The lighting ramp still uses TRAIN_LENGTH_M. */
+export const TRAIN_MODEL_SCALE = 0.5;
+
+/**
+ * Scroll progress → position of the train centre. Kept 550 m inside both
+ * terminals: the model is 1.8 km long, and the line turns north after only
+ * ~700 m, so centring it on the first station leaves the cars off the tracks.
+ */
+export function trainCenterProgress(progress: number): number {
+  const margin = 0.55 / LINHA6.lengthKm;
+  const clamped = Math.min(1, Math.max(0, progress));
+  return margin + (1 - 2 * margin) * clamped;
+}
 export const LINHA6_CORRIDOR_KM = 4.5;
 /**
  * Lighting ramp, in route progress. A zone starts lighting when the nose

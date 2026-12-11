@@ -213,7 +213,7 @@ export const cityLayersConfig: CityLayersConfig = {
       summary: "Domicílios por hectare em cada distrito, no Censo 2022.",
       description:
         "Domicílios por hectare, por distrito, no Censo 2022. Fonte: Theil, G. (2025).",
-      tilesetId: "observatorio-nacional.densidade-hab-distrito",
+      tilesetId: "observatorio-nacional.mapas_sp_distritos",
       sourceLayer: "densidade-hab-distrito-spo",
       layerType: "fill",
       hasCustomStyle: true,
@@ -254,7 +254,7 @@ export const cityLayersConfig: CityLayersConfig = {
       summary: "Habitantes por hectare em cada distrito, no Censo 2022.",
       description:
         "Habitantes por hectare, por distrito, no Censo 2022. Fonte: Theil, G. (2025).",
-      tilesetId: "observatorio-nacional.densidade-pop-distrito",
+      tilesetId: "observatorio-nacional.mapas_sp_distritos",
       sourceLayer: "densidade-pop-distrito-spo",
       layerType: "fill",
       hasCustomStyle: true,
@@ -296,7 +296,7 @@ export const cityLayersConfig: CityLayersConfig = {
         "Número médio de pavimentos das construções em cada distrito, em 2024.",
       description:
         "Índice de verticalização, por distrito, em 2024: área construída dividida pela área ocupada pelas construções no terreno, segundo o IPTU. Equivale ao número médio de pavimentos. Fonte: Theil, G. (2025).",
-      tilesetId: "observatorio-nacional.verticalizacao-distrito",
+      tilesetId: "observatorio-nacional.mapas_sp_distritos",
       sourceLayer: "verticalizacao-distrito-spo",
       layerType: "fill",
       hasCustomStyle: true,

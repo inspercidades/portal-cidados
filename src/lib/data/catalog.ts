@@ -7,6 +7,7 @@ export interface DatasetInfo {
   period_end: number | null;
   formats: string[];
   is_spatial: boolean | null;
+  github_link: string | null;
 }
 
 export interface DataCatalogItem {
@@ -24,9 +25,9 @@ export interface DataCatalogItem {
   periodEnd: number | null;
   formats: string[];
   isSpatial: boolean | null;
+  mapLayerId: string | null;
+  githubLinks: string[];
   dataset_info: DatasetInfo[];
-  /** Repositório público do tratamento/código, quando existir. */
-  github?: string;
 }
 
 export const catalogData: DataCatalogItem[] = [
@@ -56,6 +57,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2021,
     formats: ["Parquet", "XLSX", "GeoJSON", "GeoPackage"],
     isSpatial: true,
+    mapLayerId: null,
+    githubLinks: [],
     dataset_info: [
       {
         dataset_title:
@@ -69,12 +72,12 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2021,
         formats: ["Parquet", "XLSX", "GeoJSON", "GeoPackage"],
         is_spatial: true,
+        github_link: null,
       },
     ],
   },
   {
     id: "2",
-    github: "https://github.com/inspercidades/ic-densidade",
     title: "Densidade populacional e verticalização [2022, 2024]",
     description:
       'Dados de densidade populacional, densidade habitacional e verticalização em São Paulo, a partir do Censo (2022) e do IPTU (2024).\nConjunto de dados preparado para o estudo "Para o bem ou para o mal: análise da capacidade que o governo tem de controlar a densidade habitacional" (Theil, Gustavo).',
@@ -108,6 +111,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2024,
     formats: ["Parquet", "XLSX", "GeoJSON", "GeoPackage"],
     isSpatial: true,
+    mapLayerId: "densidade-pop-distrito-spo",
+    githubLinks: ["https://github.com/inspercidades/ic-densidade"],
     dataset_info: [
       {
         dataset_title: "IPTU e verticalização, São Paulo [2024]",
@@ -120,6 +125,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2024,
         formats: ["Parquet", "XLSX", "GeoJSON", "GeoPackage"],
         is_spatial: true,
+        github_link: "https://github.com/inspercidades/ic-densidade",
       },
       {
         dataset_title:
@@ -133,6 +139,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2022,
         formats: ["Parquet", "XLSX", "GeoJSON", "GeoPackage"],
         is_spatial: true,
+        github_link: "https://github.com/inspercidades/ic-densidade",
       },
       {
         dataset_title:
@@ -146,6 +153,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2024,
         formats: ["Parquet", "XLSX", "GeoJSON", "GeoPackage"],
         is_spatial: true,
+        github_link: "https://github.com/inspercidades/ic-densidade",
       },
       {
         dataset_title:
@@ -159,6 +167,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2024,
         formats: ["Parquet", "XLSX", "GeoJSON", "GeoPackage"],
         is_spatial: true,
+        github_link: "https://github.com/inspercidades/ic-densidade",
       },
     ],
   },
@@ -186,6 +195,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2026,
     formats: ["CSV", "Parquet", "XLSX", "RDS"],
     isSpatial: false,
+    mapLayerId: null,
+    githubLinks: [],
     dataset_info: [
       {
         dataset_title: "Embarques por hora nas estações [2012-2026]",
@@ -198,6 +209,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2026,
         formats: ["CSV", "Parquet", "XLSX", "RDS"],
         is_spatial: false,
+        github_link: null,
       },
       {
         dataset_title: "Embarques diários nas estações [2012-2026]",
@@ -210,6 +222,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2026,
         formats: ["CSV", "Parquet", "XLSX", "RDS"],
         is_spatial: false,
+        github_link: null,
       },
       {
         dataset_title: "Médias mensais de embarques diários [2012-2026]",
@@ -222,6 +235,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2026,
         formats: ["CSV", "XLSX", "RDS"],
         is_spatial: false,
+        github_link: null,
       },
       {
         dataset_title: "Embarques mensais por modo de integração [2019-2026]",
@@ -234,6 +248,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2026,
         formats: ["CSV", "Parquet", "XLSX", "RDS"],
         is_spatial: false,
+        github_link: null,
       },
       {
         dataset_title: "Linhas e estações metroferroviárias (Motiva) [2026]",
@@ -246,6 +261,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2026,
         formats: ["CSV", "XLSX", "RDS"],
         is_spatial: false,
+        github_link: null,
       },
     ],
   },
@@ -271,6 +287,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2026,
     formats: [],
     isSpatial: null,
+    mapLayerId: null,
+    githubLinks: [],
     dataset_info: [
       {
         dataset_title:
@@ -284,6 +302,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2026,
         formats: [],
         is_spatial: null,
+        github_link: null,
       },
     ],
   },
@@ -307,6 +326,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2026,
     formats: [],
     isSpatial: null,
+    mapLayerId: null,
+    githubLinks: [],
     dataset_info: [
       {
         dataset_title: "Loft [2019-2026]",
@@ -319,6 +340,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2026,
         formats: [],
         is_spatial: null,
+        github_link: null,
       },
     ],
   },
@@ -349,6 +371,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2023,
     formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
     isSpatial: true,
+    mapLayerId: "ic_areas-3ii8xj",
+    githubLinks: [],
     dataset_info: [
       {
         dataset_title:
@@ -362,6 +386,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2023,
         formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
         is_spatial: true,
+        github_link: null,
       },
     ],
   },
@@ -387,6 +412,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2019,
     formats: ["Parquet", "XLSX", "GeoJSON", "GeoPackage"],
     isSpatial: true,
+    mapLayerId: "mortalidade_materna_fem",
+    githubLinks: [],
     dataset_info: [
       {
         dataset_title: "Indicadores de mortalidade por distrito [2010-2019]",
@@ -399,12 +426,12 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2019,
         formats: ["Parquet", "XLSX", "GeoJSON", "GeoPackage"],
         is_spatial: true,
+        github_link: null,
       },
     ],
   },
   {
     id: "10",
-    github: "https://github.com/inspercidades/data-pemob",
     title: "Pesquisa Nacional de Mobilidade Urbana (PEMOB) [2019-2024]",
     description:
       "Questionário de mobilidade urbana municipal e intermunicipal preenchido por gestores de transporte público em cidades brasileiras com mais de 100 mil habitantes. Inclui dados sobre infraestrutura, frota, demanda, tarifas e políticas de mobilidade.",
@@ -425,6 +452,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2024,
     formats: ["CSV", "Parquet", "XLSX"],
     isSpatial: false,
+    mapLayerId: null,
+    githubLinks: ["https://github.com/inspercidades/data-pemob"],
     dataset_info: [
       {
         dataset_title:
@@ -438,6 +467,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2024,
         formats: ["CSV", "Parquet", "XLSX"],
         is_spatial: false,
+        github_link: "https://github.com/inspercidades/data-pemob",
       },
     ],
   },
@@ -463,6 +493,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2026,
     formats: [],
     isSpatial: null,
+    mapLayerId: null,
+    githubLinks: [],
     dataset_info: [
       {
         dataset_title: "Programas educacionais do iFood [2022-2026]",
@@ -475,6 +507,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2026,
         formats: [],
         is_spatial: null,
+        github_link: null,
       },
     ],
   },
@@ -498,10 +531,11 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2025,
     formats: [],
     isSpatial: null,
+    mapLayerId: null,
+    githubLinks: [],
     dataset_info: [
       {
-        dataset_title:
-          "QuintoAndar [2011-2025]",
+        dataset_title: "QuintoAndar [2011-2025]",
         dataset_description:
           "Dados detalhados sobre anúncios e contratos imobiliários, incluindo características dos imóveis e dos condomínios, nas cidades com atuação do QuintoAndar.",
         dataset_link:
@@ -511,6 +545,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2025,
         formats: [],
         is_spatial: null,
+        github_link: null,
       },
     ],
   },
@@ -536,6 +571,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2026,
     formats: [],
     isSpatial: null,
+    mapLayerId: null,
+    githubLinks: [],
     dataset_info: [
       {
         dataset_title: "Rotas dos entregadores parceiros do iFood [2022-2026]",
@@ -548,6 +585,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2026,
         formats: [],
         is_spatial: null,
+        github_link: null,
       },
     ],
   },
@@ -572,6 +610,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2025,
     formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
     isSpatial: true,
+    mapLayerId: "sinistros-por-distrito-spo",
+    githubLinks: ["https://github.com/inspercidades/faixa-azul"],
     dataset_info: [
       {
         dataset_title: "Sinistros de trânsito [2022-2025]",
@@ -584,6 +624,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2025,
         formats: ["CSV", "Parquet", "XLSX"],
         is_spatial: false,
+        github_link: "https://github.com/inspercidades/faixa-azul",
       },
       {
         dataset_title: "Sinistros de trânsito agregados por via [2022-2025]",
@@ -596,12 +637,12 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2025,
         formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
         is_spatial: true,
+        github_link: "https://github.com/inspercidades/faixa-azul",
       },
     ],
   },
   {
     id: "15",
-    github: "https://github.com/inspercidades/faixa-azul",
     title:
       "Trechos com faixas dedicadas a motociclistas (Faixa Azul) [2022-2025]",
     description:
@@ -622,6 +663,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2025,
     formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
     isSpatial: true,
+    mapLayerId: "faixa-azul-trechos-spo",
+    githubLinks: ["https://github.com/inspercidades/faixa-azul"],
     dataset_info: [
       {
         dataset_title:
@@ -635,12 +678,12 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2025,
         formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
         is_spatial: true,
+        github_link: "https://github.com/inspercidades/faixa-azul",
       },
     ],
   },
   {
     id: "16",
-    github: "https://github.com/inspercidades/geoses",
     title: "Índice GeoSES [2010]",
     description:
       "Índice socioeconômico espacial GeoSES calculado por área de ponderação no município de São Paulo. O índice pondera dimensões de educação, mobilidade, pobreza, privação material, riqueza, renda e segregação, usando dados da Amostra do Censo Demográfico de 2010.",
@@ -664,6 +707,8 @@ export const catalogData: DataCatalogItem[] = [
     periodEnd: 2010,
     formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
     isSpatial: true,
+    mapLayerId: "geoses-spo",
+    githubLinks: ["https://github.com/inspercidades/geoses"],
     dataset_info: [
       {
         dataset_title: "Índice GeoSES [2010]",
@@ -676,6 +721,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2010,
         formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
         is_spatial: true,
+        github_link: "https://github.com/inspercidades/geoses",
       },
     ],
   },

@@ -62,8 +62,8 @@ const saudeMedia = [
 
 const adensamentoMedia = [
   "/assets/viz1/01-capa.webp",
-  "/assets/viz1/02.webp",
   "/assets/viz1/03.webp",
+  "/assets/viz1/02.webp",
   "/assets/viz1/04.webp",
 ] as const;
 
@@ -159,7 +159,7 @@ export function getStoriesForHome(): Story[] {
     {
       id: "4",
       title:
-        "A Faixa Azul tornou o trânsito mais seguro? Avaliação do impacto das faixas dedicadas à motociclistas nos sinistros em São Paulo",
+        "A Faixa Azul tornou o trânsito mais seguro? Avaliação do impacto das faixas preferenciais para motociclistas nos sinistros em São Paulo",
       description:
         "Avaliação do impacto das faixas preferenciais para motociclistas nos sinistros de trânsito em São Paulo",
       year: "2026",

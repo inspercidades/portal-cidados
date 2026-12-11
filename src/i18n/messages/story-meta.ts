@@ -11,7 +11,7 @@ const storyMeta = {
     "faixa-azul": {
       title: "A Faixa Azul tornou o trânsito mais seguro?",
       description:
-        "Avaliação do impacto das faixas dedicadas a motociclistas nos sinistros em São Paulo",
+        "Avaliação do impacto das faixas preferenciais para motociclistas nos sinistros em São Paulo",
       keywords: ["faixa azul", "motociclistas", "sinistros", "trânsito"],
     },
     "ilhas-de-calor": {
@@ -49,7 +49,7 @@ const storyMeta = {
     "faixa-azul": {
       title: "Did the Faixa Azul make traffic safer?",
       description:
-        "An assessment of how motorcycle lanes affected crashes in São Paulo",
+        "An assessment of how preferential motorcycle lanes affected crashes in São Paulo",
       keywords: ["faixa azul", "motorcyclists", "crashes", "traffic"],
     },
     "ilhas-de-calor": {

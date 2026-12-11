@@ -241,29 +241,8 @@ const pt = {
     },
   },
   footer: {
-    description:
-      "Para o bem ou para o mal: Análise da capacidade que o governo tem de controlar a densidade habitacional",
-    documentType: "Relatório de Iniciação Científica",
-    institution: "Insper Instituto de Ensino e Pesquisa",
-    program: "Ciências Econômicas",
     centerAlt: "Centro de Estudos das Cidades",
     portalAlt: "Portal Cidados",
-    studyTeam: "Equipe do estudo",
-    author: "Autor",
-    advisor: "Orientador",
-    vizTeam: "Equipe do dataviz",
-    coordinator: "Coordenador Executivo",
-    writer: "Roteirista",
-    dataScientist: "Cientista de dados",
-    designer: "Designer",
-    development: "Desenvolvimento",
-    dbIptu: "IPTU e verticalização, São Paulo [2024]",
-    dbPop:
-      "Densidade populacional e verticalização de imóveis em São Paulo [2022, 2024]",
-    dbGrid:
-      "Grade de densidade populacional e habitacional, São Paulo [2022, 2024]",
-    dbCensus:
-      "População, domicílios e densidade populacional por setor censitário [2022]",
   },
   pins: {
     paulista: "Av. Paulista",
@@ -520,28 +499,8 @@ const en = {
     },
   },
   footer: {
-    description:
-      "For better or worse: an analysis of the government's ability to control housing density",
-    documentType: "Undergraduate research report",
-    institution: "Insper Institute of Education and Research",
-    program: "Economics",
     centerAlt: "Center for Cities Studies",
     portalAlt: "Portal Cidados",
-    studyTeam: "Study team",
-    author: "Author",
-    advisor: "Advisor",
-    vizTeam: "Data visualization team",
-    coordinator: "Executive coordinator",
-    writer: "Scriptwriter",
-    dataScientist: "Data scientist",
-    designer: "Designer",
-    development: "Development",
-    dbIptu: "IPTU and building upward, São Paulo [2024]",
-    dbPop:
-      "Population density and building upward of properties in São Paulo [2022, 2024]",
-    dbGrid: "Population and housing density grid, São Paulo [2022, 2024]",
-    dbCensus:
-      "Population, households, and population density by census tract [2022]",
   },
   pins: {
     paulista: "Av. Paulista",

@@ -15,6 +15,21 @@ function isTransportClip(src: string) {
   return src.includes("/assets/viz5/");
 }
 
+/**
+ * Capas muito horizontais em que o assunto está no lado direito.
+ * O card recorta com object-cover; sem isso o centro esconde esse lado.
+ */
+const RIGHT_CROP = new Set([
+  "/assets/viz2/01-capa.webp",
+  "/assets/viz2/03.webp",
+  "/assets/viz2/04.webp",
+]);
+
+function fitClassName(src: string, fit: "cover" | "contain") {
+  if (fit === "contain") return "object-contain";
+  return RIGHT_CROP.has(src) ? "object-cover object-right" : "object-cover";
+}
+
 /** Troca fotos a cada 500 ms. Um vídeo toca até o fim, exceto transporte, que avança em 3 s. */
 export function useStoryMediaCycle(images: readonly string[], active: boolean) {
   const [index, setIndex] = useState(0);
@@ -125,6 +140,7 @@ export function StoryMedia({
   alt,
   sizes,
   priority = false,
+  eager = false,
   fit = "cover",
   playing = false,
   loop = false,
@@ -134,13 +150,15 @@ export function StoryMedia({
   alt: string;
   sizes?: string;
   priority?: boolean;
+  /** Carrega já, sem esperar o card chegar perto da tela. */
+  eager?: boolean;
   fit?: "cover" | "contain";
   playing?: boolean;
   loop?: boolean;
   onEnded?: () => void;
 }) {
   if (!src) return null;
-  const fitClass = fit === "contain" ? "object-contain" : "object-cover";
+  const fitClass = fitClassName(src, fit);
   if (isStoryVideo(src)) {
     return (
       <StoryVideo
@@ -161,6 +179,7 @@ export function StoryMedia({
       fill
       sizes={sizes}
       priority={priority}
+      loading={eager && !priority ? "eager" : undefined}
       draggable={false}
       className={fitClass}
     />
@@ -173,12 +192,14 @@ export function StoryCycleMedia({
   alt,
   sizes,
   priority = false,
+  eager = false,
 }: {
   images: readonly string[];
   active: boolean;
   alt: string;
   sizes?: string;
   priority?: boolean;
+  eager?: boolean;
 }) {
   const { src, playing, onEnded } = useStoryMediaCycle(images, active);
   return (
@@ -187,6 +208,7 @@ export function StoryCycleMedia({
       alt={alt}
       sizes={sizes}
       priority={priority}
+      eager={eager}
       playing={playing}
       onEnded={playing ? onEnded : undefined}
     />
