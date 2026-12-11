@@ -70,6 +70,12 @@ function applySecurityHeaders(
     "'wasm-unsafe-eval'",
   ];
 
+  // O React usa eval() no next dev para reconstruir stack traces. Em produção
+  // essa chamada não existe, então a diretiva fica de fora do build.
+  if (process.env.NODE_ENV === "development") {
+    scriptSrcDirectives.push("'unsafe-eval'");
+  }
+
   const cspHeader = `
     default-src 'self' https://*.mapbox.com;
     script-src ${scriptSrcDirectives.join(" ")};
