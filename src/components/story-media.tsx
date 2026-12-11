@@ -125,6 +125,7 @@ export function StoryMedia({
   alt,
   sizes,
   priority = false,
+  eager = false,
   fit = "cover",
   playing = false,
   loop = false,
@@ -134,6 +135,8 @@ export function StoryMedia({
   alt: string;
   sizes?: string;
   priority?: boolean;
+  /** Carrega já, sem esperar o card chegar perto da tela. */
+  eager?: boolean;
   fit?: "cover" | "contain";
   playing?: boolean;
   loop?: boolean;
@@ -161,6 +164,7 @@ export function StoryMedia({
       fill
       sizes={sizes}
       priority={priority}
+      loading={eager && !priority ? "eager" : undefined}
       draggable={false}
       className={fitClass}
     />
@@ -173,12 +177,14 @@ export function StoryCycleMedia({
   alt,
   sizes,
   priority = false,
+  eager = false,
 }: {
   images: readonly string[];
   active: boolean;
   alt: string;
   sizes?: string;
   priority?: boolean;
+  eager?: boolean;
 }) {
   const { src, playing, onEnded } = useStoryMediaCycle(images, active);
   return (
@@ -187,6 +193,7 @@ export function StoryCycleMedia({
       alt={alt}
       sizes={sizes}
       priority={priority}
+      eager={eager}
       playing={playing}
       onEnded={playing ? onEnded : undefined}
     />
