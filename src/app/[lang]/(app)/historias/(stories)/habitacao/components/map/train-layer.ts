@@ -10,7 +10,9 @@ import {
   TRAIN_FADE_MS,
   TRAIN_LAYER_ID,
   TRAIN_LENGTH_M,
+  TRAIN_MODEL_SCALE,
   TRAIN_MODEL_URL,
+  trainCenterProgress,
 } from "./map-config";
 import type { Route } from "./rail-path";
 
@@ -45,9 +47,12 @@ export function createTrainLayer(map: MapboxMap, route: Route): TrainLayer {
   const pivot = new THREE.Group();
   scene.add(pivot);
 
+  const focusAltitude = () =>
+    TRAIN_ALTITUDE + (modelHeight ? modelHeight / 2 : 250);
   const applyProgress = () => {
+    const along = trainCenterProgress(progress);
     const coord = mapboxgl.MercatorCoordinate.fromLngLat(
-      route.pointAt(progress),
+      route.pointAt(along),
       TRAIN_ALTITUDE,
     );
     pivot.position.set(
@@ -56,7 +61,7 @@ export function createTrainLayer(map: MapboxMap, route: Route): TrainLayer {
       (coord.y - anchor.y) / meters,
     );
     // directionAt is [east, north]; the local frame has +x east and +z south.
-    const [east, north] = route.directionAt(progress);
+    const [east, north] = route.directionAt(along);
     pivot.rotation.y = Math.atan2(north, east);
   };
   applyProgress();
@@ -103,9 +108,7 @@ export function createTrainLayer(map: MapboxMap, route: Route): TrainLayer {
       applyProgress();
       if (opacity > 0) map.triggerRepaint();
     },
-    focusAltitude() {
-      return TRAIN_ALTITUDE + (modelHeight ? modelHeight / 2 : 250);
-    },
+    focusAltitude,
     onAdd(_map, gl) {
       scene.add(new THREE.AmbientLight(0xffffff, 1.8));
       const light = new THREE.DirectionalLight(0xffffff, 2.4);
@@ -116,7 +119,9 @@ export function createTrainLayer(map: MapboxMap, route: Route): TrainLayer {
         const model = gltf.scene;
         const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
-        const factor = TRAIN_LENGTH_M / Math.max(size.x, size.y, size.z);
+        const factor =
+          (TRAIN_LENGTH_M / Math.max(size.x, size.y, size.z)) *
+          TRAIN_MODEL_SCALE;
         model.scale.setScalar(factor);
         if (size.z > size.x) model.rotation.y = Math.PI / 2;
         const fitted = new THREE.Box3().setFromObject(model);
@@ -124,6 +129,7 @@ export function createTrainLayer(map: MapboxMap, route: Route): TrainLayer {
         model.position.z -= (fitted.min.z + fitted.max.z) / 2;
         model.position.y -= fitted.min.y;
         modelHeight = fitted.max.y - fitted.min.y;
+        applyProgress();
         model.traverse((node) => {
           const mesh = node as THREE.Mesh;
           if (!mesh.isMesh) return;

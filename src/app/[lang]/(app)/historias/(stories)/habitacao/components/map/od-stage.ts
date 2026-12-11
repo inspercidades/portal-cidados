@@ -38,8 +38,8 @@ import {
   type MapView,
   TOPO_CAMERA,
   TRAB_CAMERA,
-  TRAIN_ALTITUDE,
   TRAIN_LIT_RAMP,
+  trainCenterProgress,
   TRAIN_VIEWS,
   ZONES_LAYER_ID,
   ZONES_OPACITY_FADE_MS,
@@ -86,8 +86,6 @@ const channel = (key: "r" | "g" | "b"): Expr => [
   200,
 ];
 const COLOR_EXPR: Expr = ["rgb", channel("r"), channel("g"), channel("b")];
-
-const DEG = Math.PI / 180;
 
 function cameraFor(view: MapView): Camera {
   if (view === "flat") return BASE_CAMERA;
@@ -270,22 +268,12 @@ export function attachOdStage(
   };
 
   /**
-   * Camera locked on the train. The model flies above the zones, so aim at
-   * the ground point the train appears over at this pitch, not at the point
-   * right below it; otherwise the train sits well above the middle.
+   * Camera locked on the train. The model is shifted so it already projects
+   * onto this ground point; aiming here keeps the cars on the line and in frame.
    */
   const followCamera = (): Camera => {
-    const [lng, lat] = LINHA6.pointAt(trainProgress);
-    const altitude = train?.focusAltitude() ?? TRAIN_ALTITUDE + 250;
-    const shift = altitude * Math.tan(LINHA6_CAMERA.pitch * DEG);
-    const bearing = LINHA6_CAMERA.bearing * DEG;
-    return {
-      ...LINHA6_CAMERA,
-      center: [
-        lng + (Math.sin(bearing) * shift) / (111_320 * Math.cos(lat * DEG)),
-        lat + (Math.cos(bearing) * shift) / 110_574,
-      ],
-    };
+    const [lng, lat] = LINHA6.pointAt(trainCenterProgress(trainProgress));
+    return { ...LINHA6_CAMERA, center: [lng, lat] };
   };
 
   /**
