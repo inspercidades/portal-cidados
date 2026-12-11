@@ -34,10 +34,11 @@ export function getStoryResources(locale: Locale, slug: StorySlug) {
       });
     }
 
-    if (item.github && !seenScripts.has(item.github)) {
-      seenScripts.add(item.github);
-      const name = item.github.split("/").filter(Boolean).at(-1);
-      scripts.push({ title: name ?? item.github, href: item.github });
+    for (const href of item.githubLinks) {
+      if (!href || seenScripts.has(href)) continue;
+      seenScripts.add(href);
+      const name = href.split("/").filter(Boolean).at(-1);
+      scripts.push({ title: name ?? href, href });
     }
 
     for (const { city, layerIds } of getLayersForCatalogItem(id)) {
