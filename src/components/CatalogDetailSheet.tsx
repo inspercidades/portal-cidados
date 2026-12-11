@@ -164,20 +164,25 @@ export function CatalogDetailSheet({
               </section>
             )}
 
-            {displayItem.github && (
+            {displayItem.githubLinks.length > 0 && (
               <section>
                 <h4 className="mb-2 text-sm font-medium text-foreground">
                   {copy.repository}
                 </h4>
-                <a
-                  href={displayItem.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 bg-foreground/6 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-foreground/12"
-                >
-                  {displayItem.github.replace("https://", "")}
-                  <ArrowUpRight className="size-3.5" aria-hidden />
-                </a>
+                <div className="flex flex-wrap gap-2">
+                  {displayItem.githubLinks.map((link) => (
+                    <a
+                      key={link}
+                      href={link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 bg-foreground/6 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-foreground/12"
+                    >
+                      {link.replace("https://", "")}
+                      <ArrowUpRight className="size-3.5" aria-hidden />
+                    </a>
+                  ))}
+                </div>
               </section>
             )}
 
