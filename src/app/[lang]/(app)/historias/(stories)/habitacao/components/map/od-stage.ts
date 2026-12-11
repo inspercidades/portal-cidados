@@ -268,8 +268,8 @@ export function attachOdStage(
   };
 
   /**
-   * Camera locked on the train. The model is shifted so it already projects
-   * onto this ground point; aiming here keeps the cars on the line and in frame.
+   * Camera locked on the train centre. The model sits just above the ground,
+   * so this is also the point where the cars appear on the line.
    */
   const followCamera = (): Camera => {
     const [lng, lat] = LINHA6.pointAt(trainCenterProgress(trainProgress));
