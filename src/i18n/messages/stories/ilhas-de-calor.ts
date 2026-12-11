@@ -215,52 +215,11 @@ const pt = {
   },
   scrollToTop: "Voltar ao topo",
   footer: {
-    description:
-      "Diagnóstico sobre ilhas de calor e qualidade do ar nas 16 favelas da Maré",
-    organization: "Redes da Maré",
-    documentType: "Relatório Técnico de Pesquisa",
     logos: {
       centro: "Centro de Estudos das Cidades",
       portal: "Portal Cidados",
       redes: "Redes da Maré",
     },
-    studyTeam: {
-      title: "Equipe do estudo",
-      generalCoordination: "Coordenação geral",
-      coordinators:
-        "Carolina Dias, Luna Arouca, Rian de Queiroz e Shyrlei Rosendo",
-      fieldResearcher: "Pesquisador e coordenador de campo",
-      fieldResearcherName: "Rian de Queiroz",
-      consultingResearchers: "Pesquisadores consultores",
-      consultants:
-        "Otavio Ranzani, Carolina Hartmann Galeazzi e Fernando Bozza",
-      maps: "Sistematização do conteúdo e produção dos mapas",
-      mapsName: "Rian de Queiroz",
-      dataAnalyst: "Analista de dados",
-      dataAnalystName: "Soraida Aguilar",
-      environmentalAgents: "Agentes ambientais",
-      agents:
-        "Bianca de Lima Teixeira, Luis Carlos Soares da Costa, Marcela Santos de Melo, Maria Eduarda Souza Neves",
-      fieldAssistant: "Assistente de campo",
-      fieldAssistantName: "Diana de Souza Beserra",
-      visualIdentity: "Identidade visual",
-      visualIdentityName: "Robert dos Santos da Silva",
-    },
-    vizTeam: {
-      title: "Equipe do dataviz",
-      executiveCoordinator: "Coordenadores executivos",
-      executiveNames: "Maurício Bouskela e Adriano Borges Costa",
-      writer: "Roteirista",
-      writerName: "Caio Jacintho",
-      dataScientist: "Cientista de dados",
-      dataScientistName: "Vinicius Oike",
-      designer: "Designer",
-      designerName: "Pedro Meneghel",
-      development: "Desenvolvimento",
-      developmentName: "Lucas Tavares",
-    },
-    database:
-      "Medições de ilhas de calor e qualidade do ar na Maré, Rio de Janeiro [2023]",
   },
 } as const;
 
@@ -486,52 +445,11 @@ const en = {
   },
   scrollToTop: "Back to top",
   footer: {
-    description:
-      "Assessment of heat islands and air quality in the 16 favelas of Maré",
-    organization: "Redes da Maré",
-    documentType: "Technical Research Report",
     logos: {
       centro: "Centro de Estudos das Cidades",
       portal: "Portal Cidados",
       redes: "Redes da Maré",
     },
-    studyTeam: {
-      title: "Study team",
-      generalCoordination: "General coordination",
-      coordinators:
-        "Carolina Dias, Luna Arouca, Rian de Queiroz and Shyrlei Rosendo",
-      fieldResearcher: "Field researcher and coordinator",
-      fieldResearcherName: "Rian de Queiroz",
-      consultingResearchers: "Consulting researchers",
-      consultants:
-        "Otavio Ranzani, Carolina Hartmann Galeazzi and Fernando Bozza",
-      maps: "Content systematization and map production",
-      mapsName: "Rian de Queiroz",
-      dataAnalyst: "Data analyst",
-      dataAnalystName: "Soraida Aguilar",
-      environmentalAgents: "Environmental agents",
-      agents:
-        "Bianca de Lima Teixeira, Luis Carlos Soares da Costa, Marcela Santos de Melo, Maria Eduarda Souza Neves",
-      fieldAssistant: "Field assistant",
-      fieldAssistantName: "Diana de Souza Beserra",
-      visualIdentity: "Visual identity",
-      visualIdentityName: "Robert dos Santos da Silva",
-    },
-    vizTeam: {
-      title: "Data visualization team",
-      executiveCoordinator: "Executive coordinators",
-      executiveNames: "Maurício Bouskela and Adriano Borges Costa",
-      writer: "Writer",
-      writerName: "Caio Jacintho",
-      dataScientist: "Data scientist",
-      dataScientistName: "Vinicius Oike",
-      designer: "Designer",
-      designerName: "Pedro Meneghel",
-      development: "Development",
-      developmentName: "Lucas Tavares",
-    },
-    database:
-      "Heat island and air quality measurements in Maré, Rio de Janeiro [2023]",
   },
 } satisfies Widen<typeof pt>;
 

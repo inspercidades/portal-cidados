@@ -1,7 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { getLayersForCatalogItem } from "@/app/[lang]/(app)/mapas/lib/city-layers";
 import { Header } from "@/components/Header";
 import { RisingText, titleStepMs } from "@/components/rising-text";
 import { GalleryNav } from "@/components/story-overview/gallery-nav";
@@ -9,9 +8,7 @@ import {
   STORY_GALLERY_ID,
   StoryGallery,
 } from "@/components/story-overview/story-gallery";
-import { localizeCatalog } from "@/i18n/catalog";
 import type { Locale } from "@/i18n/config";
-import { localizeCityLayers } from "@/i18n/layers";
 import { chrome } from "@/i18n/messages/chrome";
 import { listingCopy } from "@/i18n/messages/listings";
 import type { StorySlug } from "@/i18n/messages/story-meta";
@@ -25,6 +22,7 @@ import {
   type StoryListing,
   storySlug,
 } from "@/lib/data/stories";
+import { getStoryResources } from "@/lib/data/story-resources";
 
 const TEXT_DELAY_MS = 420;
 const TEXT_STEP_MS = 90;
@@ -44,11 +42,7 @@ export function StoryOverview({
   const title = listingCopy(locale, listing.id).title;
   const [lead, ...restOfTeam] = detail.studyTeam;
 
-  const datasets = detail.datasetIds.flatMap((id) => {
-    const item = localizeCatalog(locale).find((entry) => entry.id === id);
-    return item ? [item.title] : [];
-  });
-  const mapLayers = storyMapLayers(detail.datasetIds, locale);
+  const resources = getStoryResources(locale, slug);
 
   const meta = [
     lead ? { label: lead.role, value: lead.names, perLine: true } : null,
@@ -151,13 +145,13 @@ export function StoryOverview({
             </Section>
           ) : null}
 
-          {mapLayers.length ? (
+          {resources.layers.length ? (
             <Section label={copy.maps} style={nextDelay()}>
               <ul className="space-y-1.5 text-sm leading-snug">
-                {mapLayers.map((layer) => (
+                {resources.layers.map((layer) => (
                   <li key={layer.id}>
                     <ItemLink href={localeHref(locale, layer.href)}>
-                      {layer.name}
+                      {layer.title}
                     </ItemLink>
                   </li>
                 ))}
@@ -165,14 +159,31 @@ export function StoryOverview({
             </Section>
           ) : null}
 
-          {datasets.length ? (
-            <Section label={copy.data} style={nextDelay()}>
-              <ul className="space-y-1.5 text-sm leading-snug">
-                {datasets.map((name) => (
-                  <li key={name}>{name}</li>
-                ))}
-              </ul>
-            </Section>
+          {resources.datasets.length || resources.scripts.length ? (
+            <div className="flex flex-col gap-8">
+              {resources.datasets.length ? (
+                <Section label={copy.data} style={nextDelay()}>
+                  <ul className="space-y-1.5 text-sm leading-snug">
+                    {resources.datasets.map((dataset) => (
+                      <li key={dataset.href}>
+                        <ItemLink href={dataset.href}>{dataset.title}</ItemLink>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              ) : null}
+              {resources.scripts.length ? (
+                <Section label={labels.storyFooter.scripts} style={nextDelay()}>
+                  <ul className="space-y-1.5 text-sm leading-snug">
+                    {resources.scripts.map((script) => (
+                      <li key={script.href}>
+                        <ItemLink href={script.href}>{script.title}</ItemLink>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              ) : null}
+            </div>
           ) : null}
 
           {detail.datavizTeam.length || restOfTeam.length ? (
@@ -198,31 +209,6 @@ export function StoryOverview({
       </div>
     </div>
   );
-}
-
-function storyMapLayers(datasetIds: readonly string[], locale: Locale) {
-  const named = localizeCityLayers(locale);
-  const seen = new Set<string>();
-  const layers: { id: string; name: string; href: string }[] = [];
-
-  for (const datasetId of datasetIds) {
-    for (const { city, layerIds } of getLayersForCatalogItem(datasetId)) {
-      const names = new Map(
-        (named[city] ?? []).map((layer) => [layer.id, layer.name]),
-      );
-      for (const id of layerIds) {
-        if (seen.has(id)) continue;
-        seen.add(id);
-        layers.push({
-          id,
-          name: names.get(id) ?? id,
-          href: `/mapas?city=${encodeURIComponent(city)}&layers=${encodeURIComponent(id)}`,
-        });
-      }
-    }
-  }
-
-  return layers;
 }
 
 function CreditList({ credits }: { credits: StoryCredit[] }) {
@@ -268,13 +254,7 @@ function Section({
   );
 }
 
-function StudyButton({
-  href,
-  children,
-}: {
-  href: string;
-  children: string;
-}) {
+function StudyButton({ href, children }: { href: string; children: string }) {
   const className =
     "mt-10 flex w-full items-center justify-center gap-1 border border-foreground px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-foreground hover:text-background min-[861px]:hidden";
   const content = (

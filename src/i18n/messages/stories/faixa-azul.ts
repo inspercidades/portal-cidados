@@ -288,38 +288,10 @@ const pt = {
     closeAria: "Fechar",
   },
   footer: {
-    study: {
-      description:
-        "Avaliação do impacto da Faixa Azul nos sinistros de trânsito em São Paulo",
-      organization: "Relatório Técnico de Pesquisa",
-      documentType: "Insper Instituto de Ensino e Pesquisa",
-    },
     logos: {
       center: "Centro de Estudos das Cidades",
       portal: "Portal Cidados",
     },
-    teams: {
-      study: {
-        title: "Equipe do estudo",
-        authors: "Autores",
-        observatory:
-          "Equipe do Observatório Nacional de Mobilidade Sustentável",
-        assistance: "Assistência de Pesquisa",
-      },
-      dataviz: {
-        title: "Equipe do dataviz",
-        coordinator: "Coordenador Executivo",
-        writer: "Roteirista",
-        dataScientist: "Cientista de dados",
-        designer: "Designer",
-        development: "Desenvolvimento",
-      },
-    },
-    databases: [
-      "Sinistros de trânsito [2022-2025]",
-      "Sinistros de trânsito agregados por via [2022-2025]",
-      "Trechos com faixas dedicadas a motociclistas (Faixa Azul) [2022-2025]",
-    ],
   },
 } as const;
 
@@ -618,37 +590,10 @@ const en = {
     closeAria: "Close",
   },
   footer: {
-    study: {
-      description:
-        "Assessing the impact of the Faixa Azul on traffic crashes in São Paulo",
-      organization: "Technical research report",
-      documentType: "Insper Instituto de Ensino e Pesquisa",
-    },
     logos: {
       center: "Center for Cities Studies",
       portal: "Portal Cidados",
     },
-    teams: {
-      study: {
-        title: "Study team",
-        authors: "Authors",
-        observatory: "National Observatory for Sustainable Mobility team",
-        assistance: "Research assistance",
-      },
-      dataviz: {
-        title: "Data visualization team",
-        coordinator: "Executive coordinator",
-        writer: "Writer",
-        dataScientist: "Data scientist",
-        designer: "Designer",
-        development: "Development",
-      },
-    },
-    databases: [
-      "Traffic crashes [2022-2025]",
-      "Traffic crashes aggregated by street [2022-2025]",
-      "Segments with motorcycle lanes (Faixa Azul) [2022-2025]",
-    ],
   },
 } satisfies Widen<typeof pt>;
 

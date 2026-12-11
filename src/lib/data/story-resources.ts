@@ -1,0 +1,89 @@
+import { getLayersForCatalogItem } from "@/app/[lang]/(app)/mapas/lib/city-layers";
+import { localizeCatalog } from "@/i18n/catalog";
+import type { Locale } from "@/i18n/config";
+import { localizeCityLayers } from "@/i18n/layers";
+import { chrome } from "@/i18n/messages/chrome";
+import type { StorySlug } from "@/i18n/messages/story-meta";
+import { getStoryOverview } from "@/i18n/messages/story-overview";
+
+export type StoryLink = { title: string; href: string };
+
+export type StoryLayer = StoryLink & { id: string };
+
+/** Bases, camadas e scripts de uma história, lidos do catálogo pelos `datasetIds`. */
+export function getStoryResources(locale: Locale, slug: StorySlug) {
+  const { datasetIds } = getStoryOverview(locale, slug);
+  const catalog = new Map(
+    localizeCatalog(locale).map((item) => [item.id, item]),
+  );
+  const named = localizeCityLayers(locale);
+  const datasets: StoryLink[] = [];
+  const layers: StoryLayer[] = [];
+  const scripts: StoryLink[] = [];
+  const seenLayers = new Set<string>();
+  const seenScripts = new Set<string>();
+
+  for (const id of datasetIds) {
+    const item = catalog.get(id);
+    if (!item) continue;
+
+    for (const dataset of item.dataset_info) {
+      datasets.push({
+        title: dataset.dataset_title,
+        href: dataset.dataset_link,
+      });
+    }
+
+    if (item.github && !seenScripts.has(item.github)) {
+      seenScripts.add(item.github);
+      const name = item.github.split("/").filter(Boolean).at(-1);
+      scripts.push({ title: name ?? item.github, href: item.github });
+    }
+
+    for (const { city, layerIds } of getLayersForCatalogItem(id)) {
+      const names = new Map(
+        (named[city] ?? []).map((layer) => [layer.id, layer.name]),
+      );
+      for (const layerId of layerIds) {
+        if (seenLayers.has(layerId)) continue;
+        seenLayers.add(layerId);
+        layers.push({
+          id: layerId,
+          title: names.get(layerId) ?? layerId,
+          href: `/mapas?city=${encodeURIComponent(city)}&layers=${encodeURIComponent(layerId)}`,
+        });
+      }
+    }
+  }
+
+  return { datasets, layers, scripts };
+}
+
+/** Estudo, equipes e recursos que o rodapé da narrativa e a apresentação compartilham. */
+export function getStoryFooterContent(locale: Locale, slug: StorySlug) {
+  const detail = getStoryOverview(locale, slug);
+  const resources = getStoryResources(locale, slug);
+  const labels = chrome[locale].storyOverview;
+  const teams = [
+    detail.studyTeam.length
+      ? { title: labels.studyTeam, members: detail.studyTeam }
+      : null,
+    detail.datavizTeam.length
+      ? { title: labels.dataviz, members: detail.datavizTeam }
+      : null,
+  ].filter((team) => team !== null);
+
+  return {
+    studyDetail: detail.study
+      ? {
+          description: detail.study.title,
+          descriptionHref: detail.study.url,
+          extraLines: detail.study.lines,
+        }
+      : undefined,
+    teams,
+    databases: resources.datasets,
+    georeferenced: resources.layers,
+    scripts: resources.scripts,
+  };
+}
