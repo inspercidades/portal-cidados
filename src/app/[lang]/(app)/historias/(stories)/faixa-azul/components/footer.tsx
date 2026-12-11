@@ -15,8 +15,8 @@ const georeferencedLayers = [
 
 const scripts = [
   {
-    title: "Lorem ipsum dolor sit amet",
-    href: "https://github.com/lorem-ipsum/lorem-ipsum",
+    title: "faixa-azul",
+    href: "https://github.com/inspercidades/faixa-azul",
   },
 ];
 

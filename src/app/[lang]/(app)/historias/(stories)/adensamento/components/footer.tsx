@@ -19,8 +19,8 @@ const georeferencedLayers = [
 
 const scripts = [
   {
-    title: "Lorem ipsum dolor sit amet",
-    href: "https://github.com/lorem-ipsum/lorem-ipsum",
+    title: "ic-densidade",
+    href: "https://github.com/inspercidades/ic-densidade",
   },
 ];
 
