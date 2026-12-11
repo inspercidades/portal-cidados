@@ -36,6 +36,7 @@ export interface CityLayer {
   hasCustomStyle?: boolean; // Indicates if this layer has a custom style defined in layer-styles.ts
   mapView?: LayerMapView; // optional flyTo config when layer is selected
   catalogItemId?: string; // ID of the corresponding catalog data item, if any
+  theme?: string; // catalog theme; overrides the theme of catalogItemId
 }
 
 export interface CityLayersConfig {
@@ -341,7 +342,7 @@ export const cityLayersConfig: CityLayersConfig = {
       sourceLayer: "geoses-spo",
       layerType: "fill",
       hasCustomStyle: true,
-      catalogItemId: "16",
+      theme: "Multidisciplinar e Transversal",
       mapView: {
         center: [-46.73413, -23.67986],
         zoom: 9.6236,

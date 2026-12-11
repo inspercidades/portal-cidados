@@ -5,6 +5,30 @@ Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não publicado]
+
+### Alterado
+
+- Rótulo de acesso restrito no Catálogo de Dados: "Acesso via sala segura"
+  (antes "Download via Sala segura").
+- Títulos das coleções Loft e QuintoAndar voltam ao texto da planilha:
+  "Contratos e anúncios imobiliários Loft [2019-2026]" e
+  "Contratos e anúncios imobiliários QuintoAndar [2011-2025]".
+- Rodapés das histórias passam a ler bases, camadas e repositórios do
+  catálogo.
+
+### Corrigido
+
+- Nomes dos grupos de camadas no Mapas em inglês para camadas sem item no
+  catálogo.
+- Link do repositório `inspercidades/geoses` deixou de aparecer como código
+  do estudo.
+
+### Removido
+
+- Índice GeoSES do Catálogo de Dados e do rodapé de Desigualdades em saúde,
+  depois da retirada da base no Dataverse. A camada continua no Mapas.
+
 ## [1.1.0] - 2026-10-21
 
 Primeira sincronia com o repositório `inspercidades/portal-cidados` (commit

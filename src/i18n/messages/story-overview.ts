@@ -145,7 +145,7 @@ const pt: Record<StorySlug, StoryOverviewCopy> = {
         names: "Rafael Gomes da Silva",
       },
     ],
-    datasetIds: ["9", "16"],
+    datasetIds: ["9"],
   },
   "faixa-azul": {
     summary:
@@ -313,7 +313,7 @@ const en: Record<StorySlug, StoryOverviewCopy> = {
         names: "Rafael Gomes da Silva",
       },
     ],
-    datasetIds: ["9", "16"],
+    datasetIds: ["9"],
   },
   "faixa-azul": {
     summary:

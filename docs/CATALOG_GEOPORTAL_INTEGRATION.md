@@ -89,7 +89,7 @@ A tabela abaixo documenta todas as relações entre camadas do Geoportal e regis
 | São Paulo | `verticalizacao-distrito-spo` | Verticalização (distrito) | **2** | Densidade Populacional e Verticalização [2022,2024] |
 | São Paulo | `raster-dbiubd` | Verticalização (grid) | **2** | Densidade Populacional e Verticalização [2022,2024] |
 | São Paulo | `populacao-por-distrito-spo` | População Feminina (distrito) | **2** | Densidade Populacional e Verticalização [2022,2024] |
-| São Paulo | `geoses-spo` | GeoSES | **16** | Índice GeoSES [2010] |
+| São Paulo | `geoses-spo` | GeoSES | — | *(base retirada do Dataverse; camada com `theme` próprio)* |
 | São Paulo | `gastos_ubs_distritos-c6rpx4` | Gastos UBS (distrito) | — | *(sem correspondência no catálogo)* |
 | São Paulo | `mortalidade_materna_fem` | Mortalidade Materna (femi.) | **9** | Indicadores de mortalidade por distrito [2010-2019] |
 | São Paulo | `isquemicas_coracao_masc` | Doenças Isquêmicas do Coração (masc.) | **9** | Indicadores de mortalidade por distrito [2010-2019] |
