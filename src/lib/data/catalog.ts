@@ -708,7 +708,7 @@ export const catalogData: DataCatalogItem[] = [
     formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
     isSpatial: true,
     mapLayerId: "geoses-spo",
-    githubLinks: ["https://github.com/inspercidades/geoses"],
+    githubLinks: [],
     dataset_info: [
       {
         dataset_title: "Índice GeoSES [2010]",
@@ -721,7 +721,7 @@ export const catalogData: DataCatalogItem[] = [
         period_end: 2010,
         formats: ["CSV", "Parquet", "XLSX", "GeoJSON", "GeoPackage"],
         is_spatial: true,
-        github_link: "https://github.com/inspercidades/geoses",
+        github_link: null,
       },
     ],
   },

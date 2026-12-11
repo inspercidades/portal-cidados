@@ -119,7 +119,6 @@ test("catalog collections link to their public code repositories", () => {
     10: ["https://github.com/inspercidades/data-pemob"],
     14: ["https://github.com/inspercidades/faixa-azul"],
     15: ["https://github.com/inspercidades/faixa-azul"],
-    16: ["https://github.com/inspercidades/geoses"],
   };
   for (const item of catalogData) {
     assert.deepEqual(

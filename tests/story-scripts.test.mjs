@@ -35,7 +35,7 @@ function footerRepos(locale, slug) {
 const expected = {
   "faixa-azul": ["https://github.com/inspercidades/faixa-azul"],
   adensamento: ["https://github.com/inspercidades/ic-densidade"],
-  "desigualdades-em-saude-sp": ["https://github.com/inspercidades/geoses"],
+  "desigualdades-em-saude-sp": [],
   "ilhas-de-calor": [],
 };
 
