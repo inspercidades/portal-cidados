@@ -27,7 +27,7 @@ e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 ### Removido
 
 - Índice GeoSES do Catálogo de Dados e do rodapé de Desigualdades em saúde,
-  depois da retirada da base no Dataverse. A camada continua no Mapas.
+  até o reenvio da base ao Dataverse. A camada continua no Mapas.
 
 ## [1.1.0] - 2026-10-21
 

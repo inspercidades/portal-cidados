@@ -151,9 +151,12 @@ O gerador descarta as linhas com acesso "Arquivado" e as que ainda têm o DOI
 provisório `FK2/PENDENTE`. Por isso a coleção da Linha 6 (história da
 habitação) só entra no catálogo depois da publicação no Dataverse.
 
-O Índice GeoSES (antigo item 16) saiu do catálogo porque a base foi retirada
-do Dataverse (`7IXFPX`, _deaccessioned_). A camada `geoses-spo` continua no
-mapa, sem `catalogItemId`, com `theme` próprio.
+O Índice GeoSES (item 16) fica fora do catálogo enquanto a base aguarda
+reenvio ao Dataverse (`7IXFPX` está _deaccessioned_). A camada `geoses-spo`
+continua no mapa, sem `catalogItemId`, com `theme` próprio. Depois do reenvio,
+devolva `catalogItemId: "16"` à camada e `"16"` aos `datasetIds` de
+`desigualdades-em-saude-sp`
+([cidados-data#97](https://github.com/inspercidades/cidados-data/issues/97)).
 
 ## Documentação de API relacionada
 
