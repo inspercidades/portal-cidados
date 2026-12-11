@@ -14,6 +14,9 @@ import { chrome } from "@/i18n/messages/chrome";
 import { useLocale } from "@/i18n/use-locale";
 import { STORY_HERO_ATTR, STORY_REST_ATTR } from "@/lib/story-transition";
 
+/** Id da faixa, usado pelas setas que ficam fora dela. */
+export const STORY_GALLERY_ID = "story-gallery";
+
 const LIGHTBOX_NAME = "story-lightbox";
 
 function withTransition(update: () => void, named: () => HTMLElement | null) {
@@ -114,7 +117,10 @@ export function StoryGallery({
 
   return (
     <>
-      <div className="-mx-4 flex min-w-0 max-w-[100vw] snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-8 md:scroll-px-8 md:px-8 lg:-mx-12 lg:scroll-px-12 lg:px-12 [&::-webkit-scrollbar]:hidden">
+      <div
+        id={STORY_GALLERY_ID}
+        className="-mx-4 flex min-w-0 max-w-[100vw] snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-8 md:scroll-px-8 md:px-8 lg:-mx-12 lg:scroll-px-12 lg:px-12 [&::-webkit-scrollbar]:hidden"
+      >
         {images.map((src, index) => (
           <button
             key={src}
@@ -182,9 +188,9 @@ export function StoryGallery({
                   step(-1);
                 }}
                 aria-label={copy.previousImage}
-                className="absolute top-1/2 left-2 -translate-y-1/2 cursor-pointer p-2 text-foreground transition-opacity hover:opacity-60 md:left-4"
+                className="absolute top-1/2 left-6 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center border border-foreground/10 bg-background text-foreground transition-opacity hover:opacity-60 md:left-4"
               >
-                <ArrowLeft className="h-6 w-6" />
+                <ArrowLeft className="size-4" />
               </button>
               <button
                 type="button"
@@ -193,9 +199,9 @@ export function StoryGallery({
                   step(1);
                 }}
                 aria-label={copy.nextImage}
-                className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer p-2 text-foreground transition-opacity hover:opacity-60 md:right-4"
+                className="absolute top-1/2 right-6 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center border border-foreground/10 bg-background text-foreground transition-opacity hover:opacity-60 md:right-4"
               >
-                <ArrowRight className="h-6 w-6" />
+                <ArrowRight className="size-4" />
               </button>
             </>
           ) : null}
