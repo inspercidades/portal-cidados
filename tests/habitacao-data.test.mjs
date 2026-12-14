@@ -145,12 +145,10 @@ test("city cards match the baseline data", () => {
     "en",
     `One in five of the city's jobs is in just ${top.zonas} of the 325 zones`,
   );
-  // "Num raio de 5 km da Sé está quase um quarto dos empregos da cidade, mas
-  // menos de 1 em cada 10 trabalhadores mora ali"
+  // Within 5 km of Sé: a quarter of the jobs, a tenth of the workers
   assert.equal(city.raioCentroKm, 5);
   assert.ok(city.centroEmpregosPct > 22 && city.centroEmpregosPct < 25);
   assert.ok(city.centroMoradoresPct < 10);
-  has("pt", "menos de 1 em cada 10 trabalhadores mora ali");
   // The ITBI price per m² is untreated, so neither the data nor the copy
   // cites it.
   assert.equal(city.precoM2Mediana, undefined);
@@ -163,6 +161,16 @@ test("city cards match the baseline data", () => {
 test("metro cards match the transport scenario", () => {
   const t = resumo.transporte;
   has("pt", `${t.estacoes} estações`);
+  // Linha 1-Azul at São Joaquim and Linha 4-Amarela at Higienópolis-Mackenzie
+  has(
+    "pt",
+    "ligando a Brasilândia, na Zona Norte, à estação São Joaquim, no Centro",
+  );
+  has("pt", "duas integrações com outras linhas de metrô");
+  // Part of the line opened in July 2026; the study simulates all of it.
+  has("pt", "colocá-la em operação por inteiro");
+  has("en", "bring all of it into operation");
+  has("en", "two other metro lines");
   assert.equal(linha6.estacoes.length, 15);
   // "+0,64%", "R$ 1,3 bilhão por ano, ou R$ 209 por trabalhador"
   has("pt", `+${fmt("pt", round(t.bemEstarAgregado, 2), 2)}%`);
@@ -220,7 +228,7 @@ test("the central-stretch card names the right stations and ranges", () => {
   assert.deepEqual(span("precoM2"), [15, 21]);
   has(
     "pt",
-    "os empregos saltam de 18% a 24% e o preço do metro quadrado sobe de 15% a 21%",
+    "os empregos saltam entre 18% e 24% e o preço do metro quadrado sobe entre 15% e 21%",
   );
   for (const name of stations) has("pt", name);
   // "perto das quatro primeiras estações ... os moradores diminuem quase 2%"

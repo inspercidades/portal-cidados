@@ -7,7 +7,7 @@ const pt = {
     titleLine2: "O que é melhor pra cidade?",
     authors:
       "Estudo desenvolvido por Vitor Theodoro Carboni e Adriano Borges Costa.",
-    published: "Publicado em agosto de 2026.",
+    published: "Publicado em dezembro de 2026.",
     shareTitle:
       "Levar transporte até a periferia, ou deixar mais gente morar no centro?",
     shareText: "O que é melhor pra cidade?",
@@ -25,7 +25,7 @@ const pt = {
     budgetQuestion:
       "Qual das abordagens aproxima mais as pessoas das oportunidades da cidade para cada real de investimento público?",
     budgetBody:
-      "Foi essa a pergunta que Vitor Theodoro Carboni fez na dissertação _Transporte até a periferia ou moradia no centro_, defendida no mestrado em Políticas Públicas do Insper. Ele reconstruiu São Paulo dentro de um modelo, com a cidade dividida em 325 pedaços, e simulou as duas políticas separadamente, medindo quanto cada uma melhora a vida da cidade como um todo. Mesma régua, mesmo orçamento, mesma cidade.",
+      "Foi essa a pergunta que Vitor Theodoro Carboni fez na dissertação _Transporte até a periferia ou moradia no centro_, defendida no mestrado em Políticas Públicas do Insper. Ele reconstruiu São Paulo dentro de um modelo, com a cidade dividida em 325 zonas, e simulou as duas políticas separadamente, medindo quanto cada uma melhora a vida da cidade como um todo. Mesma régua, mesmo orçamento, mesma cidade.",
     budgetClose:
       "A resposta tem um vencedor. Mas o que ela ensina não é quem ganha. É por que a disputa, no fundo, não deveria existir.",
   },
@@ -122,21 +122,21 @@ const pt = {
       },
       {
         lead: "E tem um detalhe importante.",
-        rest: "Num raio de 5 km da Sé está quase um quarto dos empregos da cidade, mas menos de 1 em cada 10 trabalhadores mora ali. O estudo testa o que acontece quando se amplia a oferta de espaço construído nessas áreas. Regras de construção muito restritivas às vezes impedem uma oferta maior de moradia e de espaço para empresas, mesmo onde já há emprego e transporte.",
+        rest: "O centro é caro, cheio de empregos, tem terreno e metrô, e mesmo assim está subocupado. Poderia receber muito mais moradores e empresas do que recebe. O que segura não é falta de demanda. Regras de construção muito restritivas às vezes impedem uma oferta maior de moradia e de espaço para empresas, mesmo onde já há emprego e transporte.",
       },
       {
         lead: "Quem mora fora do centro expandido fica refém das políticas públicas implantadas pelo Estado.",
-        rest: "Ou a rede de transporte chega até o bairro, ou os empregos passam a ficar mais perto de casa.",
+        rest: "Ou a rede de transporte chega até o bairro, ou é necessário mudar de residência para ficar mais próximo do trabalho.",
       },
     ],
   },
   method: {
     title: "Como o estudo foi feito",
     paragraphs: [
-      "A pergunta colocada no início (investir em transporte, construindo o metrô até a Zona Norte, ou usar o mesmo dinheiro para construir moradias no centro da cidade?) tem um problema escondido: como comparar coisas tão diferentes? Uma linha de metrô se mede em quilômetros de trilho e estações; moradias no centro, em metros quadrados construídos. Para responder, Vitor Carboni precisava de uma régua única. A que ele escolheu foi **o bem-estar: o quanto a vida dos moradores melhora**, somando tempo de deslocamento, acesso a empregos, salários e custo da moradia.",
-      "A ferramenta que permite essa conta é um **modelo de equilíbrio espacial**, o Cities Spatial Model, criado por pesquisadores da London School of Economics e do Banco Mundial. Funciona como **uma maquete matemática da cidade**: das 343 zonas OD de São Paulo, 325 entram na amostra do estudo. As demais aparecem em cinza no mapa. Cada zona da amostra carrega dados de trabalhadores residentes, empregos, preço do metro quadrado e terreno disponível, além de tempos de viagem calculados entre as zonas. Quando falamos em moradores nos resultados, estamos falando dos trabalhadores residentes representados pelo modelo.",
+      "A pergunta colocada no início (investir em transporte, construindo o metrô até a Zona Norte, ou usar o mesmo dinheiro para construir moradias no centro da cidade?) tem um problema escondido: como comparar coisas tão diferentes? Uma linha de metrô se mede em quilômetros de trilho e estações; moradias no centro, em metros quadrados construídos. Para responder, Carboni precisava de uma régua única. A que ele escolheu foi **o bem-estar: o quanto a vida dos moradores melhora**, somando tempo de deslocamento, acesso a empregos, salários e custo da moradia.",
+      "A ferramenta que permite essa conta é um **modelo de equilíbrio espacial**, o Cities Spatial Model, criado por pesquisadores da London School of Economics e do Banco Mundial. Funciona como **uma maquete matemática da cidade**: São Paulo é dividida em 325 zonas, as que aparecem coloridas no mapa. Cada zona carrega seus dados reais: quantas pessoas moram ali, quantos empregos existem, o preço do metro quadrado, o terreno disponível e o tempo de viagem até cada uma das outras zonas.",
       "O primeiro passo foi reconstruir a cidade de hoje dentro do modelo. A partir dos dados observados, ele deduz o que não se vê diretamente, como o salário médio pago em cada zona e a intensidade de construção de cada lugar, até chegar a **uma réplica digital em equilíbrio**: uma São Paulo virtual em que cada família e cada empresa está onde está porque, dados os preços, salários e tempos de viagem, não há lugar melhor para ela. É a cidade que você acabou de percorrer, agora viva dentro do computador.",
-      "Com a réplica calibrada, vêm os experimentos. Vitor Carboni aplica **um choque de cada vez** e deixa a cidade virtual reagir. No primeiro cenário, a Linha 6-Laranja entra em operação e os tempos de viagem caem ao longo do seu corredor. No segundo, os mesmos **R$ 10,3 bilhões** (o investimento estimado da Linha 6) viram construção em oito zonas do centro: cerca de **5,3 milhões de metros quadrados** a mais de moradia e espaço para empresas. A cada choque, moradores se mudam, empresas se realocam, preços e salários se ajustam, até a cidade se estabilizar num novo equilíbrio.",
+      "Com a réplica calibrada, vêm os experimentos. Carboni aplica **um choque de cada vez** e deixa a cidade virtual reagir. No primeiro cenário, a Linha 6-Laranja entra em operação e os tempos de viagem caem ao longo do seu corredor. No segundo, os mesmos **R$ 10,3 bilhões** (o investimento estimado da Linha 6) viram construção em oito zonas do centro: cerca de **5,3 milhões de metros quadrados** a mais de moradia e espaço para empresas. A cada choque, moradores se mudam, empresas se realocam, preços e salários se ajustam, até a cidade se estabilizar num novo equilíbrio.",
       "No fim, cada futuro simulado é comparado com o presente pela mesma régua: **quanto o bem-estar da cidade inteira subiu**. Esse ganho pode ser traduzido em dinheiro (quanto de renda seria preciso dar às pessoas para produzir a mesma melhora) e confrontado com o custo de cada política. É essa análise custo-benefício que revela o que você vai ver a seguir: **as duas políticas se pagam, mas por caminhos diferentes**.",
     ],
   },
@@ -146,8 +146,8 @@ const pt = {
         rest: "A réplica digital simulou dois futuros para aproximar as pessoas das oportunidades: num, elas chegam mais rápido até lá; no outro, passam a morar onde as oportunidades já estão. Vamos a eles, um de cada vez.",
       },
       {
-        lead: "O primeiro cenário: terminar a Linha 6-Laranja e colocá-la em operação.",
-        rest: "São 15 estações e 15,3 km ligando a Brasilândia, na Zona Norte, à Liberdade, no Centro, em 23 minutos de ponta a ponta, com conexões à rede de trem e metrô. Investimento estimado: R$ 10,3 bilhões.",
+        lead: "O primeiro cenário: terminar a Linha 6-Laranja e colocá-la em operação por inteiro.",
+        rest: "São 15 estações e 15,3 km ligando a Brasilândia, na Zona Norte, à estação São Joaquim, no Centro, em 23 minutos de ponta a ponta, com conexão à rede de trem e duas integrações com outras linhas de metrô. O investimento estimado é de R$ 10,3 bilhões.",
       },
       {
         lead: "Perto dos trilhos, o efeito é forte.",
@@ -155,7 +155,7 @@ const pt = {
       },
       {
         lead: "No trecho mais central, acontece o oposto: vira polo de trabalho.",
-        rest: "Nas zonas das estações 14 Bis-Saracura, FAAP-Pacaembu, PUC-Cardoso de Almeida e Sesc Pompeia, os empregos saltam de 18% a 24% e o preço do metro quadrado sobe de 15% a 21%. Já perto das quatro primeiras estações, de São Joaquim a Higienópolis-Mackenzie, os moradores diminuem quase 2%: parte deles cede lugar às empresas e se muda para as vizinhanças.",
+        rest: "Nas zonas das estações 14 Bis-Saracura, FAAP-Pacaembu, PUC-Cardoso de Almeida e Sesc Pompeia, os empregos saltam entre 18% e 24% e o preço do metro quadrado sobe entre 15% e 21%. Já perto das quatro primeiras estações, de São Joaquim a Higienópolis-Mackenzie, os moradores diminuem quase 2%: parte deles cede lugar às empresas e se muda para as vizinhanças.",
       },
       {
         big: "+0,64%",
@@ -219,7 +219,7 @@ const en = {
       "Bring transit out to the periphery, or let more people live in the center?",
     titleLine2: "What is better for the city?",
     authors: "Study by Vitor Theodoro Carboni and Adriano Borges Costa.",
-    published: "Published in August 2026.",
+    published: "Published in December 2026.",
     shareTitle:
       "Bring transit out to the periphery, or let more people live in the center?",
     shareText: "What is better for the city?",
@@ -237,7 +237,7 @@ const en = {
     budgetQuestion:
       "Which approach brings people closer to the city's opportunities for each real of public investment?",
     budgetBody:
-      "That is the question Vitor Theodoro Carboni asked in the dissertation _Transit to the periphery or housing in the center_, defended in the master's in Public Policy at Insper. He rebuilt São Paulo inside a model, with the city split into 325 pieces, and simulated the two policies separately, measuring how much each one improves life in the city as a whole. Same yardstick, same budget, same city.",
+      "That is the question Vitor Theodoro Carboni asked in the dissertation _Transit to the periphery or housing in the center_, defended in the master's in Public Policy at Insper. He rebuilt São Paulo inside a model, with the city split into 325 zones, and simulated the two policies separately, measuring how much each one improves life in the city as a whole. Same yardstick, same budget, same city.",
     budgetClose:
       "The answer has a winner. But what it teaches is not who wins. It is why the contest, at bottom, should not exist.",
   },
@@ -333,21 +333,21 @@ const en = {
       },
       {
         lead: "And there is an important detail.",
-        rest: "Within 5 km of Sé sits almost a quarter of the city's jobs, but fewer than 1 in 10 workers lives there. The study tests what happens when more built space is made available in these areas. Very restrictive building rules can sometimes block a larger supply of housing and of space for firms, even where jobs and transit are already in place.",
+        rest: "The center is expensive, full of jobs, has land and metro lines, and is still underoccupied. It could take in far more residents and firms than it does. Lack of demand is not what holds it back. Very restrictive building rules can sometimes block a larger supply of housing and of space for firms, even where jobs and transit are already in place.",
       },
       {
         lead: "Whoever lives outside the expanded center is hostage to the public policies the State puts in place.",
-        rest: "Either the transit network reaches the neighborhood, or jobs move closer to home.",
+        rest: "Either the transit network reaches the neighborhood, or people have to move to live closer to work.",
       },
     ],
   },
   method: {
     title: "How the study was done",
     paragraphs: [
-      "The question posed at the start (invest in transit, building the metro out to the North Zone, or use the same money to build housing in the center?) hides a problem: how do you compare things so different? A metro line is measured in kilometers of track and stations; housing in the center, in square meters built. To answer, Vitor Carboni needed a single yardstick. The one he chose was **welfare: how much residents' lives improve**, adding up travel time, access to jobs, wages, and the cost of housing.",
-      "The tool that makes that calculation possible is a **spatial equilibrium model**, the Cities Spatial Model, created by researchers at the London School of Economics and the World Bank. It works as **a mathematical model of the city**: 325 of São Paulo's 343 OD zones enter the study sample. The others appear in gray on the map. Each sample zone carries data on resident workers, jobs, price per square meter and available land, plus travel times calculated between zones. Residents in the results means the resident workers represented by the model.",
+      "The question posed at the start (invest in transit, building the metro out to the North Zone, or use the same money to build housing in the center?) hides a problem: how do you compare things so different? A metro line is measured in kilometers of track and stations; housing in the center, in square meters built. To answer, Carboni needed a single yardstick. The one he chose was **welfare: how much residents' lives improve**, adding up travel time, access to jobs, wages, and the cost of housing.",
+      "The tool that makes that calculation possible is a **spatial equilibrium model**, the Cities Spatial Model, created by researchers at the London School of Economics and the World Bank. It works as **a mathematical model of the city**: São Paulo is divided into 325 zones, the ones shown in color on the map. Each zone carries its real data: how many people live there, how many jobs there are, the price per square meter, the available land, and the travel time to each of the other zones.",
       "The first step was to rebuild today's city inside the model. From the observed data, he infers what cannot be seen directly, such as the average wage paid in each zone and how intensely each place is built, until he reaches **a digital replica in equilibrium**: a virtual São Paulo in which every household and every firm is where it is because, given prices, wages, and travel times, there is no better place for it. It is the city you just walked through, now alive inside the computer.",
-      "With the replica calibrated, the experiments begin. Vitor Carboni applies **one shock at a time** and lets the virtual city react. In the first scenario, Line 6-Orange starts running and travel times fall along its corridor. In the second, the same **R$ 10.3 billion** (the estimated investment in Line 6) becomes construction in eight zones of the center: about **5.3 million square meters** more of housing and space for firms. With each shock, residents move, firms relocate, and prices and wages adjust, until the city settles into a new equilibrium.",
+      "With the replica calibrated, the experiments begin. Carboni applies **one shock at a time** and lets the virtual city react. In the first scenario, Line 6-Orange starts running and travel times fall along its corridor. In the second, the same **R$ 10.3 billion** (the estimated investment in Line 6) becomes construction in eight zones of the center: about **5.3 million square meters** more of housing and space for firms. With each shock, residents move, firms relocate, and prices and wages adjust, until the city settles into a new equilibrium.",
       "In the end, each simulated future is compared with the present on the same yardstick: **how much the whole city's welfare rose**. That gain can be translated into money (how much income people would need to produce the same improvement) and set against the cost of each policy. That cost-benefit analysis is what you will see next: **both policies pay for themselves, but along different paths**.",
     ],
   },
@@ -357,8 +357,8 @@ const en = {
         rest: "The digital replica simulated two futures for bringing people closer to opportunity: in one, they get there faster; in the other, they come to live where opportunity already is. Let's take them one at a time.",
       },
       {
-        lead: "The first scenario: finish Line 6-Orange and bring it into operation.",
-        rest: "Fifteen stations and 15.3 km linking Brasilândia, in the North Zone, to Liberdade, in the center, in 23 minutes end to end, connecting to the train and metro network. Estimated investment: R$ 10.3 billion.",
+        lead: "The first scenario: finish Line 6-Orange and bring all of it into operation.",
+        rest: "Fifteen stations and 15.3 km linking Brasilândia, in the North Zone, to São Joaquim station, in the center, in 23 minutes end to end, connecting to the train network and to two other metro lines. The estimated investment is R$ 10.3 billion.",
       },
       {
         lead: "Near the tracks, the effect is strong.",
