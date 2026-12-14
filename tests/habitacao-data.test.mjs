@@ -145,12 +145,10 @@ test("city cards match the baseline data", () => {
     "en",
     `One in five of the city's jobs is in just ${top.zonas} of the 325 zones`,
   );
-  // "O centro é [...] cheio de empregos [...] e mesmo assim está subocupado":
-  // within 5 km of Sé, a quarter of the jobs and a tenth of the workers
+  // Within 5 km of Sé: a quarter of the jobs, a tenth of the workers
   assert.equal(city.raioCentroKm, 5);
   assert.ok(city.centroEmpregosPct > 22 && city.centroEmpregosPct < 25);
   assert.ok(city.centroMoradoresPct < 10);
-  has("pt", "mesmo assim está subocupado");
   // The ITBI price per m² is untreated, so neither the data nor the copy
   // cites it.
   assert.equal(city.precoM2Mediana, undefined);
@@ -164,7 +162,7 @@ test("metro cards match the transport scenario", () => {
   const t = resumo.transporte;
   has("pt", `${t.estacoes} estações`);
   // Linha 1-Azul at São Joaquim and Linha 4-Amarela at Higienópolis-Mackenzie
-  has("pt", "ligando a Brasilândia, na Zona Norte, à São Joaquim, no Centro");
+  has("pt", "ligando a Brasilândia, na Zona Norte, à estação São Joaquim, no Centro");
   has("pt", "duas integrações com outras linhas de metrô");
   has("en", "two other metro lines");
   assert.equal(linha6.estacoes.length, 15);

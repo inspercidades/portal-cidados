@@ -147,7 +147,7 @@ const pt = {
       },
       {
         lead: "O primeiro cenário: terminar a Linha 6-Laranja e colocá-la em operação.",
-        rest: "São 15 estações e 15,3 km ligando a Brasilândia, na Zona Norte, à São Joaquim, no Centro, em 23 minutos de ponta a ponta, com conexão à rede de trem e duas integrações com outras linhas de metrô. O investimento estimado é de R$ 10,3 bilhões.",
+        rest: "São 15 estações e 15,3 km ligando a Brasilândia, na Zona Norte, à estação São Joaquim, no Centro, em 23 minutos de ponta a ponta, com conexão à rede de trem e duas integrações com outras linhas de metrô. O investimento estimado é de R$ 10,3 bilhões.",
       },
       {
         lead: "Perto dos trilhos, o efeito é forte.",
@@ -358,7 +358,7 @@ const en = {
       },
       {
         lead: "The first scenario: finish Line 6-Orange and bring it into operation.",
-        rest: "Fifteen stations and 15.3 km linking Brasilândia, in the North Zone, to São Joaquim, in the center, in 23 minutes end to end, connecting to the train network and to two other metro lines. The estimated investment is R$ 10.3 billion.",
+        rest: "Fifteen stations and 15.3 km linking Brasilândia, in the North Zone, to São Joaquim station, in the center, in 23 minutes end to end, connecting to the train network and to two other metro lines. The estimated investment is R$ 10.3 billion.",
       },
       {
         lead: "Near the tracks, the effect is strong.",
