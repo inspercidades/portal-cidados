@@ -252,15 +252,15 @@ fica com `preserveDrawingBuffer` ligado. As fontes do desenho saem de
 
 Os JPG em `public/basemaps/{light,dark,satellite}.jpg` (800×360, sem rótulos)
 são dos estilos Mapbox do projeto, não tiles de outro provedor. Para gerar de
-novo, com o token no `.env` e o Chrome instalado:
+novo, com o token no `.env.local` ou no `.env`, o Chrome instalado e o Node 22.18
+ou mais recente (o resto do projeto roda no Node 20):
 
 ```bash
 node scripts/render-basemap-previews.mjs
 ```
 
 O script abre cada estilo com mapbox-gl, esconde as camadas `symbol` e grava
-o JPEG. Os caminhos dos estilos estão no script e têm de acompanhar
-`lib/base-maps.ts`.
+o JPEG. Os estilos vêm de `lib/base-maps.ts`.
 
 ### Linha do tempo
 
