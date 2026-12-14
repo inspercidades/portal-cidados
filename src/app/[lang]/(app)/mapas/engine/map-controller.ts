@@ -1,7 +1,7 @@
 import mapboxgl from "mapbox-gl";
+import { createBasemapStyledLayer } from "../lib/basemap-layer-styles";
 import type { CityLayer } from "../lib/city-layers";
 import { getHoverOutlineLayerId } from "../lib/hover-outline";
-import { createStyledLayer } from "../lib/layer-styles";
 import type { MapCamera } from "../lib/url-state";
 import { attachHover, HoverPopup } from "./hover";
 
@@ -53,11 +53,12 @@ const FALLBACK_PAINT: Record<LayerType, Record<string, unknown>> = {
   symbol: { "text-color": FALLBACK_COLOR },
 };
 
-function buildLayer(layer: DataLayer): mapboxgl.AnyLayer {
-  const styled = createStyledLayer(
+function buildLayer(layer: DataLayer, mapStyle: string): mapboxgl.AnyLayer {
+  const styled = createBasemapStyledLayer(
     layer.id,
     layer.sourceLayer,
     layer.tilesetId,
+    mapStyle,
   );
   if (styled) {
     return {
@@ -239,7 +240,7 @@ export class GeoMapController {
               url: `mapbox://${layer.tilesetId}`,
             });
           }
-          this.map.addLayer(buildLayer(layer));
+          this.map.addLayer(buildLayer(layer, this.style));
           entry = {
             detachHover: attachHover(this.map, layer, this.hover),
             opacity: null,

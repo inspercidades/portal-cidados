@@ -116,11 +116,12 @@ const MAP_FILL: CSSProperties = {
 function legendEntries(
   layersById: ReadonlyMap<string, GeoportalLayer>,
   ids: readonly (string | null)[],
+  baseMap: string,
   caption?: string,
 ): LegendEntry[] {
   return ids.flatMap((id) => {
     const layer = id ? layersById.get(id) : undefined;
-    return layer?.layerType ? [{ layer, caption }] : [];
+    return layer?.layerType ? [{ layer, caption, baseMap }] : [];
   });
 }
 
@@ -484,22 +485,28 @@ export default function Geoportal() {
 
   const { compare } = state;
   const normalLegend = useMemo(
-    () => legendEntries(layersById, [...state.layers].reverse()),
-    [layersById, state.layers],
+    () => legendEntries(layersById, [...state.layers].reverse(), state.baseMap),
+    [layersById, state.layers, state.baseMap],
   );
   const leftLegend = useMemo(
     () =>
-      legendEntries(layersById, [compare.left], stacked ? copy.top : copy.left),
-    [layersById, compare.left, stacked, copy],
+      legendEntries(
+        layersById,
+        [compare.left],
+        state.baseMap,
+        stacked ? copy.top : copy.left,
+      ),
+    [layersById, compare.left, state.baseMap, stacked, copy],
   );
   const rightLegend = useMemo(
     () =>
       legendEntries(
         layersById,
         [compare.right],
+        state.baseMap,
         stacked ? copy.bottom : copy.right,
       ),
-    [layersById, compare.right, stacked, copy],
+    [layersById, compare.right, state.baseMap, stacked, copy],
   );
   const stackedLegend = useMemo(
     () => [...leftLegend, ...rightLegend],
