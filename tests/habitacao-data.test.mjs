@@ -132,13 +132,19 @@ test("city cards match the baseline data", () => {
   has("pt", "quase 7 em cada 10 trabalhadores moram a mais de 10 km da Sé");
   // "As zonas mais cheias de moradores ficam no centro"
   assert.ok(city.decilTopoMoradia.distanciaMediaSeKm < 6);
-  // "Um décimo das zonas, todas a menos de 9 km da Sé, reúne um quinto dos
-  // empregos da cidade em só 2,4% do terreno"
+  // "Um em cada cinco empregos da cidade está em apenas 33 das 325 zonas,
+  // todas a menos de 9 km da Sé"
   const top = city.decilTopoEmpregos;
-  assert.ok(top.zonas >= 32 && top.zonas <= 33);
   assert.ok(top.distanciaMaxSeKm < 9);
   assert.ok(top.empregosPct >= 19 && top.empregosPct < 22);
-  has("pt", `só ${fmt("pt", round(top.terrenoPct, 1), 1)}% do terreno`);
+  has(
+    "pt",
+    `Um em cada cinco empregos da cidade está em apenas ${top.zonas} das 325 zonas`,
+  );
+  has(
+    "en",
+    `One in five of the city's jobs is in just ${top.zonas} of the 325 zones`,
+  );
   // "Num raio de 5 km da Sé está quase um quarto dos empregos da cidade, mas
   // menos de 1 em cada 10 trabalhadores mora ali"
   assert.equal(city.raioCentroKm, 5);
@@ -262,7 +268,10 @@ test("densification cards match the land-use scenario", () => {
   assert.equal(round(a.precoM2MediaCidade), -1);
   assert.ok(a.zonasPrecoCai >= 324);
   has("pt", "cai perto de 1% na cidade inteira");
-  // Conclusion: "devolve mais por real investido em ambos os cenários testados"
+  // Conclusion: "devolve mais por real investido em todas as combinações de
+  // prazo e taxa de desconto testadas"
+  has("pt", "em todas as combinações de prazo e taxa de desconto testadas");
+  has("en", "in every combination of time horizon and discount rate tested");
   for (const row of resumo.transporte.beneficioCusto) {
     const other = a.beneficioCusto.find(
       (item) =>

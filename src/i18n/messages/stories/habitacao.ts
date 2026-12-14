@@ -114,11 +114,11 @@ const pt = {
       },
       {
         lead: "O emprego se concentra.",
-        rest: "Um décimo das zonas, todas a menos de 9 km da Sé, reúne um quinto dos empregos da cidade em só 2,4% do terreno. É uma mancha pequena cercada por uma cidade imensa.",
+        rest: "Um em cada cinco empregos da cidade está em apenas 33 das 325 zonas, todas a menos de 9 km da Sé.",
       },
       {
-        lead: "Compare os dois desenhos.",
-        rest: "Os dois mapas não coincidem. A moradia se espalha mais que o emprego: quem vive distante dos polos de trabalho precisa vencer essa separação todos os dias.",
+        lead: "Casa e trabalho ficam longe um do outro.",
+        rest: "O emprego é mais concentrado que a moradia. Quem vive distante dos polos de trabalho precisa vencer essa separação todos os dias.",
       },
       {
         lead: "E tem um detalhe importante.",
@@ -188,7 +188,7 @@ const pt = {
   conclusion: {
     title: "Conclusão",
     paragraphs: [
-      "A resposta do estudo é menos preto no branco do que a pergunta sugere. No total, o metrô vence: entrega um ganho de bem-estar maior (+0,64% contra +0,55%) e devolve mais por real investido em ambos os cenários testados. Mas a moradia no centro chega perto e distribui melhor: nenhuma zona ganha menos de 0,44%, e em 228 das 325 zonas o ganho dela supera o do metrô. As duas políticas se pagam com folga. Não existe, portanto, uma escolha entre uma política que funciona e outra que não funciona.",
+      "A resposta do estudo é menos preto no branco do que a pergunta sugere. No total, o metrô vence: entrega um ganho de bem-estar maior (+0,64% contra +0,55%) e devolve mais por real investido em todas as combinações de prazo e taxa de desconto testadas. Mas a moradia no centro chega perto e distribui melhor: nenhuma zona ganha menos de 0,44%, e em 228 das 325 zonas o ganho dela supera o do metrô. As duas políticas se pagam com folga. Não existe, portanto, uma escolha entre uma política que funciona e outra que não funciona.",
       "Existe algo mais interessante: as duas funcionam por caminhos que quase não se cruzam. O metrô melhora a vida quase inteiramente por um único canal: encurtar o tempo entre a casa e o trabalho. A moradia no centro não mexe em tempo de viagem nenhum: o centro mais barato atrai empresas, a disputa por trabalhadores empurra os salários para cima, e trabalhar ali passa a valer mais a pena para quem mora em qualquer parte da cidade, enquanto o preço do metro quadrado cai perto de 1% na cidade inteira. São mecanismos diferentes, que não competem entre si.",
     ],
   },
@@ -325,11 +325,11 @@ const en = {
       },
       {
         lead: "Jobs concentrate.",
-        rest: "A tenth of the zones, all within 9 km of Sé, holds a fifth of the city's jobs on just 2.4% of its land. It is a small patch surrounded by an immense city.",
+        rest: "One in five of the city's jobs is in just 33 of the 325 zones, all within 9 km of Sé.",
       },
       {
-        lead: "Compare the two patterns.",
-        rest: "The two maps do not match. Homes are more spread out than jobs: people who live far from employment centers have to bridge that gap every day.",
+        lead: "Home and work are far apart.",
+        rest: "Jobs are more concentrated than homes. People who live far from employment centers have to bridge that gap every day.",
       },
       {
         lead: "And there is an important detail.",
@@ -399,7 +399,7 @@ const en = {
   conclusion: {
     title: "Conclusion",
     paragraphs: [
-      "The study's answer is less black and white than the question suggests. In total, the metro wins: it delivers a larger welfare gain (+0.64% against +0.55%) and returns more per real invested in both scenarios tested. But housing in the center comes close and spreads the gain better: no zone gains less than 0.44%, and in 228 of the 325 zones its gain beats the metro's. Both policies pay for themselves comfortably. There is, then, no choice between a policy that works and one that does not.",
+      "The study's answer is less black and white than the question suggests. In total, the metro wins: it delivers a larger welfare gain (+0.64% against +0.55%) and returns more per real invested in every combination of time horizon and discount rate tested. But housing in the center comes close and spreads the gain better: no zone gains less than 0.44%, and in 228 of the 325 zones its gain beats the metro's. Both policies pay for themselves comfortably. There is, then, no choice between a policy that works and one that does not.",
       "There is something more interesting: the two work along paths that barely cross. The metro improves life almost entirely through a single channel: shortening the time between home and work. Housing in the center does not change travel time at all: a cheaper center attracts firms, competition for workers pushes wages up, and working there becomes more worthwhile for people who live in any part of the city, while the price per square meter falls by close to 1% citywide. They are different mechanisms, and they do not compete with each other.",
     ],
   },
