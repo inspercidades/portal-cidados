@@ -28,7 +28,9 @@
 ## Instalação
 
 ```bash
-# 1. Instale as dependências (usa package-lock.json)
+# 1. Clone o repositório e instale as dependências (usa package-lock.json)
+git clone https://github.com/techinsper/portal-cidados-web.git
+cd portal-cidados-web
 npm install
 
 # 2. Crie o arquivo de variáveis de ambiente local
@@ -97,7 +99,7 @@ Definidos em [`package.json`](../../package.json):
 ## Estrutura de pastas
 
 ```
-portal-cidados/
+portal-cidados-web/
 ├── docs/                       # Documentação técnica (inclui este manual)
 ├── public/                     # Assets estáticos (imagens, vídeos, ícones)
 │   ├── assets/vizN/            # Thumbnails das histórias (home)

@@ -130,8 +130,8 @@ graph TD
 
 ```bash
 # Clone o repositório
-git clone [repository-url]
-cd portal-cidados
+git clone https://github.com/techinsper/portal-cidados-web.git
+cd portal-cidados-web
 
 # Instale as dependências
 npm install
@@ -288,10 +288,10 @@ NEXT_PUBLIC_CLARITY_ID=xxxxxxxxxx          # opcional (Microsoft Clarity)
 
 ### Como Contribuir
 
-1. Fork o repositório
-2. Crie uma branch para sua feature
+1. Clone [`techinsper/portal-cidados-web`](https://github.com/techinsper/portal-cidados-web)
+2. Crie uma branch a partir da `develop`
 3. Faça commit das mudanças
-4. Abra um Pull Request
+4. Abra um Pull Request para a `develop`
 
 ### Padrões de Commit
 

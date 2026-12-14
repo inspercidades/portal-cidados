@@ -152,10 +152,11 @@ chore: manutenção
 
 Fluxo:
 
-1. Crie uma branch a partir da principal.
+1. Em [`techinsper/portal-cidados-web`](https://github.com/techinsper/portal-cidados-web), crie uma
+   branch a partir da `develop`.
 2. Faça commits pequenos e descritivos.
 3. Rode `npm run lint` e `npm run build` localmente.
-4. Abra um PR com descrição do que muda e por quê; inclua screenshots/vídeos
+4. Abra um PR para a `develop` com descrição do que muda e por quê; inclua screenshots/vídeos
    quando afetar UI.
 
 ## Checklist de PR
