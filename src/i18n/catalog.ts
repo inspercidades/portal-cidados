@@ -170,10 +170,10 @@ const phrases: Record<string, string> = {
     "Traffic crashes aggregated by street [2022-2025]",
   "Localização de trechos com sinistros de trânsito entre 2022 e 2025. Sinistros individuais foram agregados em trechos de vias.":
     "Location of segments with traffic crashes between 2022 and 2025. Individual crashes were aggregated onto street segments.",
-  "Trechos com faixas dedicadas a motociclistas (Faixa Azul) [2022-2025]":
-    "Segments with motorcycle lanes (Faixa Azul) [2022-2025]",
-  "Localização dos trechos com faixas de trânsito dedicadas a motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.":
-    "Location of motorcycle-only lanes (Faixa Azul) implemented in São Paulo from 2022 to 2025.",
+  "Trechos com faixas preferenciais para motociclistas (Faixa Azul) [2022-2025]":
+    "Segments with preferential motorcycle lanes (Faixa Azul) [2022-2025]",
+  "Localização dos trechos com faixas de trânsito preferenciais para motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.":
+    "Location of preferential motorcycle lanes (Faixa Azul) implemented in São Paulo from 2022 to 2025.",
 };
 
 function phrase(locale: Locale, value: string): string {

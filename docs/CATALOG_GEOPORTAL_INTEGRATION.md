@@ -78,7 +78,7 @@ A tabela abaixo documenta todas as relações entre camadas do Geoportal e regis
 | Rio de Janeiro | `ic_pontos-90vwh4` | Ilhas de Calor (pontos de captura) | **8** | Medições de ilhas de calor e qualidade do ar, Favela da Maré-RJ [2023] |
 | Rio de Janeiro | `quali_area-1ci0wo` | Qualidade do Ar | **8** | Medições de ilhas de calor e qualidade do ar, Favela da Maré-RJ [2023] |
 | Rio de Janeiro | `quali_pontos-b424eh` | Qualidade do Ar (pontos de captura) | **8** | Medições de ilhas de calor e qualidade do ar, Favela da Maré-RJ [2023] |
-| São Paulo | `faixa-azul-trechos-spo` | Faixa Azul | **15** | Trechos com Faixas Dedicadas a Motociclistas (Faixa Azul) [2022-2025] |
+| São Paulo | `faixa-azul-trechos-spo` | Faixa Azul | **15** | Trechos com faixas preferenciais para motociclistas (Faixa Azul) [2022-2025] |
 | São Paulo | `sinistros-por-distrito-spo` | Sinistros por Distrito | **14** | Sinistros de Trânsito [2022-2025] |
 | São Paulo | `sinistros-por-trecho-spo` | Sinistros em Trechos de Vias | **14** | Sinistros de Trânsito [2022-2025] |
 | São Paulo | `densidade-hab-setor` | Densidade Hab. (setor censitário) | **2** | Densidade Populacional e Verticalização [2022,2024] |

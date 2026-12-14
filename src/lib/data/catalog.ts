@@ -645,9 +645,9 @@ export const catalogData: DataCatalogItem[] = [
   {
     id: "15",
     title:
-      "Trechos com faixas dedicadas a motociclistas (Faixa Azul) [2022-2025]",
+      "Trechos com faixas preferenciais para motociclistas (Faixa Azul) [2022-2025]",
     description:
-      "Localização dos trechos com faixas de trânsito dedicadas a motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.",
+      "Localização dos trechos com faixas de trânsito preferenciais para motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.",
     theme: "Mobilidade",
     region: "São Paulo",
     accessMethod: "Disponível para download",
@@ -669,9 +669,9 @@ export const catalogData: DataCatalogItem[] = [
     dataset_info: [
       {
         dataset_title:
-          "Trechos com faixas dedicadas a motociclistas (Faixa Azul) [2022-2025]",
+          "Trechos com faixas preferenciais para motociclistas (Faixa Azul) [2022-2025]",
         dataset_description:
-          "Localização dos trechos com faixas de trânsito dedicadas a motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.",
+          "Localização dos trechos com faixas de trânsito preferenciais para motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.",
         dataset_link:
           "https://dataverse.datascience.insper.edu.br/dataset.xhtml?persistentId=doi:10.60873/FK2/A4AC1I",
         source: "CET-SP",

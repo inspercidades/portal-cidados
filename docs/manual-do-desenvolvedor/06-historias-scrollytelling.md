@@ -111,7 +111,7 @@ A `page.tsx` declara os metadados e a ordem narrativa das seções. Exemplo real
 // src/app/(app)/historias/(stories)/faixa-azul/page.tsx
 export const metadata: Metadata = buildMetadata({
   title: "A Faixa Azul tornou o trânsito mais seguro?",
-  description: "Avaliação do impacto das faixas dedicadas à motociclistas ...",
+  description: "Avaliação do impacto das faixas preferenciais para motociclistas ...",
   path: "/historias/faixa-azul",
   image: "/assets/viz4/viz4.1.png",
   type: "article",
@@ -122,7 +122,7 @@ export default function FaixaAzulPage() {
     <>
       <StoryJsonLd
         title="A Faixa Azul tornou o trânsito mais seguro?"
-        description="Avaliação do impacto das faixas dedicadas à motociclistas ..."
+        description="Avaliação do impacto das faixas preferenciais para motociclistas ..."
         path="/historias/faixa-azul"
         image="/assets/viz4/viz4.1.png"
       />
