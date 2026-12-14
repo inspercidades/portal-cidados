@@ -79,6 +79,54 @@ test("both sets preserve every property, scale operator and class break", () => 
   }
 });
 
+test("Linha 6 zones keep high values visible on every basemap", () => {
+  const luminance = (hex) =>
+    [1, 3, 5]
+      .map((start) => Number.parseInt(hex.slice(start, start + 2), 16))
+      .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const zones = layers.filter(
+    (layer) =>
+      layer.tilesetId === "observatorio-nacional.linha6-adensamento" &&
+      layer.layerType === "fill",
+  );
+  assert.equal(zones.length, 6);
+  for (const layer of zones) {
+    for (const baseMap of BASE_MAP_IDS) {
+      const [, , scale] = getBasemapLayerStyle(layer.id, baseMap).paint[
+        "fill-color"
+      ];
+      const ramp = scale
+        .filter((v) => typeof v === "string" && v.startsWith("#"))
+        .map(luminance);
+      const ordered = [...ramp].sort((a, b) =>
+        baseMap === "light" ? b - a : a - b,
+      );
+      assert.deepEqual(ramp, ordered, `${baseMap}: ${layer.id}`);
+    }
+  }
+});
+
+test("legend ranges follow the page language", () => {
+  const values = (lang) =>
+    getBasemapLayerLegend("preco_itbi_zona_od", "light", lang).map(
+      (item) => item.value,
+    );
+  assert.deepEqual(values("pt").slice(0, 3), [
+    "< 3.500",
+    "3.500 a 4.000",
+    "4.000 a 4.500",
+  ]);
+  assert.deepEqual(values("en").slice(0, 3), [
+    "< 3,500",
+    "3,500 to 4,000",
+    "4,000 to 4,500",
+  ]);
+  assert.equal(
+    getBasemapLayerLegend("bem_estar_linha6", "dark", "en")[1].value,
+    "0.3 to 0.4",
+  );
+});
+
 test("the light handoff matches by id, including aliases of the source layer", () => {
   for (const style of Object.values(lightLayerStyles)) {
     const layer = layers.find((layer) => layer.id === style.id);

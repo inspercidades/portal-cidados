@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/config";
 import { BASE_MAP_STYLES } from "./base-maps";
 import {
   extractLegendFromPaint,
@@ -42,7 +43,8 @@ export function createBasemapStyledLayer(
 export function getBasemapLayerLegend(
   idOrSourceLayer: string,
   baseMap: string,
+  lang: Locale = "pt",
 ) {
   const style = getBasemapLayerStyle(idOrSourceLayer, baseMap);
-  return style ? extractLegendFromPaint(style) : null;
+  return style ? extractLegendFromPaint(style, lang) : null;
 }

@@ -7,6 +7,7 @@ export const THEME_ORDER = [
   "Mobilidade",
   "Clima e Meio Ambiente",
   "Habitação e Mercado Imobiliário",
+  "Trabalho e Renda",
   "Saúde",
   "Multidisciplinar e Transversal",
 ] as const;
