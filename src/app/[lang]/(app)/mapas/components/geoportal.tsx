@@ -534,6 +534,10 @@ export default function Geoportal() {
       rightLegend,
     ],
   );
+  // A exportação espera o mapa carregar. A ref dá a legenda do mapa capturado,
+  // mesmo que o mapa base mude durante a espera.
+  const legendGroupsRef = useRef(legendGroups);
+  legendGroupsRef.current = legendGroups;
   const hasLegend = legendGroups.some((group) => group.entries.length > 0);
   useEffect(() => {
     if (hasLegend) return;
@@ -591,7 +595,7 @@ export default function Geoportal() {
       showLogo: fields.showLogo,
       legends: fields.showLegend
         ? legendExportGroups(
-            legendGroups.flatMap((group) => group.entries),
+            legendGroupsRef.current.flatMap((group) => group.entries),
             copy,
           )
         : [],
