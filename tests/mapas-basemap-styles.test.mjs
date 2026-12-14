@@ -106,6 +106,36 @@ test("Linha 6 zones keep high values visible on every basemap", () => {
   }
 });
 
+test("quantities use one blue hue on the light map", () => {
+  // Matiz do azul (graus). O verde do YlGnBu, perto de 100 a 170, disputava
+  // com os parques do mapa base.
+  const hue = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((start) =>
+      Number.parseInt(hex.slice(start, start + 2), 16),
+    );
+    const max = Math.max(r, g, b);
+    const range = max - Math.min(r, g, b);
+    if (max === r) return (60 * ((g - b) / range) + 360) % 360;
+    if (max === g) return 60 * ((b - r) / range) + 120;
+    return 60 * ((r - g) / range) + 240;
+  };
+  const quantities = layers.filter((layer) =>
+    /^(densidade|verticalizacao|raster|bem_estar|preco|salarios|faixa-azul)/.test(
+      layer.id,
+    ),
+  );
+  assert.ok(quantities.length > 10);
+  for (const layer of quantities) {
+    for (const { color } of getBasemapLayerLegend(layer.id, "light")) {
+      if (color.toUpperCase() === "#BDBDBD") continue; // sem dado
+      assert.ok(
+        hue(color) > 195 && hue(color) < 225,
+        `${layer.id}: ${color} (${hue(color)}°)`,
+      );
+    }
+  }
+});
+
 test("legend ranges follow the page language", () => {
   const values = (lang) =>
     getBasemapLayerLegend("preco_itbi_zona_od", "light", lang).map(

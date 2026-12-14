@@ -1,31 +1,30 @@
 // Gera as prévias dos mapas base (800×360, JPEG, sem rótulos) a partir dos
-// estilos Mapbox do projeto. Os caminhos têm de acompanhar lib/base-maps.ts.
+// estilos Mapbox de lib/base-maps.ts (importar TypeScript pede Node 22.18+).
 //
 //   node scripts/render-basemap-previews.mjs
 //
-// Usa o Chrome do sistema e o NEXT_PUBLIC_MAPBOX_TOKEN do .env. Uma imagem
-// por vez: o mapa e o software renderer não gostam de paralelo.
+// Usa o Chrome do sistema e o NEXT_PUBLIC_MAPBOX_TOKEN do .env.local ou do
+// .env. Uma imagem por vez: o mapa e o software renderer não gostam de paralelo.
 
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { BASE_MAP_STYLES } from "../src/app/[lang]/(app)/mapas/lib/base-maps.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const env = readFileSync(join(root, ".env"), "utf8");
+const env = [".env.local", ".env"]
+  .map((file) => join(root, file))
+  .filter((file) => existsSync(file))
+  .map((file) => readFileSync(file, "utf8"))
+  .join("\n");
 const token = env
   .match(/^NEXT_PUBLIC_MAPBOX_TOKEN=(.*)$/m)?.[1]
   ?.trim()
   .replace(/^["']|["']$/g, "");
 if (!token) {
-  throw new Error("NEXT_PUBLIC_MAPBOX_TOKEN ausente no .env");
+  throw new Error("NEXT_PUBLIC_MAPBOX_TOKEN ausente no .env.local e no .env");
 }
-
-const styles = {
-  light: "mapbox://styles/observatorio-nacional/cmhrp434x002301s23n36fphx",
-  dark: "mapbox://styles/mapbox/dark-v11",
-  satellite: "mapbox://styles/mapbox/satellite-streets-v12",
-};
 
 const outDir = join(root, "public/basemaps");
 mkdirSync(outDir, { recursive: true });
@@ -127,12 +126,12 @@ function pageHtml(style) {
 }
 
 const browser = await chromium.launch({
-  executablePath: "/usr/bin/google-chrome",
+  channel: "chrome",
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 
 try {
-  for (const [id, style] of Object.entries(styles)) {
+  for (const [id, style] of Object.entries(BASE_MAP_STYLES)) {
     // Página nova por estilo: o segundo WebGL na mesma página saía em branco.
     const page = await browser.newPage({
       viewport: { width: 800, height: 360 },
