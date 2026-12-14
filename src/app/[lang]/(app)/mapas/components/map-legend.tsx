@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { type Chrome, chrome } from "@/i18n/messages/chrome";
 import { useLocale } from "@/i18n/use-locale";
 import { cn } from "@/lib/utils";
-import { getLayerLegend, type LegendItem } from "../lib/layer-styles";
+import { getBasemapLayerLegend } from "../lib/basemap-layer-styles";
+import type { LegendItem } from "../lib/layer-styles";
 import type { GeoportalLayer } from "../lib/types";
 
 const FALLBACK_COLOR = "#007cbf";
@@ -14,14 +15,15 @@ type MapsCopy = Chrome["maps"];
 
 export interface LegendEntry {
   layer: GeoportalLayer;
+  baseMap: string;
   /** Lado do mapa na comparação ("Esquerda", "Superior"…). */
   caption?: string;
 }
 
-function legendItems(layer: GeoportalLayer): LegendItem[] {
+function legendItems(layer: GeoportalLayer, baseMap: string): LegendItem[] {
   const fromStyle =
-    (layer.sourceLayer && getLayerLegend(layer.sourceLayer)) ||
-    getLayerLegend(layer.id);
+    (layer.sourceLayer && getBasemapLayerLegend(layer.sourceLayer, baseMap)) ||
+    getBasemapLayerLegend(layer.id, baseMap);
   if (fromStyle && fromStyle.length > 0) return fromStyle;
   return [
     { color: FALLBACK_COLOR, label: "Dados disponíveis", value: "Ativo" },
@@ -56,7 +58,7 @@ function LegendCard({
   copy: MapsCopy;
   onClose: () => void;
 }) {
-  const { layer, caption } = entry;
+  const { layer, caption, baseMap } = entry;
   const swatch = SWATCH[layer.layerType ?? "fill"];
 
   return (
@@ -90,7 +92,7 @@ function LegendCard({
         </p>
       ) : null}
       <ul className="space-y-1">
-        {legendItems(layer).map((item) => (
+        {legendItems(layer, baseMap).map((item) => (
           <li
             key={`${item.label}-${item.value}-${item.color}`}
             className="flex items-center gap-2"
@@ -126,7 +128,7 @@ export function legendExportGroups(
     name: entry.caption
       ? `${entry.caption} — ${entry.layer.name}`
       : entry.layer.name,
-    entries: legendItems(entry.layer).map((item) => ({
+    entries: legendItems(entry.layer, entry.baseMap).map((item) => ({
       color: item.color,
       text:
         item.value !== undefined && item.value !== ""
