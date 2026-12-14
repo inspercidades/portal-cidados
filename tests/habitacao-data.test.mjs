@@ -167,6 +167,9 @@ test("metro cards match the transport scenario", () => {
     "ligando a Brasilândia, na Zona Norte, à estação São Joaquim, no Centro",
   );
   has("pt", "duas integrações com outras linhas de metrô");
+  // Part of the line opened in July 2026; the study simulates all of it.
+  has("pt", "colocá-la em operação por inteiro");
+  has("en", "bring all of it into operation");
   has("en", "two other metro lines");
   assert.equal(linha6.estacoes.length, 15);
   // "+0,64%", "R$ 1,3 bilhão por ano, ou R$ 209 por trabalhador"
