@@ -597,6 +597,7 @@ export default function Geoportal() {
         ? legendExportGroups(
             legendGroupsRef.current.flatMap((group) => group.entries),
             copy,
+            lang,
           )
         : [],
     });

@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+
 export interface LayerStyle {
   id: string;
   type: "fill" | "line" | "circle" | "symbol";
@@ -965,6 +967,7 @@ export interface LegendItem {
 // Extract legend information from layer paint styles
 export function extractLegendFromPaint(
   layerStyle: LayerStyle,
+  lang: Locale = "pt",
 ): LegendItem[] | null {
   if (!layerStyle.paint) return null;
 
@@ -972,37 +975,41 @@ export function extractLegendFromPaint(
 
   // Handle fill layers
   if (layerStyle.type === "fill" && paint["fill-color"]) {
-    return extractLegendFromExpression(paint["fill-color"]);
+    return extractLegendFromExpression(paint["fill-color"], lang);
   }
 
   // Handle line layers
   if (layerStyle.type === "line" && paint["line-color"]) {
-    return extractLegendFromExpression(paint["line-color"]);
+    return extractLegendFromExpression(paint["line-color"], lang);
   }
 
   // Handle circle layers
   if (layerStyle.type === "circle" && paint["circle-color"]) {
-    return extractLegendFromExpression(paint["circle-color"]);
+    return extractLegendFromExpression(paint["circle-color"], lang);
   }
 
   return null;
 }
 
-// Format a number the way the site writes it: decimal comma, thousands dot,
-// at most one decimal place.
-const numberFormat = new Intl.NumberFormat("pt-BR", {
-  maximumFractionDigits: 1,
-});
+// Format a number the way each language writes it, with at most one decimal
+// place: 1.772,5 in Portuguese and 1,772.5 in English.
+const numberFormat: Record<Locale, Intl.NumberFormat> = {
+  pt: new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }),
+  en: new Intl.NumberFormat("en", { maximumFractionDigits: 1 }),
+};
 
-export function formatNumber(value: number): string {
-  return numberFormat.format(value);
+export function formatNumber(value: number, lang: Locale = "pt"): string {
+  return numberFormat[lang].format(value);
 }
 
-const formatStop = (value: unknown): string =>
-  typeof value === "number" ? formatNumber(value) : String(value);
+const formatStop = (value: unknown, lang: Locale): string =>
+  typeof value === "number" ? formatNumber(value, lang) : String(value);
 
 // Extract legend from Mapbox expression
-function extractLegendFromExpression(expression: unknown): LegendItem[] | null {
+function extractLegendFromExpression(
+  expression: unknown,
+  lang: Locale,
+): LegendItem[] | null {
   if (!Array.isArray(expression)) {
     // Simple color value
     if (typeof expression === "string") {
@@ -1014,15 +1021,15 @@ function extractLegendFromExpression(expression: unknown): LegendItem[] | null {
   const [expressionType] = expression;
 
   if (expressionType === "step") {
-    return extractFromStepExpression(expression);
+    return extractFromStepExpression(expression, lang);
   }
 
   if (expressionType === "interpolate") {
-    return extractFromInterpolateExpression(expression);
+    return extractFromInterpolateExpression(expression, lang);
   }
 
   if (expressionType === "case") {
-    return extractFromCaseExpression(expression);
+    return extractFromCaseExpression(expression, lang);
   }
 
   if (expressionType === "match") {
@@ -1082,7 +1089,10 @@ function extractFromMatchExpression(expression: unknown[]): LegendItem[] {
 }
 
 // Extract legend from step expression
-function extractFromStepExpression(expression: unknown[]): LegendItem[] {
+function extractFromStepExpression(
+  expression: unknown[],
+  lang: Locale,
+): LegendItem[] {
   const legendItems: LegendItem[] = [];
   const [, input, fallback, ...stops] = expression;
 
@@ -1091,7 +1101,7 @@ function extractFromStepExpression(expression: unknown[]): LegendItem[] {
     legendItems.push({
       color: fallback,
       label: getReadableLabel(input, null),
-      value: `< ${formatStop(stops[0])}`,
+      value: `< ${formatStop(stops[0], lang)}`,
     });
   }
 
@@ -1107,8 +1117,8 @@ function extractFromStepExpression(expression: unknown[]): LegendItem[] {
         label: getReadableLabel(input, value),
         value:
           nextValue !== undefined
-            ? `${formatStop(value)} a ${formatStop(nextValue)}`
-            : `${formatStop(value)}+`,
+            ? `${formatStop(value, lang)} ${lang === "en" ? "to" : "a"} ${formatStop(nextValue, lang)}`
+            : `${formatStop(value, lang)}+`,
       });
     }
   }
@@ -1117,7 +1127,10 @@ function extractFromStepExpression(expression: unknown[]): LegendItem[] {
 }
 
 // Extract legend from interpolate expression
-function extractFromInterpolateExpression(expression: unknown[]): LegendItem[] {
+function extractFromInterpolateExpression(
+  expression: unknown[],
+  lang: Locale,
+): LegendItem[] {
   const legendItems: LegendItem[] = [];
   const [, , input, ...stops] = expression;
 
@@ -1130,7 +1143,7 @@ function extractFromInterpolateExpression(expression: unknown[]): LegendItem[] {
       legendItems.push({
         color,
         label: getReadableLabel(input, value),
-        value: formatStop(value),
+        value: formatStop(value, lang),
       });
     }
   }
@@ -1139,7 +1152,10 @@ function extractFromInterpolateExpression(expression: unknown[]): LegendItem[] {
 }
 
 // Extract legend from case expression (categorical match branches or nested interpolate/step)
-function extractFromCaseExpression(expression: unknown[]): LegendItem[] {
+function extractFromCaseExpression(
+  expression: unknown[],
+  lang: Locale,
+): LegendItem[] {
   const legendItems: LegendItem[] = [];
 
   // Case: ["case", cond1, output1, cond2, output2, ..., fallback]
@@ -1152,7 +1168,7 @@ function extractFromCaseExpression(expression: unknown[]): LegendItem[] {
     // Nested color scale (e.g. typeof check wrapping an interpolate). The
     // case fallback then colors the features without a value.
     if (Array.isArray(output)) {
-      const nested = extractLegendFromExpression(output);
+      const nested = extractLegendFromExpression(output, lang);
       if (nested?.length) {
         legendItems.push(...nested);
         const fallback = expression[expression.length - 1];

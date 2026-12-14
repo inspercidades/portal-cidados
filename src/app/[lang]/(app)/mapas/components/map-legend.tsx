@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import type { Locale } from "@/i18n/config";
 import { type Chrome, chrome } from "@/i18n/messages/chrome";
 import { useLocale } from "@/i18n/use-locale";
 import { cn } from "@/lib/utils";
@@ -20,10 +21,15 @@ export interface LegendEntry {
   caption?: string;
 }
 
-function legendItems(layer: GeoportalLayer, baseMap: string): LegendItem[] {
+function legendItems(
+  layer: GeoportalLayer,
+  baseMap: string,
+  lang: Locale,
+): LegendItem[] {
   const fromStyle =
-    (layer.sourceLayer && getBasemapLayerLegend(layer.sourceLayer, baseMap)) ||
-    getBasemapLayerLegend(layer.id, baseMap);
+    (layer.sourceLayer &&
+      getBasemapLayerLegend(layer.sourceLayer, baseMap, lang)) ||
+    getBasemapLayerLegend(layer.id, baseMap, lang);
   if (fromStyle && fromStyle.length > 0) return fromStyle;
   return [
     { color: FALLBACK_COLOR, label: "Dados disponíveis", value: "Ativo" },
@@ -37,6 +43,7 @@ function translateValue(value: string, copy: MapsCopy) {
     Ativo: copy.active,
     Outros: copy.other,
     "Sem dado": copy.noData,
+    "Linha 6-Laranja": copy.line6,
     Valor: copy.value,
   };
   return known[value] ?? value;
@@ -58,6 +65,7 @@ function LegendCard({
   copy: MapsCopy;
   onClose: () => void;
 }) {
+  const lang = useLocale();
   const { layer, caption, baseMap } = entry;
   const swatch = SWATCH[layer.layerType ?? "fill"];
 
@@ -92,7 +100,7 @@ function LegendCard({
         </p>
       ) : null}
       <ul className="space-y-1">
-        {legendItems(layer, baseMap).map((item) => (
+        {legendItems(layer, baseMap, lang).map((item) => (
           <li
             key={`${item.label}-${item.value}-${item.color}`}
             className="flex items-center gap-2"
@@ -123,12 +131,13 @@ export interface ExportLegendGroup {
 export function legendExportGroups(
   entries: LegendEntry[],
   copy: MapsCopy,
+  lang: Locale,
 ): ExportLegendGroup[] {
   return entries.map((entry) => ({
     name: entry.caption
       ? `${entry.caption} — ${entry.layer.name}`
       : entry.layer.name,
-    entries: legendItems(entry.layer, entry.baseMap).map((item) => ({
+    entries: legendItems(entry.layer, entry.baseMap, lang).map((item) => ({
       color: item.color,
       text:
         item.value !== undefined && item.value !== ""

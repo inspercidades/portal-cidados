@@ -106,6 +106,27 @@ test("Linha 6 zones keep high values visible on every basemap", () => {
   }
 });
 
+test("legend ranges follow the page language", () => {
+  const values = (lang) =>
+    getBasemapLayerLegend("preco_itbi_zona_od", "light", lang).map(
+      (item) => item.value,
+    );
+  assert.deepEqual(values("pt").slice(0, 3), [
+    "< 3.500",
+    "3.500 a 4.000",
+    "4.000 a 4.500",
+  ]);
+  assert.deepEqual(values("en").slice(0, 3), [
+    "< 3,500",
+    "3,500 to 4,000",
+    "4,000 to 4,500",
+  ]);
+  assert.equal(
+    getBasemapLayerLegend("bem_estar_linha6", "dark", "en")[1].value,
+    "0.3 to 0.4",
+  );
+});
+
 test("the light handoff matches by id, including aliases of the source layer", () => {
   for (const style of Object.values(lightLayerStyles)) {
     const layer = layers.find((layer) => layer.id === style.id);

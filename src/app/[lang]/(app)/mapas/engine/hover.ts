@@ -21,6 +21,7 @@ type PropertyRow = [label: string, value: string];
 function propertyRows(
   properties: Record<string, unknown> | null,
 ): PropertyRow[] {
+  const lang = document.documentElement.lang === "en" ? "en" : "pt";
   return Object.entries(properties ?? {})
     .filter(
       ([key, value]) =>
@@ -32,7 +33,7 @@ function propertyRows(
     .slice(0, MAX_PROPERTIES)
     .map(([key, value]) => [
       key.replace(/_/g, " "),
-      typeof value === "number" ? formatNumber(value) : String(value),
+      typeof value === "number" ? formatNumber(value, lang) : String(value),
     ]);
 }
 
