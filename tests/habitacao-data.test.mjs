@@ -162,7 +162,10 @@ test("metro cards match the transport scenario", () => {
   const t = resumo.transporte;
   has("pt", `${t.estacoes} estações`);
   // Linha 1-Azul at São Joaquim and Linha 4-Amarela at Higienópolis-Mackenzie
-  has("pt", "ligando a Brasilândia, na Zona Norte, à estação São Joaquim, no Centro");
+  has(
+    "pt",
+    "ligando a Brasilândia, na Zona Norte, à estação São Joaquim, no Centro",
+  );
   has("pt", "duas integrações com outras linhas de metrô");
   has("en", "two other metro lines");
   assert.equal(linha6.estacoes.length, 15);
