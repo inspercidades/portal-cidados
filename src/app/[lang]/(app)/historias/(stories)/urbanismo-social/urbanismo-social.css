@@ -195,6 +195,46 @@
 }
 
 /*
+ * Linha de chamada: o ponto fica no lat/lng e o rótulo se afasta (--callout-x/y)
+ * para não empilhar quando vários PUIs aparecem juntos.
+ */
+.place--callout {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  display: block;
+  gap: 0;
+}
+
+.place--callout .place__dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+}
+
+.place--callout .place__label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%)
+    translate(var(--callout-x, 0), var(--callout-y, 0));
+}
+
+.place--callout .place__leader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  height: 1.5px;
+  background: #2b2000;
+  opacity: 0.75;
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/*
  * Nome da cidade, em branco, centrado no centro geográfico do município: o
  * marcador ancora pela base, e o translate desce o rótulo meia altura.
  */
@@ -1075,6 +1115,12 @@
 
   .intro__column p {
     text-align: left;
+  }
+
+  /* PUIs: balões mais compactos para caber na largura sem se sobrepor. */
+  .place--pui .place__label {
+    font-size: 0.68rem;
+    padding: 0.22rem 0.4rem;
   }
 }
 

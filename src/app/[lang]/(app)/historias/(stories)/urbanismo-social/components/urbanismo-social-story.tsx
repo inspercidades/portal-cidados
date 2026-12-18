@@ -64,11 +64,15 @@ function enquadramento(chapter: Chapter | undefined) {
   const h = window.innerHeight;
   const w = window.innerWidth;
   const estreita = window.matchMedia(TELA_ESTREITA).matches;
+  const extraMobile = estreita ? (chapter.zoomOffsetMobile ?? 0) : 0;
 
   // Cena centrada na tela, sem desviar do cartão: vista inteira no vão entre
   // um cartão e outro.
   if (chapter.centralizado)
-    return { padding: zero, zoomOffset: estreita ? -0.8 : -0.3 };
+    return {
+      padding: zero,
+      zoomOffset: (estreita ? -0.8 : -0.3) + extraMobile,
+    };
 
   /*
    * Tela dividida: o mapa só aparece na caixa da metade esquerda (o resto é
@@ -107,7 +111,7 @@ function enquadramento(chapter: Chapter | undefined) {
   return {
     // O padding de baixo empurra o centro da área útil para a altura do alvo.
     padding: { ...zero, bottom: h - 2 * alvo },
-    zoomOffset: estreita ? -0.8 : -0.3,
+    zoomOffset: (estreita ? -0.8 : -0.3) + extraMobile,
   };
 }
 
@@ -174,10 +178,13 @@ export default function UrbanismoSocialStory({
     // Antes do flyTo: com duração 0 (menos movimento), o moveend é síncrono.
     map.once("moveend", aoParar);
 
+    const estreita = window.matchMedia(TELA_ESTREITA).matches;
     const destino = {
       center: [camera.longitude, camera.latitude] as [number, number],
       zoom: camera.zoom + zoomOffset,
-      pitch: camera.pitch,
+      pitch:
+        camera.pitch +
+        (estreita ? (activeChapter?.pitchOffsetMobile ?? 0) : 0),
       bearing: camera.bearing,
       // Sempre explícito: o padding fica gravado no mapa, e a volta para a capa
       // precisa zerá-lo.

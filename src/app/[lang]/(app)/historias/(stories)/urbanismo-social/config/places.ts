@@ -21,6 +21,11 @@ export type Place = {
   kind: PlaceKind;
   longitude: number;
   latitude: number;
+  /**
+   * Desloca o rótulo do ponto (px) e desenha uma linha de chamada. O MapCanvas
+   * só aplica em tela estreita (≤720px); no desktop o balão fica empilhado.
+   */
+  callout?: { x: number; y: number };
 };
 
 export const PLACES = {
@@ -91,41 +96,58 @@ export const PLACES = {
    * comunas de cada PUI, o barrio Moravia e o curso da quebrada La Iguaná. Os
    * PUIs 3 e 4, as duas fases da Comuna 13, dividem um marcador.
    */
+  /*
+   * Callouts espalham os balões: 5 sobe e 2 desce (deixam de se empilhar);
+   * 7 sobe e 3–4 descem; 1 e 6 puxam para dentro da tela, longe da borda.
+   */
   puiNororiental: {
     name: "1 · PUI Nororiental",
+    short: "1 · Nororiental",
     kind: "pui",
     longitude: -75.549,
     latitude: 6.296,
+    // Sobe à direita: o 5 sobe à esquerda, e os dois deixam de se cobrir.
+    callout: { x: 34, y: -42 },
   },
   puiMoravia: {
     name: "2 · Moravia",
+    short: "2 · Moravia",
     kind: "pui",
     longitude: -75.5669,
     latitude: 6.279,
+    callout: { x: 18, y: 40 },
   },
   puiComuna13: {
     name: "3 e 4 · PUI Comuna 13",
+    short: "3–4 · Comuna 13",
     kind: "pui",
     longitude: -75.6165,
     latitude: 6.2585,
+    callout: { x: -20, y: 38 },
   },
   puiNoroccidental: {
     name: "5 · PUI Noroccidental",
+    short: "5 · Noroccidental",
     kind: "pui",
     longitude: -75.5735,
     latitude: 6.2935,
+    callout: { x: -22, y: -48 },
   },
   puiCentroriental: {
     name: "6 · PUI Centroriental",
+    short: "6 · Centroriental",
     kind: "pui",
     longitude: -75.548,
     latitude: 6.24,
+    callout: { x: 12, y: 44 },
   },
   puiIguana: {
     name: "7 · PUI La Iguaná",
+    short: "7 · La Iguaná",
     kind: "pui",
     longitude: -75.6267,
     latitude: 6.2751,
+    callout: { x: -38, y: -36 },
   },
   andalucia: {
     name: "Andalucía",

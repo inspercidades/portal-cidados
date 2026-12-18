@@ -68,6 +68,16 @@ export type Chapter = Camera & {
   comoCapa?: boolean;
   /** Põe a cena no centro exato da tela, em vez de acima do cartão. */
   centralizado?: boolean;
+  /**
+   * Recuo extra de zoom só no celular (negativo afasta). Soma ao offset do
+   * enquadramento — para quando rótulos largos não cabem na largura.
+   */
+  zoomOffsetMobile?: number;
+  /**
+   * Ajuste de pitch só no celular (negativo = mais de cima). Soma ao pitch
+   * do capítulo — útil quando a inclinação empilha rótulos.
+   */
+  pitchOffsetMobile?: number;
   /** Mapa em preto e branco durante o capítulo (a capa sempre é). */
   mono?: boolean;
   /** Linhas acesas no mapa durante o capítulo. */
@@ -239,6 +249,10 @@ export const CHAPTERS: Chapter[] = [
     pitch: 40,
     bearing: 0,
     centralizado: true,
+    // No celular: afasta, achata a vista; callouts + rótulos curtos ficam
+    // só no MapCanvas quando a tela é estreita.
+    zoomOffsetMobile: -1.5,
+    pitchOffsetMobile: -20,
     places: [
       "puiNororiental",
       "puiMoravia",

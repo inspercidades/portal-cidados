@@ -1,7 +1,13 @@
 "use client";
 
 import { setWorkerUrl } from "maplibre-gl";
-import { forwardRef, useEffect, useRef, useState } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import MapLibreMap, { type MapRef, Marker } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -26,6 +32,9 @@ setWorkerUrl("/historias/urbanismo-social/maplibre/maplibre-gl-worker.mjs");
 
 /** Exagero fixo do relevo: alto o bastante para ler as encostas do vale. */
 const EXAGGERATION = 1.5;
+
+/** Callouts e rótulos curtos dos PUIs só abaixo desta largura. */
+const TELA_ESTREITA = "(max-width: 720px)";
 
 type Props = {
   /** Linhas acesas no capítulo ativo. */
@@ -55,7 +64,16 @@ export const MapCanvas = forwardRef<MapRef, Props>(function MapCanvas(
 ) {
   const copy = useStoryCopy<UrbanismoSocialCopy>();
   const [ready, setReady] = useState(false);
+  const [estreita, setEstreita] = useState(false);
   const shownLabel = useRef<Partial<Record<PlaceId, string>>>({});
+
+  useEffect(() => {
+    const mq = window.matchMedia(TELA_ESTREITA);
+    const sync = () => setEstreita(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   /*
    * O terreno é reaplicado quando o estilo fica pronto. Vale gatilhar no
@@ -125,20 +143,44 @@ export const MapCanvas = forwardRef<MapRef, Props>(function MapCanvas(
           const short =
             placeCopy?.short ?? ("short" in place ? place.short : undefined);
           const on = places.includes(id);
+          // Callout só no celular: no desktop os balões cabem empilhados.
+          const callout = estreita ? place.callout : undefined;
           // Só atualiza o texto de quem está aceso: quem está apagando mantém o
           // rótulo com que foi visto, sem trocar de texto no meio do fade.
-          if (on) shownLabel.current[id] = shortLabels ? (short ?? name) : name;
+          const preferShort = shortLabels || Boolean(callout && short);
+          if (on) shownLabel.current[id] = preferShort ? (short ?? name) : name;
           const label = shownLabel.current[id] ?? name;
+          const leaderLen = callout ? Math.hypot(callout.x, callout.y) : 0;
+          const leaderAngle = callout
+            ? (Math.atan2(callout.y, callout.x) * 180) / Math.PI
+            : 0;
           return (
             <Marker
               key={id}
               longitude={place.longitude}
               latitude={place.latitude}
-              anchor="bottom"
+              anchor={callout ? "center" : "bottom"}
             >
               <div
-                className={`place place--${place.kind}${on ? " place--on" : ""}`}
+                className={`place place--${place.kind}${callout ? " place--callout" : ""}${on ? " place--on" : ""}`}
+                style={
+                  callout
+                    ? ({
+                        "--callout-x": `${callout.x}px`,
+                        "--callout-y": `${callout.y}px`,
+                      } as CSSProperties)
+                    : undefined
+                }
               >
+                {callout ? (
+                  <span
+                    className="place__leader"
+                    style={{
+                      width: leaderLen,
+                      transform: `rotate(${leaderAngle}deg)`,
+                    }}
+                  />
+                ) : null}
                 <span className="place__label">{label}</span>
                 <span className="place__dot" />
               </div>
