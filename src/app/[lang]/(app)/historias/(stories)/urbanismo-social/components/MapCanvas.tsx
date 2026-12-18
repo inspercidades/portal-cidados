@@ -36,6 +36,8 @@ const EXAGGERATION = 1.5;
 /** Callouts e rótulos curtos dos PUIs só abaixo desta largura. */
 const TELA_ESTREITA = "(max-width: 720px)";
 
+type Callout = { x: number; y: number };
+
 type Props = {
   /** Linhas acesas no capítulo ativo. */
   overlays: readonly OverlayId[];
@@ -43,6 +45,8 @@ type Props = {
   places: readonly PlaceId[];
   /** Rótulos curtos no capítulo ativo. */
   shortLabels: boolean;
+  /** Callouts do capítulo ativo (sobrescrevem o do lugar no celular). */
+  calloutsMobile?: Partial<Record<PlaceId, Callout>>;
   /** Mapa em preto e branco (capa e primeiros capítulos). */
   mono: boolean;
   /** Mapa recolhido na caixa da metade esquerda (capítulos com `split`). */
@@ -59,7 +63,7 @@ type Props = {
  * a roda do mouse para dar zoom, e a página simplesmente para de rolar.
  */
 export const MapCanvas = forwardRef<MapRef, Props>(function MapCanvas(
-  { overlays, places, shortLabels, mono, split, onReady },
+  { overlays, places, shortLabels, calloutsMobile, mono, split, onReady },
   ref,
 ) {
   const copy = useStoryCopy<UrbanismoSocialCopy>();
@@ -143,8 +147,10 @@ export const MapCanvas = forwardRef<MapRef, Props>(function MapCanvas(
           const short =
             placeCopy?.short ?? ("short" in place ? place.short : undefined);
           const on = places.includes(id);
-          // Callout só no celular: no desktop os balões cabem empilhados.
-          const callout = estreita ? place.callout : undefined;
+          // Callout só no celular: override do capítulo > callout do lugar.
+          const callout = estreita
+            ? (calloutsMobile?.[id] ?? place.callout)
+            : undefined;
           // Só atualiza o texto de quem está aceso: quem está apagando mantém o
           // rótulo com que foi visto, sem trocar de texto no meio do fade.
           // Callout no celular usa o curto (PUIs); o resto só com shortLabels.

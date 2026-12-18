@@ -857,6 +857,9 @@
 .fontes__lista {
   margin: 0;
   padding-left: 1.2rem;
+  /* O preflight do Tailwind zera list-style em todo ol/ul; a referência do
+     Caio não usa Tailwind, então os números apareciam lá e sumiam aqui. */
+  list-style: decimal;
   color: var(--ink-2);
   font-size: 0.8rem;
   line-height: 1.55;
@@ -868,6 +871,8 @@
 
 .fontes__lista a {
   color: inherit;
+  /* Tailwind: a { text-decoration: inherit } — sem isso o underline some. */
+  text-decoration: underline;
   text-decoration-color: var(--line);
   text-underline-offset: 2px;
 }

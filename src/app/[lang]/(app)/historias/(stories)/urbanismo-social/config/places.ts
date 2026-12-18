@@ -201,7 +201,8 @@ export const PLACES = {
     kind: "biblioteca",
     longitude: -75.6134,
     latitude: 6.2545,
-    callout: { x: 44, y: -40 },
+    // Comuna 13: sobe à direita para não cobrir as escadas (à esquerda).
+    callout: { x: 40, y: -36 },
   },
   bibLeonDeGreiff: {
     name: "Parque Biblioteca León de Greiff",

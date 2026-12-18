@@ -229,6 +229,7 @@ export default function UrbanismoSocialStory({
         overlays={activeChapter?.overlays ?? NENHUM}
         places={activeChapter?.places ?? NENHUM}
         shortLabels={activeChapter?.shortLabels ?? false}
+        calloutsMobile={activeChapter?.calloutsMobile}
         mono={!activeChapter || Boolean(activeChapter.mono)}
         split={Boolean(activeChapter?.split)}
         onReady={handleReady}

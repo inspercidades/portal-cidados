@@ -89,6 +89,11 @@ export type Chapter = Camera & {
   overlays?: OverlayId[];
   /** Lugares rotulados no mapa durante o capítulo. */
   places?: PlaceId[];
+  /**
+   * Callouts só neste capítulo (celular). Sobrescreve o `callout` do lugar —
+   * útil quando o mesmo ponto precisa de offsets diferentes em cenas distintas.
+   */
+  calloutsMobile?: Partial<Record<PlaceId, { x: number; y: number }>>;
   /** Usa os rótulos curtos dos lugares — para quando muitos dividem a tela. */
   shortLabels?: boolean;
 };
@@ -392,6 +397,16 @@ export const CHAPTERS: Chapter[] = [
     zoom: 12.6,
     pitch: 30,
     bearing: 0,
+    // No celular as cinco bibliotecas estouravam as bordas; o zoom afasta e
+    // os callouts espalham os balões para fora (não para o centro).
+    zoomOffsetMobile: -1.2,
+    calloutsMobile: {
+      bibEspana: { x: 20, y: -52 },
+      bibSanJavier: { x: -36, y: -44 },
+      bibLeonDeGreiff: { x: 48, y: 36 },
+      bibLaQuintana: { x: 0, y: -52 },
+      bibBelen: { x: 8, y: 44 },
+    },
     places: [
       "bibEspana",
       "bibSanJavier",
