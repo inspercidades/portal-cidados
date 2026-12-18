@@ -21,7 +21,7 @@ import {
   TERRAIN_SOURCE,
 } from "../config/basemap";
 import { COVER_CAMERA } from "../config/chapters";
-import { PLACES, type PlaceId } from "../config/places";
+import { PLACES, type Place, type PlaceId } from "../config/places";
 
 /*
  * O MapLibre 6 acha o próprio worker montando o endereço em tempo de execução.
@@ -139,13 +139,13 @@ export const MapCanvas = forwardRef<MapRef, Props>(function MapCanvas(
         {/* Todos os rótulos ficam montados; o capítulo só troca quem aparece,
             e o CSS faz o fade. */}
         {(Object.keys(PLACES) as PlaceId[]).map((id) => {
-          const place = PLACES[id];
+          // Place unifica o union inferido de PLACES (callout/short opcionais).
+          const place: Place = PLACES[id];
           const placeCopy = copy.places[id] as
             | { name: string; short?: string }
             | undefined;
           const name = placeCopy?.name ?? place.name;
-          const short =
-            placeCopy?.short ?? ("short" in place ? place.short : undefined);
+          const short = placeCopy?.short ?? place.short;
           const on = places.includes(id);
           // Callout só no celular: override do capítulo > callout do lugar.
           const callout = estreita
