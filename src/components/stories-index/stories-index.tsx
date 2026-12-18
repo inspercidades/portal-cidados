@@ -135,11 +135,13 @@ export function StoriesIndex() {
       currentRef.current = round;
       setCurrent(round);
     }
+    // Pixel inteiro: translate subpixel + will-change deixa a imagem embassada.
     for (let slot = 0; slot < POOL_SIZE; slot += 1) {
       const element = slotRefs.current[slot];
       if (!element) continue;
       const offset = FOCUS_SLOT + slotNumber(slot, round) - position;
-      element.style.transform = `translate3d(${offset * step}px, 0, 0)`;
+      const x = Math.round(offset * step);
+      element.style.transform = `translate3d(${x}px, 0, 0)`;
     }
   }, [count]);
 
@@ -213,13 +215,17 @@ export function StoriesIndex() {
   const measure = useCallback(() => {
     const card = slotRefs.current[0];
     const track = trackRef.current;
-    if (!card || !track) return;
+    const panel = panelRef.current;
+    if (!card || !track || !panel) return;
     const gap = Number.parseFloat(
       getComputedStyle(track).getPropertyValue("--card-gap"),
     );
-    stepRef.current =
-      card.getBoundingClientRect().width +
-      (Number.isFinite(gap) ? gap : CARD_GAP_PX);
+    const resolvedGap = Number.isFinite(gap) ? gap : CARD_GAP_PX;
+    // Largura CSS em calc gera subpixel; forçar px inteiro evita blur no compositor.
+    panel.style.removeProperty("--card-w");
+    const width = Math.round(card.getBoundingClientRect().width);
+    panel.style.setProperty("--card-w", `${width}px`);
+    stepRef.current = width + resolvedGap;
   }, []);
 
   const restoredRef = useRef(false);
@@ -520,7 +526,7 @@ export function StoriesIndex() {
                   }}
                   aria-hidden={primary ? undefined : true}
                   style={initial}
-                  className="absolute top-0 left-0 w-(--card-w) will-change-transform"
+                  className="absolute top-0 left-0 w-(--card-w)"
                 >
                   <Link
                     href={localeHref(lang, item.href)}
@@ -639,7 +645,7 @@ function CardImage({
         active={active}
         alt=""
         eager
-        sizes="(max-width: 768px) 40vw, 30vw"
+        sizes="100vw"
       />
     </div>
   );
