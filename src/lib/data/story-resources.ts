@@ -12,7 +12,7 @@ export type StoryLayer = StoryLink & { id: string };
 
 /** Bases, camadas e scripts de uma história, lidos do catálogo pelos `datasetIds`. */
 export function getStoryResources(locale: Locale, slug: StorySlug) {
-  const { datasetIds } = getStoryOverview(locale, slug);
+  const { datasetIds, resourcePlaceholders } = getStoryOverview(locale, slug);
   const catalog = new Map(
     localizeCatalog(locale).map((item) => [item.id, item]),
   );
@@ -55,6 +55,23 @@ export function getStoryResources(locale: Locale, slug: StorySlug) {
         });
       }
     }
+  }
+
+  // Placeholders (ex.: história em construção) quando o catálogo ainda não alimenta a seção.
+  if (!datasets.length && resourcePlaceholders?.datasets?.length) {
+    datasets.push(...resourcePlaceholders.datasets);
+  }
+  if (!layers.length && resourcePlaceholders?.layers?.length) {
+    layers.push(
+      ...resourcePlaceholders.layers.map((layer, index) => ({
+        id: `placeholder-${slug}-${index}`,
+        title: layer.title,
+        href: layer.href,
+      })),
+    );
+  }
+  if (!scripts.length && resourcePlaceholders?.scripts?.length) {
+    scripts.push(...resourcePlaceholders.scripts);
   }
 
   return { datasets, layers, scripts };

@@ -3,6 +3,8 @@ import type { StorySlug } from "@/i18n/messages/story-meta";
 
 export type StoryCredit = { role: string; names: string };
 
+export type StoryResourceLink = { title: string; href: string };
+
 export type StoryOverviewCopy = {
   summary: string;
   study?: { title: string; url?: string; lines: string[] };
@@ -10,6 +12,15 @@ export type StoryOverviewCopy = {
   studyTeam: StoryCredit[];
   datavizTeam: StoryCredit[];
   datasetIds: readonly string[];
+  /**
+   * Links exibidos na overview/rodapé quando ainda não há `datasetIds` no catálogo.
+   * Remover ao ligar datasets reais.
+   */
+  resourcePlaceholders?: {
+    layers?: readonly StoryResourceLink[];
+    datasets?: readonly StoryResourceLink[];
+    scripts?: readonly StoryResourceLink[];
+  };
 };
 
 const pt: Record<StorySlug, StoryOverviewCopy> = {
@@ -187,6 +198,7 @@ const pt: Record<StorySlug, StoryOverviewCopy> = {
     study: {
       title:
         "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod",
+      url: "#",
       lines: [
         "Lorem ipsum — relatório técnico",
         "Insper Instituto de Ensino e Pesquisa",
@@ -194,16 +206,40 @@ const pt: Record<StorySlug, StoryOverviewCopy> = {
       ],
     },
     studyTeam: [
-      { role: "Lorem", names: "Lorem ipsum dolor sit amet" },
+      { role: "Autores", names: "Caio Jacintho, Thomas Alvim" },
       { role: "Ipsum", names: "Consectetur adipiscing elit" },
+      { role: "Dolor sit", names: "Amet consectetur, Adipiscing elit" },
     ],
     datavizTeam: [
       { role: "Coordenador executivo", names: "Adriano Borges Costa" },
       { role: "Roteirista", names: "Caio Jacintho" },
       { role: "Cientista de dados", names: "Vinicius Oike" },
+      { role: "Designer", names: "Pedro Meneghel" },
       { role: "Desenvolvimento", names: "Lucas Tavares" },
     ],
     datasetIds: [],
+    resourcePlaceholders: {
+      layers: [
+        { title: "Lorem ipsum dolor", href: "#" },
+        { title: "Sit amet consectetur", href: "#" },
+        { title: "Adipiscing elit sed", href: "#" },
+      ],
+      datasets: [
+        {
+          title: "Lorem ipsum dolor sit amet [2020-2025]",
+          href: "#",
+        },
+        {
+          title: "Consectetur adipiscing elit [2020-2025]",
+          href: "#",
+        },
+        {
+          title: "Sed do eiusmod tempor incididunt [2020-2025]",
+          href: "#",
+        },
+      ],
+      scripts: [{ title: "urbanismo-social", href: "#" }],
+    },
   },
 };
 
@@ -379,6 +415,7 @@ const en: Record<StorySlug, StoryOverviewCopy> = {
     study: {
       title:
         "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod",
+      url: "#",
       lines: [
         "Lorem ipsum — technical report",
         "Insper Institute of Education and Research",
@@ -386,16 +423,40 @@ const en: Record<StorySlug, StoryOverviewCopy> = {
       ],
     },
     studyTeam: [
-      { role: "Lorem", names: "Lorem ipsum dolor sit amet" },
+      { role: "Authors", names: "Caio Jacintho, Thomas Alvim" },
       { role: "Ipsum", names: "Consectetur adipiscing elit" },
+      { role: "Dolor sit", names: "Amet consectetur, Adipiscing elit" },
     ],
     datavizTeam: [
       { role: "Executive coordinator", names: "Adriano Borges Costa" },
       { role: "Scriptwriter", names: "Caio Jacintho" },
       { role: "Data scientist", names: "Vinicius Oike" },
+      { role: "Designer", names: "Pedro Meneghel" },
       { role: "Development", names: "Lucas Tavares" },
     ],
     datasetIds: [],
+    resourcePlaceholders: {
+      layers: [
+        { title: "Lorem ipsum dolor", href: "#" },
+        { title: "Sit amet consectetur", href: "#" },
+        { title: "Adipiscing elit sed", href: "#" },
+      ],
+      datasets: [
+        {
+          title: "Lorem ipsum dolor sit amet [2020-2025]",
+          href: "#",
+        },
+        {
+          title: "Consectetur adipiscing elit [2020-2025]",
+          href: "#",
+        },
+        {
+          title: "Sed do eiusmod tempor incididunt [2020-2025]",
+          href: "#",
+        },
+      ],
+      scripts: [{ title: "urbanismo-social", href: "#" }],
+    },
   },
 };
 
