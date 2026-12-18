@@ -15,6 +15,7 @@ const EN_SEGMENT = {
   adensamento: "densification",
   habitacao: "housing",
   "faixa-azul": "faixa-azul",
+  "urbanismo-social": "social-urbanism",
   narrativa: "narrative",
 } as const;
 

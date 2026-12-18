@@ -13,6 +13,12 @@ export type ListingCopy = {
  */
 const listings: Record<Locale, Record<string, ListingCopy>> = {
   pt: {
+    "6": {
+      title: "Urbanismo social: dez princípios para transformar territórios",
+      subtitle: "O caso de Medellín e o guia do Centro de Estudos das Cidades",
+      description:
+        "Scrollytelling sobre a transformação urbana de Medellín e os dez princípios do urbanismo social",
+    },
     "5": {
       title:
         "Levar transporte até a periferia, ou deixar mais gente morar no centro?",
@@ -48,6 +54,12 @@ const listings: Record<Locale, Record<string, ListingCopy>> = {
     },
   },
   en: {
+    "6": {
+      title: "Social urbanism: ten principles to transform territories",
+      subtitle: "The Medellín case and the City Studies Center guide",
+      description:
+        "Scrollytelling on Medellín's urban transformation and the ten principles of social urbanism",
+    },
     "5": {
       title:
         "Bring transit out to the periphery, or let more people live in the center?",
@@ -86,6 +98,11 @@ const listings: Record<Locale, Record<string, ListingCopy>> = {
 
 const homeListings: Record<Locale, Record<string, ListingCopy>> = {
   pt: {
+    "6": {
+      title: "Urbanismo social: dez princípios para transformar territórios",
+      description:
+        "Scrollytelling sobre a transformação urbana de Medellín e os dez princípios do urbanismo social",
+    },
     "5": {
       title:
         "Levar transporte até a periferia, ou deixar mais gente morar no centro? O que é melhor pra cidade?",
@@ -117,6 +134,11 @@ const homeListings: Record<Locale, Record<string, ListingCopy>> = {
     },
   },
   en: {
+    "6": {
+      title: "Social urbanism: ten principles to transform territories",
+      description:
+        "Scrollytelling on Medellín's urban transformation and the ten principles of social urbanism",
+    },
     "5": {
       title:
         "Bring transit out to the periphery, or let more people live in the center? What is better for the city?",

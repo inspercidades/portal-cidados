@@ -181,6 +181,30 @@ const pt: Record<StorySlug, StoryOverviewCopy> = {
     ],
     datasetIds: ["15", "14"],
   },
+  "urbanismo-social": {
+    summary:
+      "A história percorre a transformação urbana de Medellín — da violência dos anos 1990 ao urbanismo social — e apresenta os dez princípios do Guia prático de Urbanismo Social do Centro de Estudos das Cidades.",
+    study: {
+      title:
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod",
+      lines: [
+        "Lorem ipsum — relatório técnico",
+        "Insper Instituto de Ensino e Pesquisa",
+        "2025",
+      ],
+    },
+    studyTeam: [
+      { role: "Lorem", names: "Lorem ipsum dolor sit amet" },
+      { role: "Ipsum", names: "Consectetur adipiscing elit" },
+    ],
+    datavizTeam: [
+      { role: "Coordenador executivo", names: "Adriano Borges Costa" },
+      { role: "Roteirista", names: "Caio Jacintho" },
+      { role: "Cientista de dados", names: "Vinicius Oike" },
+      { role: "Desenvolvimento", names: "Lucas Tavares" },
+    ],
+    datasetIds: [],
+  },
 };
 
 const en: Record<StorySlug, StoryOverviewCopy> = {
@@ -348,6 +372,30 @@ const en: Record<StorySlug, StoryOverviewCopy> = {
       { role: "Development", names: "Lucas Tavares" },
     ],
     datasetIds: ["15", "14"],
+  },
+  "urbanismo-social": {
+    summary:
+      "The story traces Medellín's urban transformation — from 1990s violence to social urbanism — and presents the ten principles of the Practical Guide to Social Urbanism from the City Studies Center.",
+    study: {
+      title:
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod",
+      lines: [
+        "Lorem ipsum — technical report",
+        "Insper Institute of Education and Research",
+        "2025",
+      ],
+    },
+    studyTeam: [
+      { role: "Lorem", names: "Lorem ipsum dolor sit amet" },
+      { role: "Ipsum", names: "Consectetur adipiscing elit" },
+    ],
+    datavizTeam: [
+      { role: "Executive coordinator", names: "Adriano Borges Costa" },
+      { role: "Scriptwriter", names: "Caio Jacintho" },
+      { role: "Data scientist", names: "Vinicius Oike" },
+      { role: "Development", names: "Lucas Tavares" },
+    ],
+    datasetIds: [],
   },
 };
 

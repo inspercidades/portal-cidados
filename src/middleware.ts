@@ -10,7 +10,12 @@ import {
   locales,
 } from "@/i18n/config";
 import { localeHref, toInternalPath } from "@/i18n/routing";
-import { isHabitacaoStoryEnabled, isHabitacaoStoryPath } from "@/lib/features";
+import {
+  isHabitacaoStoryEnabled,
+  isHabitacaoStoryPath,
+  isUrbanismoSocialStoryEnabled,
+  isUrbanismoSocialStoryPath,
+} from "@/lib/features";
 import { isProductionHostname } from "@/lib/seo";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -79,9 +84,9 @@ function applySecurityHeaders(
   const cspHeader = `
     default-src 'self' https://*.mapbox.com;
     script-src ${scriptSrcDirectives.join(" ")};
-    connect-src 'self' blob: https://*.mapbox.com https://api.mapbox.com https://events.mapbox.com https://www.google-analytics.com https://analytics.google.com https://*.clarity.ms;
+    connect-src 'self' blob: https://*.mapbox.com https://api.mapbox.com https://events.mapbox.com https://server.arcgisonline.com https://tiles.mapterhorn.com https://www.google-analytics.com https://analytics.google.com https://*.clarity.ms;
     style-src 'self' 'unsafe-inline';
-    img-src 'self' blob: data: https://*.mapbox.com https://www.google-analytics.com https://*.clarity.ms;
+    img-src 'self' blob: data: https://*.mapbox.com https://server.arcgisonline.com https://tiles.mapterhorn.com https://www.google-analytics.com https://*.clarity.ms;
     font-src 'self' data: https://fonts.gstatic.com;
     media-src 'self' data: blob:;
     worker-src 'self' blob:;
@@ -137,6 +142,18 @@ export function middleware(request: NextRequest) {
     return finish(response, nonce, host);
   }
 
+  if (
+    !isUrbanismoSocialStoryEnabled() &&
+    isUrbanismoSocialStoryPath(pathname)
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/404";
+    const response = NextResponse.rewrite(url, {
+      request: { headers: requestHeaders },
+    });
+    return finish(response, nonce, host);
+  }
+
   if (skipsLocale(pathname)) {
     const response = NextResponse.next({
       request: { headers: requestHeaders },
@@ -166,7 +183,8 @@ export function middleware(request: NextRequest) {
     }
 
     const url = request.nextUrl.clone();
-    url.pathname = internal === "/" ? `/${firstSegment}` : `/${firstSegment}${internal}`;
+    url.pathname =
+      internal === "/" ? `/${firstSegment}` : `/${firstSegment}${internal}`;
     const response = NextResponse.rewrite(url, {
       request: { headers: requestHeaders },
     });
@@ -194,7 +212,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|mp4|webm|ogg|mov|avi|mkv|geojson|glb|gltf)).*)",
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|mp4|webm|ogg|mov|avi|mkv|geojson|json|glb|gltf|mjs)).*)",
     "/(api|trpc)(.*)",
   ],
 };

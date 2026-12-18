@@ -1,4 +1,9 @@
-import { HABITACAO_STORY_PATH, isHabitacaoStoryEnabled } from "@/lib/features";
+import {
+  HABITACAO_STORY_PATH,
+  isHabitacaoStoryEnabled,
+  isUrbanismoSocialStoryEnabled,
+  URBANISMO_SOCIAL_STORY_PATH,
+} from "@/lib/features";
 
 export interface Story {
   id: string;
@@ -13,6 +18,7 @@ export interface Story {
 
 /** Rotas publicadas em /historias. A navegação do índice só aceita estes caminhos. */
 export type StoryHref =
+  | "/historias/urbanismo-social"
   | "/historias/habitacao"
   | "/historias/faixa-azul"
   | "/historias/ilhas-de-calor"
@@ -32,6 +38,13 @@ export interface StoryListing {
 }
 
 /** Capa, depois a sequência usada na galeria e no hover. */
+const urbanismoSocialMedia = [
+  "/assets/medellin/01-capa.mp4",
+  "/assets/medellin/02.webp",
+  "/assets/medellin/03.webp",
+  "/assets/medellin/04.webp",
+] as const;
+
 const habitacaoMedia = [
   "/assets/viz5/01-capa.mp4",
   "/assets/viz5/02.mp4",
@@ -83,6 +96,14 @@ export function storySocialImage(images: readonly string[]) {
  */
 const STORY_LISTINGS: readonly StoryListing[] = [
   {
+    id: "6",
+    title: "Urbanismo social: dez princípios para transformar territórios",
+    images: urbanismoSocialMedia,
+    href: "/historias/urbanismo-social",
+    location: "Medellín",
+    period: "2026",
+  },
+  {
     id: "5",
     title:
       "Levar transporte até a periferia, ou deixar mais gente morar no centro?",
@@ -126,8 +147,12 @@ const STORY_LISTINGS: readonly StoryListing[] = [
 ];
 
 export function getStoryListings(): readonly StoryListing[] {
-  if (isHabitacaoStoryEnabled()) return STORY_LISTINGS;
-  return STORY_LISTINGS.filter((story) => story.href !== HABITACAO_STORY_PATH);
+  return STORY_LISTINGS.filter((story) => {
+    if (story.href === HABITACAO_STORY_PATH) return isHabitacaoStoryEnabled();
+    if (story.href === URBANISMO_SOCIAL_STORY_PATH)
+      return isUrbanismoSocialStoryEnabled();
+    return true;
+  });
 }
 
 export function isInternalStoryHref(href: string): href is StoryHref {
@@ -145,6 +170,16 @@ export function narrativePath(href: StoryHref) {
 
 export function getStoriesForHome(): Story[] {
   return [
+    {
+      id: "6",
+      title: "Urbanismo social: dez princípios para transformar territórios",
+      description:
+        "Scrollytelling sobre a transformação urbana de Medellín e os dez princípios do urbanismo social",
+      year: "2026",
+      image: urbanismoSocialMedia[0],
+      images: [...urbanismoSocialMedia],
+      href: "/historias/urbanismo-social",
+    },
     {
       id: "5",
       title:
@@ -199,7 +234,10 @@ export function getStoriesForHome(): Story[] {
       images: [...adensamentoMedia],
       href: "/historias/adensamento",
     },
-  ].filter(
-    (story) => isHabitacaoStoryEnabled() || story.href !== HABITACAO_STORY_PATH,
-  );
+  ].filter((story) => {
+    if (story.href === HABITACAO_STORY_PATH) return isHabitacaoStoryEnabled();
+    if (story.href === URBANISMO_SOCIAL_STORY_PATH)
+      return isUrbanismoSocialStoryEnabled();
+    return true;
+  });
 }

@@ -44,6 +44,18 @@ const storyMeta = {
         "Análise custo-benefício de levar transporte até a periferia ou construir moradia no centro de São Paulo",
       keywords: ["habitação", "transporte", "periferia", "São Paulo"],
     },
+    "urbanismo-social": {
+      title: "Urbanismo social: dez princípios para transformar territórios",
+      description:
+        "Scrollytelling sobre a transformação urbana de Medellín e os dez princípios do urbanismo social",
+      keywords: [
+        "urbanismo social",
+        "Medellín",
+        "PUI",
+        "Metrocable",
+        "América Latina",
+      ],
+    },
   },
   en: {
     "faixa-azul": {
@@ -81,6 +93,18 @@ const storyMeta = {
       description:
         "A cost-benefit look at extending transit to the periphery or building housing in the center of São Paulo",
       keywords: ["housing", "transit", "periphery", "São Paulo"],
+    },
+    "urbanismo-social": {
+      title: "Social urbanism: ten principles to transform territories",
+      description:
+        "Scrollytelling on Medellín's urban transformation and the ten principles of social urbanism",
+      keywords: [
+        "social urbanism",
+        "Medellín",
+        "PUI",
+        "Metrocable",
+        "Latin America",
+      ],
     },
   },
 } satisfies Record<Locale, Record<string, StoryMeta>>;
