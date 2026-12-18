@@ -78,6 +78,11 @@ export type Chapter = Camera & {
    * do capítulo — útil quando a inclinação empilha rótulos.
    */
   pitchOffsetMobile?: number;
+  /**
+   * Desloca o centro só no celular (graus). Positivo = leste, o que empurra
+   * a cena para a esquerda na tela — útil quando um rótulo corta na borda.
+   */
+  longitudeOffsetMobile?: number;
   /** Mapa em preto e branco durante o capítulo (a capa sempre é). */
   mono?: boolean;
   /** Linhas acesas no mapa durante o capítulo. */
@@ -277,6 +282,12 @@ export const CHAPTERS: Chapter[] = [
     zoom: 14.2,
     pitch: 60,
     bearing: 23,
+    // No celular a linha K (~2 km) e as duas estações não cabiam: Acevedo
+    // aparecia sozinha e Santo Domingo saía da tela. O offset de longitude
+    // puxa o Savio para dentro da margem direita.
+    zoomOffsetMobile: -0.9,
+    pitchOffsetMobile: -20,
+    longitudeOffsetMobile: 0.0025,
     overlays: ["metro-a", "metrocable-k"],
     places: ["acevedo", "santoDomingo"],
     split: true,
@@ -300,6 +311,10 @@ export const CHAPTERS: Chapter[] = [
     zoom: 15.3,
     pitch: 60,
     bearing: 32,
+    // No celular os dois balões ("Estação Acevedo" / "Estação Andalucía")
+    // estouravam as bordas com o zoom da tela dividida.
+    zoomOffsetMobile: -1.2,
+    pitchOffsetMobile: -15,
     overlays: ["rua-107", "metrocable-k"],
     places: ["acevedo", "estacaoAndalucia"],
     split: true,
@@ -351,6 +366,10 @@ export const CHAPTERS: Chapter[] = [
     zoom: 14,
     pitch: 62,
     bearing: 340,
+    // No celular o pitch alto escondia as escadas no relevo e apertava os
+    // dois rótulos na faixa livre acima do cartão.
+    zoomOffsetMobile: -1.0,
+    pitchOffsetMobile: -25,
     overlays: ["metro-b", "metrocable-j"],
     places: ["escadas", "bibSanJavier"],
     split: true,

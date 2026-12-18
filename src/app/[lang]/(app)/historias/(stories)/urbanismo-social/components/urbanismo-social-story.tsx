@@ -180,7 +180,11 @@ export default function UrbanismoSocialStory({
 
     const estreita = window.matchMedia(TELA_ESTREITA).matches;
     const destino = {
-      center: [camera.longitude, camera.latitude] as [number, number],
+      center: [
+        camera.longitude +
+          (estreita ? (activeChapter?.longitudeOffsetMobile ?? 0) : 0),
+        camera.latitude,
+      ] as [number, number],
       zoom: camera.zoom + zoomOffset,
       pitch:
         camera.pitch +

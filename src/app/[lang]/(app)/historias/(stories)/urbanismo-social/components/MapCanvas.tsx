@@ -147,6 +147,7 @@ export const MapCanvas = forwardRef<MapRef, Props>(function MapCanvas(
           const callout = estreita ? place.callout : undefined;
           // Só atualiza o texto de quem está aceso: quem está apagando mantém o
           // rótulo com que foi visto, sem trocar de texto no meio do fade.
+          // Callout no celular usa o curto (PUIs); o resto só com shortLabels.
           const preferShort = shortLabels || Boolean(callout && short);
           if (on) shownLabel.current[id] = preferShort ? (short ?? name) : name;
           const label = shownLabel.current[id] ?? name;

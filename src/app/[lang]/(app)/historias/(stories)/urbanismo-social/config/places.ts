@@ -158,6 +158,7 @@ export const PLACES = {
 
   acevedo: {
     name: "Estação Acevedo",
+    short: "Acevedo",
     kind: "estacao",
     longitude: -75.5584,
     latitude: 6.3003,
@@ -172,6 +173,7 @@ export const PLACES = {
   },
   santoDomingo: {
     name: "Estação Santo Domingo Savio",
+    short: "Santo Domingo",
     kind: "estacao",
     longitude: -75.5416,
     latitude: 6.2931,
@@ -182,6 +184,8 @@ export const PLACES = {
     kind: "obra",
     longitude: -75.6219,
     latitude: 6.2483,
+    // No celular (Comuna 13) sobe à esquerda; San Javier sobe à direita.
+    callout: { x: -40, y: -36 },
   },
 
   bibEspana: {
@@ -197,6 +201,7 @@ export const PLACES = {
     kind: "biblioteca",
     longitude: -75.6134,
     latitude: 6.2545,
+    callout: { x: 44, y: -40 },
   },
   bibLeonDeGreiff: {
     name: "Parque Biblioteca León de Greiff",
