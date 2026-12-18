@@ -15,7 +15,6 @@ import {
 import { isDownloadAccess, isSecureRoomAccess } from "@/i18n/catalog";
 import { chrome } from "@/i18n/messages/chrome";
 import { useLocale } from "@/i18n/use-locale";
-import { cn } from "@/lib/utils";
 
 interface CatalogFiltersProps {
   filters: FiltersType;
@@ -125,36 +124,37 @@ function FilterGroup({
         </h3>
       )}
       <div className="mt-3 space-y-2">
-        {values.map((value) => {
-          const count = counts?.[value] ?? 0;
-          const checked = selected?.includes(value) ?? false;
-          const isEmpty = count === 0 && !checked;
-          return (
-            <div
-              key={value}
-              className="flex flex-row-reverse items-center justify-between gap-2"
-            >
-              <CatalogCheckbox
-                id={`${idPrefix}-${value}`}
-                checked={checked}
-                disabled={isEmpty}
-                onCheckedChange={() => onToggle(value)}
-              />
-              <label
-                htmlFor={`${idPrefix}-${value}`}
-                className={cn(
-                  "flex cursor-pointer items-center gap-2 text-sm font-normal text-foreground",
-                  isEmpty && "cursor-not-allowed text-muted-foreground/50",
-                )}
+        {values
+          .filter((value) => {
+            const count = counts?.[value] ?? 0;
+            const checked = selected?.includes(value) ?? false;
+            return count > 0 || checked;
+          })
+          .map((value) => {
+            const count = counts?.[value] ?? 0;
+            const checked = selected?.includes(value) ?? false;
+            return (
+              <div
+                key={value}
+                className="flex flex-row-reverse items-center justify-between gap-2"
               >
-                {labelFor(value)}
-                <span className="text-xs font-normal text-muted-foreground tabular-nums">
-                  {count}
-                </span>
-              </label>
-            </div>
-          );
-        })}
+                <CatalogCheckbox
+                  id={`${idPrefix}-${value}`}
+                  checked={checked}
+                  onCheckedChange={() => onToggle(value)}
+                />
+                <label
+                  htmlFor={`${idPrefix}-${value}`}
+                  className="flex cursor-pointer items-center gap-2 text-sm font-normal text-foreground"
+                >
+                  {labelFor(value)}
+                  <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                    {count}
+                  </span>
+                </label>
+              </div>
+            );
+          })}
       </div>
     </div>
   );
