@@ -2,10 +2,12 @@
 
 import { useLenis } from "lenis/react";
 import { useEffect, useState } from "react";
+
+import { getStoryLenis } from "../../../lib/story-lenis";
 import { ScrollToTopButton } from "./scroll-to-top-button";
 
 export function ScrollToTopIcon() {
-  const lenis = useLenis();
+  const rootLenis = useLenis();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -36,6 +38,8 @@ export function ScrollToTopIcon() {
   }, []);
 
   const scrollToTop = () => {
+    // Preferência: Lenis da história (urbanismo-social) > ReactLenis da raiz.
+    const lenis = getStoryLenis() ?? rootLenis;
     if (lenis) {
       lenis.scrollTo(0);
       return;
