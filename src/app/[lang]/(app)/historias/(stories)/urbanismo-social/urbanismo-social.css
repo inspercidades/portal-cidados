@@ -444,16 +444,16 @@
 }
 
 /*
- * Passo só de mapa (a vista do continente): sem cartão para ler, ele precisa
- * só do tempo de o leitor ver a cena. Mais baixo e com pouco respiro depois,
- * para o primeiro cartão chegar logo.
+ * Passo só de mapa (a vista do continente): sem cartão para ler. Mais alto e
+ * com respiro depois, para o leitor ver a Colômbia antes do primeiro cartão
+ * subir ao centro da tela.
  */
 .step--sem-cartao {
-  min-height: 70svh;
+  min-height: 100svh;
 }
 
 .step--sem-cartao + .step {
-  margin-top: 15svh;
+  margin-top: 45svh;
 }
 
 .card {
