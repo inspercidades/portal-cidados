@@ -36,6 +36,14 @@ const TELA_ESTREITA = "(max-width: 720px)";
 const ALVO_DESKTOP = 0.36;
 
 /**
+ * No celular o cartão come a faixa de baixo; o alvo fica na área livre acima
+ * dele. Preferimos ~34% da tela (perto do desktop). A fração antiga (0,67 da
+ * faixa livre) deixava a rede colada no topo — e o pitch empurra ainda mais
+ * a cena para cima.
+ */
+const ALVO_ESTREITA = 0.34;
+
+/**
  * Onde a câmera põe o lugar do capítulo na tela. O cartão fica no centro, então
  * o `padding` do flyTo desloca o alvo um pouco para cima dele.
  *
@@ -44,8 +52,8 @@ const ALVO_DESKTOP = 0.36;
  * (a 22%) a cidade sumia na borda; no centro exato, o cartão a cobria.
  *
  * Quando o cartão ocupa mais da metade da tela — no celular, ou o do gráfico —
- * o centro fica todo coberto; aí o alvo vai para dois terços da faixa livre
- * acima dele. No celular a câmera também recua um pouco (`zoomOffset`) para a
+ * o alvo fica na faixa livre acima dele, perto de ALVO_ESTREITA, sem entrar
+ * no cartão. No celular a câmera também recua um pouco (`zoomOffset`) para a
  * cena caber.
  */
 function enquadramento(chapter: Chapter | undefined) {
@@ -84,12 +92,16 @@ function enquadramento(chapter: Chapter | undefined) {
   const card = document.querySelector<HTMLElement>(
     `[data-chapter="${chapter.id}"] .card`,
   );
-  const alturaDoCartao = card?.offsetHeight ?? h * 0.35;
+  const rect = card?.getBoundingClientRect();
+  const alturaDoCartao = rect?.height ?? card?.offsetHeight ?? h * 0.35;
+  // Posição real do cartão na hora do voo — mais fiel do que assumir o centro.
+  const topoDoCartao = Math.max(rect?.top ?? (h - alturaDoCartao) / 2, 0);
 
   let alvo = h * ALVO_DESKTOP;
   if (estreita || alturaDoCartao > h * 0.5) {
-    const topoDoCartao = Math.max((h - alturaDoCartao) / 2, 0);
-    alvo = Math.max(topoDoCartao * 0.67, h * 0.08);
+    // Cabe na faixa livre (92% do vão) e tenta os ~34% da tela.
+    alvo = Math.min(h * ALVO_ESTREITA, topoDoCartao * 0.92);
+    alvo = Math.max(alvo, h * 0.08);
   }
 
   return {
